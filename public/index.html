@@ -1810,6 +1810,18 @@ function drawExport(d,scale){
   const S=Math.round(2000*scale),c=document.createElement("canvas");c.width=c.height=S;
   drawLayers(c.getContext("2d"),d,scale,S/2,S/2);return trim(c,d.offset?Math.round(70*scale):0);
 }
+/* PNG for saving/sharing: never clipped at the drawing edge, and never a very thin strip.
+   Social apps only keep a PNG as a see-through sticker when it looks like one: transparent edges and not too skinny. */
+function drawSaveable(d,scale){
+  const S=Math.round(2000*scale);let c=null,sc=scale; // same pixel budget (iOS canvas limit): oversized designs are drawn a bit smaller instead
+  for(let i=0;i<3;i++){const cv=document.createElement("canvas");cv.width=cv.height=S;drawLayers(cv.getContext("2d"),d,sc,S/2,S/2);c=cv;if(!touchesEdge(cv))break;sc/=1.6}
+  const o=trim(c,d.offset?Math.round(70*sc):0),MAXR=2.2;
+  const w=o.width,h=o.height,pad=Math.max(4,Math.round(Math.max(w,h)*.03));
+  const W=w+2*pad,H=Math.max(h+2*pad,Math.round((w+2*pad)/MAXR)),W2=Math.max(W,Math.round(H/MAXR));
+  const out=document.createElement("canvas");out.width=W2;out.height=H;out.getContext("2d").drawImage(o,Math.round((W2-w)/2),Math.round((H-h)/2));return out}
+function touchesEdge(c){const w=c.width,h=c.height,g=c.getContext("2d"),t=6;
+  const rows=[g.getImageData(0,0,w,1).data,g.getImageData(0,h-1,w,1).data,g.getImageData(0,0,1,h).data,g.getImageData(w-1,0,1,h).data];
+  return rows.some(a=>{for(let i=3;i<a.length;i+=4)if(a[i]>t)return true;return false})}
 function trim(c,extra=0){
   const w=c.width,h=c.height,data=c.getContext("2d").getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++){const row=y*w*4;let f=false;
@@ -2354,7 +2366,7 @@ let exportCache={key:"",blob:null,url:""},exportTimer;
 function queueExport(){clearTimeout(exportTimer);exportTimer=setTimeout(buildExport,800)}
 async function buildExport(){
   const key=JSON.stringify(cur);if(exportCache.key===key)return exportCache;
-  await ensureFonts(cur);const c=drawExport(cur,QUALITY);const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+  await ensureFonts(cur);const c=drawSaveable(cur,QUALITY);const blob=await new Promise(r=>c.toBlob(r,"image/png"));
   if(JSON.stringify(cur)!==key)return null;
   if(exportCache.url)URL.revokeObjectURL(exportCache.url);exportCache={key,blob,url:URL.createObjectURL(blob)};return exportCache;
 }
