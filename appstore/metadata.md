@@ -1,6 +1,59 @@
-# App Store Connect – Studio Typo 1.0 (indienen)
+# App Store Connect – Studio Typo
 
 > Alles klaar om te kopiëren. Apple's limieten staan tussen haakjes. Geen emoji of speciale tekens gebruiken: App Store Connect weigert die soms.
+
+---
+
+## 0. Versie 2.0 – update (Story Builder)
+
+Bij een update vul je enkel de velden hieronder in; de rest (naam, privacy, aankopen) blijft staan van 1.0. Build: **2.0 (3)**.
+
+**What's New (4000)**
+```
+Introducing the Story Builder: complete story templates, ready for your photos.
+
+- 27 story templates: Christmas, cosy mornings, coffee, postcards, journal pages, road trips, photo dumps, polaroids, magazine covers and more
+- Tap the grey + in any template to drop in your own photos, then pan and pinch to place them
+- Every title stays fully editable: tap a line to change the words, font and colours
+- Scrapbook stickers: paper notes, stamps, tickets, tape, Winter and Urban packs, with your own paper and ink colours
+- Backdrops (paper, tartan, canvas, gradients), photo frames (torn, stamp, oval, colour) and effects like grain, light leak and vignette
+- Layers, undo and drag to place everything exactly where you want it
+- Post straight to your Instagram Story or save the full story to Photos
+- Designed for iPhone, iPad and both screens of iPhone Duo
+```
+
+**Promotional text (170)**
+New in 2.0: the Story Builder. Complete story templates with photo slots, scrapbook stickers and editable titles. Add your photos and post.
+
+**Description** – voeg dit blok in na de eerste alinea van de beschrijving hieronder (vóór EVERY DESIGN IS EDITABLE):
+```
+NEW: STORY BUILDER
+Build a complete story in seconds. Pick a template, tap the + to add your photos and make the titles your own.
+- Story templates for Christmas, mornings, coffee, travel, photo dumps, postcards and more
+- Scrapbook stickers: stamps, tickets, sticky notes, tape and paper labels
+- Backdrops, photo frames, effects and layers
+- Post straight to your Instagram Story or save it to Photos
+```
+
+**Keywords (100)** – `story` en `templates` staan er al; ruil `png` voor `collage`:
+story,text,fonts,typography,quotes,lettering,caption,overlay,sticker,collage,design,templates,title,font
+
+**Screenshots** – minstens één nieuw beeld van de Story Builder vooraan (iPhone 6.9" en iPad 13"), bv. een kersttemplate met foto's.
+
+**In-app purchases** – niets nieuws: een story bewaren of delen hoort bij Studio Typo Pro (de bestaande producten).
+
+**Review notes** – staan bijgewerkt in `review-notes.md` (blok STORY BUILDER).
+
+**Checklist 2.0**
+1. `npm run ios:sync`, in Xcode versie 2.0 en een hoger buildnummer dan de vorige upload; *Product → Archive* → upload.
+2. App Store Connect → **+ Version** → 2.0, build kiezen.
+3. What's New, promotional text, beschrijving en keywords plakken.
+4. Nieuwe Story Builder-screenshots vooraan zetten.
+5. Review notes vervangen, Manually release, Submit for Review.
+
+---
+
+# Versie 1.0 (eerste indiening, ter referentie)
 
 ---
 
