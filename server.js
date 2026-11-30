@@ -193,7 +193,11 @@ http.createServer((req, res) => {
   if (url.pathname === "/healthz") { res.writeHead(200, { "Content-Type": "text/plain" }); return res.end("ok"); }
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }
   let rel = decodeURIComponent(url.pathname);
-  if (rel === "/" || rel === "/index.html") rel = authed(req) ? "/index.html" : "/home.html";
+  if (rel === "/" || rel === "/index.html") {
+    // the public face of Studio Typo lives on qbraem.be; the web app itself stays behind the password
+    if (!authed(req)) { res.writeHead(301, { Location: "https://qbraem.be/StudioTypo/" + (/^nl\b/i.test(req.headers["accept-language"] || "") ? "nl/" : ""), "Cache-Control": "no-store" }); return res.end(); }
+    rel = "/index.html";
+  }
   const file = path.normalize(path.join(ROOT, rel));
   if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
