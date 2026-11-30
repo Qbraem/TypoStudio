@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://qbraem.be/sitemap.xml
+Sitemap: https://www.qbraem.be/sitemap.xml
