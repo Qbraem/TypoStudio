@@ -195,7 +195,7 @@ http.createServer((req, res) => {
   let rel = decodeURIComponent(url.pathname);
   if (rel === "/" || rel === "/index.html") {
     // the public face of Studio Typo lives on qbraem.be; the web app itself stays behind the password
-    if (!authed(req)) { res.writeHead(301, { Location: "https://qbraem.be/StudioTypo/" + (/^nl\b/i.test(req.headers["accept-language"] || "") ? "nl/" : ""), "Cache-Control": "no-store" }); return res.end(); }
+    if (!authed(req)) { res.writeHead(301, { Location: "https://www.qbraem.be/StudioTypo/" + (/^nl\b/i.test(req.headers["accept-language"] || "") ? "nl/" : ""), "Cache-Control": "no-store" }); return res.end(); }
     rel = "/index.html";
   }
   const file = path.normalize(path.join(ROOT, rel));
