@@ -14,18 +14,18 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@capacitor/core": "latest",
-    "@capacitor/ios": "latest",
-    "@capacitor/filesystem": "latest",
-    "@capacitor/share": "latest",
-    "@capacitor/haptics": "latest",
-    "@capacitor/status-bar": "latest",
-    "@capacitor/splash-screen": "latest",
-    "@capacitor-community/media": "latest",
-    "@revenuecat/purchases-capacitor": "latest",
-    "@capacitor/geolocation": "latest"
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2",
+    "@capacitor/filesystem": "8.1.5",
+    "@capacitor/share": "8.0.3",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/status-bar": "8.0.4",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor-community/media": "9.1.0",
+    "@revenuecat/purchases-capacitor": "14.1.1",
+    "@capacitor/geolocation": "8.2.6"
   },
   "devDependencies": {
-    "@capacitor/cli": "latest"
+    "@capacitor/cli": "8.6.2"
   }
 }
