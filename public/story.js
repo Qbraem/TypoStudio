@@ -30,7 +30,7 @@ const IC={
   eye:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
   eyeOff:'<path d="M3 3l18 18"/><path d="M10.6 5.6A10.4 10.4 0 0 1 12 5.5c6.4 0 10 6.5 10 6.5a17.6 17.6 0 0 1-3.3 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.3-1"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',move:'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
   grain:'<circle cx="6" cy="6" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="18" cy="5" r="1"/><circle cx="8" cy="13" r="1"/><circle cx="15" cy="14" r="1"/><circle cx="5" cy="19" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="19" cy="18" r="1"/>',
   vig:'<rect x="3" y="3" width="18" height="18" rx="3"/><ellipse cx="12" cy="12" rx="5.5" ry="6.5"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
@@ -162,9 +162,11 @@ function drawBgPhoto(ctx,W,H){const src=bgSource();if(!src)return false;const c=
     const x=sm.getContext("2d");x.imageSmoothingQuality="high";const m=1.06;x.drawImage(c,(g.x-(g.w*(m-1))/2)/f,(g.y-(g.h*(m-1))/2)/f,g.w*m/f,g.h*m/f);boxBlur(sm,Math.max(1,Math.round(r/f)));bgCache.key=key;bgCache.c=sm}
   ctx.imageSmoothingQuality="high";ctx.drawImage(bgCache.c,0,0,W,H);return true}
 const phCache=new Map(); // photo key|fx|size -> filtered canvas
+/* reposition mode: while on, dragging the selected photo sticker moves the photo inside its frame instead of moving the sticker */
+function setReframe(id){ST.reframe=id;if(id){ST.sel=id;toast("Drag to move the photo inside its frame");hapt()}renderPanel();draw()}
 function photoCanvas(L,iw,ih){const o=IMG.get(L.key);if(!o)return null;const m=fxMatrix(S.fx.name,S.fx.amount);
-  const W=Math.max(8,Math.round(iw)),H=Math.max(8,Math.round(ih)),bw=Math.ceil(W/64)*64;const key=[L.key,L.aspect,S.fx.name,S.fx.amount,bw,(L.px||0).toFixed(3),(L.py||0).toFixed(3)].join("|");
-  let c=phCache.get(key);if(c)return c;const Hb=Math.round(bw*H/W);c=cover(o.src,o.w,o.h,bw,Hb,1,L.px||0,L.py||0);applyMatrix(c,m);if(phCache.size>24)phCache.clear();phCache.set(key,c);return c}
+  const W=Math.max(8,Math.round(iw)),H=Math.max(8,Math.round(ih)),bw=Math.ceil(W/64)*64;const key=[L.key,L.aspect,S.fx.name,S.fx.amount,bw,(L.px||0).toFixed(3),(L.py||0).toFixed(3),(L.pz||1).toFixed(3)].join("|");
+  let c=phCache.get(key);if(c)return c;const Hb=Math.round(bw*H/W);c=cover(o.src,o.w,o.h,bw,Hb,L.pz||1,L.px||0,L.py||0);applyMatrix(c,m);if(phCache.size>24)phCache.clear();phCache.set(key,c);return c}
 function invalidate(){bgCache.key="";baseCache.key="";phCache.clear();ttCache.clear();if(typeof stCache!=="undefined")stCache.clear()}
 
 /* ---------- title bitmaps (drawLayers draws with destination-out for cut-outs/texture, so each title gets its own canvas) ---------- */
@@ -322,7 +324,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("tx6","Story","Dear Santa",[L("Dear Santa,","Great Vibes",200,0,0,{rotate:-5})],{colors:{main:"#F6EBD3",accent:"#F6EBD3"},shadow:45}),SW/2,160,1)]},
   {id:"xspark",grp:"xmas",name:"Sparkle",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.38},fx:{name:"warm",amount:.45,grain:true,vig:true},layers:[
     K("ovalline",SW/2,880,.84,{rot:-5}),
-    T(D("tx7","Story","Sparkle",[L("MERRY","Italiana",64,0,-170,{spacing:40}),L("Christmas","Great Vibes",270,0,10)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:20}),SW/2,900,1),
+    T(D("tx7","Story","Sparkle",[L("MERRY","Italiana",58,0,-150,{spacing:40}),L("Christmas","Great Vibes",215,0,10)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:20}),SW/2,900,1),
     T(D("tx7b","Story","Sparkle line",[L("a time for joy, love & cocoa","Instrument Serif",64,0,0,{italic:true})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:30}),SW/2,1235,1),
     K("twinkle",240,640,.2,{ink:"#FFFFFF",shadow:false}),K("twinkle",860,1180,.14,{ink:"#FFFFFF",rot:15,shadow:false}),K("twinkle",880,560,.08,{ink:"#FFFFFF",shadow:false})]},
   {id:"t90",grp:"xmas",name:"90s movie",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.12,phy:.88},fx:{name:"film90",amount:.85,grain:true,vig:true},layers:[
@@ -393,9 +395,9 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"gtrust",name:"Trust your vision",bg:{type:"photo",photo:"b:shade",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     T(D("tt1","Story","Trust",[L("TRUST","Gochi Hand",190,0,-190,{rotate:-2}),L("YOUR ·","Gochi Hand",190,10,0,{rotate:-2}),L("VISION","Gochi Hand",190,0,190,{rotate:-2})],{colors:{main:"#F4EFDC",accent:"#F4EFDC"},texture:.6}),SW/2,SH/2,1)]},
   {id:"grest",name:"Take a rest",bg:{type:"photo",photo:"b:agave",ph:true,dim:0,phy:.5},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    K("ripband",SW/2,300,1.08,{rot:0}),K("ripband",SW/2,1680,1.08,{rot:180}),
-    T(D("tw1","Story","Rest title",[PR("Take a rest\nfor a moment","Montserrat",68,0,0,{width:640,lh:1.05,align:"left",weight:800})],{colors:{main:"#111111",accent:"#111111"}}),400,190,1),
-    T(D("tw2","Story","Rest sub",[PR("a little pause from\nthe busy days","Montserrat",30,0,0,{width:640,lh:1.3,align:"left",weight:400})],{colors:{main:"#111111",accent:"#111111"}}),400,300,1),
+    K("ripband",SW/2,292,1.3,{rot:0}),K("ripband",SW/2,SH-292,1.3,{rot:180}),
+    T(D("tw1","Story","Rest title",[PR("Take a rest\nfor a moment","Montserrat",68,0,0,{width:640,lh:1.05,align:"left",weight:800})],{colors:{main:"#111111",accent:"#111111"}}),400,165,1),
+    T(D("tw2","Story","Rest sub",[PR("a little pause from\nthe busy days","Montserrat",30,0,0,{width:640,lh:1.3,align:"left",weight:400})],{colors:{main:"#111111",accent:"#111111"}}),400,272,1),
     T(D("tw3","Story","Rest date",[L("28 11 26","Montserrat",44,0,0,{weight:800})],{colors:{main:"#111111",accent:"#111111"}}),870,1740,1),
     T(D("tw4","Story","Rest mark",[L("Archive","Montserrat",40,0,-20,{weight:700}),L("vintage","Great Vibes",44,0,30)],{colors:{main:"#111111",accent:"#111111"}}),SW/2,1830,1)]},
   {id:"gedit",name:"Editor's notes",bg:{type:"photo",photo:"b:scriptblue",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
@@ -575,10 +577,12 @@ function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:
       if(ST.editing&&(!L||L.id!==ST.editing)){finishEdit();g=null;return}
       if(ST.editing){const i=lineAt(L,u.x,u.y);if(i>=0){if(i!==sel){sel=i;selShown=true;renderLayerChips();renderTool();hapt()}const Ly=L.d.layers[i],q=toDesign(L,u.x,u.y);
           g={mode:"line",L,Ly,sx:q.x,sy:q.y,ox:Ly.x,oy:Ly.y,moved:false,hs:false};draw();return}g=null;return}
-      if(!L){const had=!!ST.sel;if(had){ST.sel=null;renderPanel();draw()}
+      if(!L){const had=!!ST.sel;ST.reframe=null;if(had){ST.sel=null;renderPanel();draw()}
         g=bgSource()&&!ST.editing?{mode:"bg",sx:u.x,sy:u.y,ox:S.bg.ox||0,oy:S.bg.oy||0,snap:JSON.stringify(S),moved:false}:null;return}
-      const now=Date.now();if(L.t==="title"&&lastTap.id===L.id&&now-lastTap.t<320){lastTap={t:0,id:null};editTitle(L.id,u);ST.focusText=true;return}lastTap={t:now,id:L.id};
-      if(ST.sel!==L.id){ST.sel=L.id;renderPanel()}g=L.lock?{mode:"pan",L,sx:u.x,sy:u.y,px0:L.px||0,py0:L.py||0,snap:JSON.stringify(S),moved:false}:{mode:"drag",L,sx:u.x,sy:u.y,ox:L.x,oy:L.y,snap:JSON.stringify(S),moved:false};ST.gesture=false;draw()}
+      const now=Date.now();if(L.t==="title"&&lastTap.id===L.id&&now-lastTap.t<320){lastTap={t:0,id:null};editTitle(L.id,u);ST.focusText=true;return}
+      if(L.t==="photo"&&!L.lock&&!L.ph&&lastTap.id===L.id&&now-lastTap.t<320){lastTap={t:0,id:null};setReframe(ST.reframe===L.id?null:L.id);return}lastTap={t:now,id:L.id};
+      if(ST.reframe&&ST.reframe!==L.id)ST.reframe=null;
+      if(ST.sel!==L.id){ST.sel=L.id;renderPanel()}g=(L.lock||(L.t==="photo"&&ST.reframe===L.id))?{mode:"pan",L,sx:u.x,sy:u.y,px0:L.px||0,py0:L.py||0,snap:JSON.stringify(S),moved:false}:{mode:"drag",L,sx:u.x,sy:u.y,ox:L.x,oy:L.y,snap:JSON.stringify(S),moved:false};ST.gesture=false;draw()}
     else if(pts.size===2){if((g&&g.mode==="bg")||(!selL()&&bgSource()&&!ST.editing)){const t=two();g={mode:"bgpinch",d0:t.d,cx:t.cx,cy:t.cy,z0:S.bg.z||1,ox:S.bg.ox||0,oy:S.bg.oy||0,snap:g?g.snap:JSON.stringify(S),moved:true};ST.gesture=true;return}
       const L=selL()||(g&&g.L);if(!L||L.lock)return;const t=two();g={mode:"pinch",L,d0:t.d,a0:t.a,cx:t.cx,cy:t.cy,ox:L.x,oy:L.y,w0:L.w,s0:L.s,r0:L.rot||0,snap:g?g.snap:JSON.stringify(S),moved:true};ST.gesture=true}});
   cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const u=unit(e);pts.set(e.pointerId,u);if(!g)return;
@@ -587,7 +591,7 @@ function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:
     if(g.mode==="bg"&&pts.size===1){const dx=u.x-g.sx,dy=u.y-g.sy;if(!g.moved&&Math.hypot(dx,dy)<6)return;g.moved=true;ST.gesture=true;S.bg.ox=g.ox+dx;S.bg.oy=g.oy+dy;draw();return}
     if(g.mode==="bgpinch"&&pts.size===2){const t=two();S.bg.z=clamp(g.z0*t.d/g.d0,1,5);S.bg.ox=g.ox+(t.cx-g.cx);S.bg.oy=g.oy+(t.cy-g.cy);draw();return}
     if(g.mode==="pan"&&pts.size===1){const dx=u.x-g.sx,dy=u.y-g.sy;if(!g.moved&&Math.hypot(dx,dy)<6)return;g.moved=true;ST.gesture=true;const o=IMG.get(g.L.key),B=photoBox(g.L);
-      if(o){const f=Math.max(B.w/o.w,B.h/o.h),mx=(o.w*f-B.w)/2,my=(o.h*f-B.h)/2;g.L.px=mx>1?clamp(g.px0+dx/mx,-1,1):0;g.L.py=my>1?clamp(g.py0+dy/my,-1,1):0}draw();return}
+      if(o){const f=Math.max(B.w/o.w,B.h/o.h)*(g.L.pz||1),mx=(o.w*f-B.w)/2,my=(o.h*f-B.h)/2;g.L.px=mx>1?clamp(g.px0+dx/mx,-1,1):0;g.L.py=my>1?clamp(g.py0+dy/my,-1,1):0}draw();return}
     if(g.mode==="drag"&&pts.size===1){const dx=u.x-g.sx,dy=u.y-g.sy;if(!g.moved&&Math.hypot(dx,dy)<6)return;g.moved=true;ST.gesture=true;let nx=g.ox+dx;guide=Math.abs(nx-SW/2)<14;if(guide)nx=SW/2;g.L.x=clamp(nx,-SW*.3,SW*1.3);g.L.y=clamp(g.oy+dy,-SH*.2,SH*1.2);draw()}
     else if(g.mode==="pinch"&&pts.size===2){const t=two(),f=clamp(t.d/g.d0,.15,8);
       if(g.L.t!=="title")g.L.w=clamp(g.w0*f,SW*.08,SW*2.2);else g.L.s=clamp(g.s0*f,.12,3.2);
@@ -645,14 +649,15 @@ const wide=()=>WIDE.matches;
 function updTop(){if(!$s("stUndo"))return;$s("stUndo").disabled=ST.editing?!hist.length:!ST.hist.length;$s("stLock").hidden=canUse()}
 function syncEmpty(){syncSlot();const e=$s("stEmpty");if(e)e.hidden=!!bgSource()||S.layers.some(L=>L.t==="photo")||S.bg.type!=="gradient"||!!ST.editing}
 function setTool(t){ST.tool=t;setTimeout(syncSlot);if(t)ST.lastTool=t;renderPanel();draw()}
-function renderMini(L){const m=$s("stMini");const key=L.id+L.t+(L.shadow?1:0)+(L.glow?1:0)+(L.kind||"");if(m.dataset.k===key)return;m.dataset.k=key;
+function renderMini(L){const m=$s("stMini");const key=L.id+L.t+(L.shadow?1:0)+(L.glow?1:0)+(L.kind||"")+(ST.reframe===L.id?"r":"")+(L.ph?"p":"");if(m.dataset.k===key)return;m.dataset.k=key;
   const b=(a,ic,l,on)=>`<button data-a="${a}"${on?' class="on"':""}>${svg(ic)}<span>${l}</span></button>`;
   const i=(a,ic,l)=>`<button data-a="${a}" class="io" aria-label="${l}">${svg(ic)}</button>`;
   if(L.t==="stk"){m.innerHTML=b("sedit","edit",STK[L.kind]&&Object.keys(STK[L.kind].f).length?"Edit":"Colour")+b("shadow","shadow","Shadow",L.shadow)+i("dup","copy","Duplicate")+i("front","front","Bring to front")+i("back","back","Send to back");return}
-  m.innerHTML=L.t==="photo"?b("frame","frame","Frame")+b("crop","crop","Crop")+b("shadow","shadow","Shadow",L.shadow)+i("front","front","Bring to front")+i("back","back","Send to back")
+  m.innerHTML=L.t==="photo"?b("frame","frame","Frame")+b("crop","crop","Crop")+(L.lock||L.ph?"":b("reframe",ST.reframe===L.id?"check":"move",ST.reframe===L.id?"Done":"Move",ST.reframe===L.id))+b("shadow","shadow","Shadow",L.shadow)+i("front","front","Bring to front")+(L.lock||L.ph?i("back","back","Send to back"):"")
     :b("edit","edit","Edit text")+b("glow","glow","Glow",!!L.glow)+i("dup","copy","Duplicate")+i("front","front","Bring to front")+i("back","back","Send to back")}
 function miniAction(a){const L=selL();if(!L)return;hapt();
   if(a==="frame"||a==="crop"){setTool("photo");setTimeout(()=>{const s=$s("stPanel").querySelector(a==="crop"?"[data-sec=aspect]":"[data-sec=frame]");s&&s.scrollIntoView({block:"nearest"})},30);return}
+  if(a==="reframe"){setReframe(ST.reframe===L.id?null:L.id);return}
   if(a==="edit"){editTitle(L.id);return}
   if(a==="sedit"){setTool("photo");return}
   snapS();
@@ -713,6 +718,7 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
     if(L&&L.t==="photo"){h+=`<div class="sHead"><b>Photo sticker</b><div class="sChips">${chip(svg("swap")+"Replace",false,'data-act="replace"')}${chip(svg("trash")+"Delete",false,'data-act="del" class="warn"')}</div></div>`;
       h+=row("Frame",`<div class="sFrames">${FRAMES.map(([v,l])=>`<button class="sFrame f-${v}${L.frame===v?" on":""}" data-frame="${v}"><span><img src="${thumbOf(L.key)}" alt=""></span>${l}</button>`).join("")}</div>`,"frame");
       h+=row("Crop",`<div class="sChips wrap">${ASPECTS.map(([v,l])=>chip(l,(L.aspect||"orig")===v,`data-asp="${v}"`)).join("")}</div>`,"aspect");
+      if(!L.ph){const rf=ST.reframe===L.id;h+=row("Photo in frame",`<div class="sChips wrap">${chip(svg(rf?"check":"move")+(rf?"Done":"Reposition"),rf,'data-act="reframe"')}${chip("Reset",false,'data-act="reframe0"')}</div>${rf?'<p class="sHint">Drag the photo to move it inside the frame.</p>':""}`+slider("Zoom","pz",Math.round((L.pz||1)*100),100,300,5),"reframe")}
       h+=`<div class="sRow sTogRow"><span>${svg("shadow")}Shadow</span><button class="sTog${L.shadow?" on":""}" role="switch" aria-checked="${L.shadow}" data-act="shadow" aria-label="Shadow"><i></i></button></div>`;
       if(L.frame==="color"||L.frame==="oval"){const cur=L.rim||(L.frame==="oval"?"#F3E6CF":"#F2B940");h+=row("Frame colour",`<div class="sSw">${[...new Set([cur,"#F2B940","#F3E6CF","#FFFFFF","#111111","#C4452F","#23704A","#23336B","#F09AA3"])].map(c=>`<button class="sDot${cur===c?" on":""}" data-rim="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}${pickDot("rim",cur)}</div>`)}
       if(L.frame==="polaroid")h+=row("Caption",`<input class="sInp" maxlength="40" placeholder="Write on the polaroid…" value="${(L.cap||"").replace(/"/g,"&quot;")}" data-k="cap">`)}
@@ -789,6 +795,8 @@ async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b
     case"replace":{if(!L)return;const f=await pickFile();if(!f)return;const k=await importFile(f);snapS();L.key=k;L.ph=false;L.px=0;L.py=0;invalidate();changed();renderPanel();return}
     case"del":{if(!L)return;snapS();S.layers=S.layers.filter(x=>x!==L);ST.sel=null;changed();renderPanel();return}
     case"shadow":{if(!L)return;snapS();L.shadow=!L.shadow;$s("stMini").dataset.k="";changed();renderPanel();return}
+    case"reframe":{if(!L)return;setReframe(ST.reframe===L.id?null:L.id);return}
+    case"reframe0":{if(!L)return;snapS();L.px=0;L.py=0;L.pz=1;changed();renderPanel();draw();return}
     case"stkAll":{ST.sel=null;renderPanel();draw();return}
     case"dupS":{if(!L)return;snapS();const n=JSON.parse(JSON.stringify(L));n.id=uidS();n.x+=40;n.y+=60;S.layers.push(n);ST.sel=n.id;changed();renderPanel();return}
     case"editT":return L&&editTitle(L.id);
@@ -800,8 +808,8 @@ async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b
 let inpT=0,inpSnap=null;
 function panelInput(e){const t=e.target,k=t.dataset.k;if(!k)return;if(!inpSnap)inpSnap=JSON.stringify(S);const L=selL();
   if(k==="blur"){S.bg.blur=+t.value}else if(k==="dim"){S.bg.dim=+t.value/100}else if(k==="amount"){S.fx.amount=+t.value/100}
-  else if(k==="cap"&&L){L.cap=t.value}else if(k.startsWith("f:")&&L&&L.f){L.f[k.slice(2)]=t.value}else if(k==="color"){S.bg.color=t.value}else if((k==="paper"||k==="ink"||k==="rim")&&L){L[k]=t.value.toUpperCase()}
-  const o=t.parentElement&&t.parentElement.querySelector("output");if(o)o.textContent=k==="dim"?t.value+"%":t.value;
+  else if(k==="cap"&&L){L.cap=t.value}else if(k==="pz"&&L){L.pz=+t.value/100}else if(k.startsWith("f:")&&L&&L.f){L.f[k.slice(2)]=t.value}else if(k==="color"){S.bg.color=t.value}else if((k==="paper"||k==="ink"||k==="rim")&&L){L[k]=t.value.toUpperCase()}
+  const o=t.parentElement&&t.parentElement.querySelector("output");if(o)o.textContent=k==="dim"||k==="pz"?t.value+"%":t.value;
   draw();clearTimeout(inpT);inpT=setTimeout(commitInput,500)}
 function panelChange(e){const k=e.target.dataset.k;if(!k)return;commitInput();if(k==="paper"||k==="ink"||k==="rim"||k==="color")renderPanel()}
 function commitInput(){clearTimeout(inpT);if(inpSnap){ST.hist.push(inpSnap);if(ST.hist.length>60)ST.hist.shift();ST.fut=[];inpSnap=null;changed()}}

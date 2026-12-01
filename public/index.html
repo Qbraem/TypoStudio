@@ -2643,9 +2643,9 @@ const GLASS_H=(()=>{try{return NATIVE&&window.webkit&&webkit.messageHandlers&&we
 const SF={Library:"square.grid.2x2",Edit:"slider.horizontal.3",Text:"textformat",Font:"textformat.size",Size:"arrow.up.and.down.and.arrow.left.and.right",Style:"paintbrush.pointed",Colour:"paintpalette",Keep:"bookmark"};
 let glassT=0;
 function glassItems(){const t=$("tabs");if(t.classList.contains("editBar")){const bs=[...document.querySelectorAll("#toolNav button")];return{bs,pre:"n"}}return{bs:[...t.querySelectorAll(":scope>button")],pre:"t"}}
-function overlayOpen(){return [...document.querySelectorAll(".onb,.paywall,.modal,.asWrap,#splash,.storyEd")].some(e=>!e.classList.contains("hidden")&&!e.classList.contains("out")&&getComputedStyle(e).display!=="none"&&e.getBoundingClientRect().height>0)}
+function overlayOpen(){return [...document.querySelectorAll(".onb,.paywall,.modal,.asWrap,.news,#splash,.storyEd")].some(e=>!e.classList.contains("hidden")&&!e.classList.contains("out")&&getComputedStyle(e).display!=="none"&&e.getBoundingClientRect().height>0)}
 function glassBlocked(){if(window.visualViewport&&visualViewport.height<innerHeight*.8)return true;
-  return [...document.querySelectorAll(".onb,.paywall,.modal,.asWrap,#splash,.storyEd")].some(e=>!e.classList.contains("hidden")&&!e.classList.contains("out")&&getComputedStyle(e).display!=="none"&&e.getBoundingClientRect().height>0)}
+  return [...document.querySelectorAll(".onb,.paywall,.modal,.asWrap,.news,#splash,.storyEd")].some(e=>!e.classList.contains("hidden")&&!e.classList.contains("out")&&getComputedStyle(e).display!=="none"&&e.getBoundingClientRect().height>0)}
 function syncGlass(){if(!GLASS_H)return;clearTimeout(glassT);glassT=setTimeout(syncGlassNow,16)}
 function syncGlassNow(){const t=$("tabs");
   if(!t||glassBlocked()){document.documentElement.classList.remove("ng");try{GLASS_H.postMessage({cmd:"hide"})}catch(e){}syncTopGlass();return}
@@ -2676,8 +2676,8 @@ function tplNewsMaybe(){if(!window.STORY||!STORY.tplShot||/[?&]statsthumbs/.test
   setTimeout(()=>{if(!force&&(!$("news").classList.contains("hidden")||(typeof adventSeason==="function"&&adventSeason()&&adv!==NEWS_KEY)||(STORY.open_)))return;openTplNews()},1500)}
 async function openTplNews(){const ids=STORY.tplIds,pick=(typeof adventSeason==="function"&&adventSeason())?["gmood","xsanta","xscrap"]:["gmood","gpost","gstudio"];const art=$("tnArt");art.innerHTML="";
   for(const t of pick){const i=ids.indexOf(t);if(i<0)continue;const im=new Image();im.alt="";art.appendChild(im);STORY.tplShot(i,264).then(u=>{if(u)im.src=u}).catch(()=>{})}
-  $("tnews").classList.remove("hidden");track("tplnews");try{localStorage.setItem("typoStudio.tplnews",TPL_NEWS_KEY)}catch(e){}}
-function closeTplNews(go){$("tnews").classList.add("hidden");if(go&&window.STORY)STORY.open()}
+  $("tnews").classList.remove("hidden");syncGlass();track("tplnews");try{localStorage.setItem("typoStudio.tplnews",TPL_NEWS_KEY)}catch(e){}}
+function closeTplNews(go){$("tnews").classList.add("hidden");syncGlass();if(go&&window.STORY)STORY.open()}
 $("tnGo").onclick=()=>{hapt();closeTplNews(true)};$("tnLater").onclick=$("tnClose").onclick=()=>closeTplNews(false);$("tnews").addEventListener("click",e=>{if(e.target.id==="tnews")closeTplNews(false)});
 /* "New" splash for the advent calendar: once per season, never on top of onboarding */
 const NEWS_KEY="advent26";
@@ -2690,8 +2690,8 @@ function openNews(){if(!ADVENT.length||!$("tnews").classList.contains("hidden"))
   $("nwDays").innerHTML=Array.from({length:24},(_,i)=>`<i class="${i+1<day?"on":i+1===day?"today":""}"></i>`).join("");
   $("nwCount").textContent=day?`Day ${day} of 24 is ready`:`Opens in ${sleepsTo(11,1)} ${sleepsTo(11,1)===1?"day":"days"}`;
   $("nwGo").textContent=day?"Open today's gift":"Take a peek";
-  $("news").classList.remove("hidden");track("news");try{localStorage.setItem("typoStudio.news",NEWS_KEY)}catch(e){}}
-function closeNews(go){$("news").classList.add("hidden");if(go){activeCat="Advent";renderLibrary._advScrolled=0;showTab("lib");renderLibrary();$("cats").scrollLeft=0}}
+  $("news").classList.remove("hidden");syncGlass();track("news");try{localStorage.setItem("typoStudio.news",NEWS_KEY)}catch(e){}}
+function closeNews(go){$("news").classList.add("hidden");syncGlass();if(go){activeCat="Advent";renderLibrary._advScrolled=0;showTab("lib");renderLibrary();$("cats").scrollLeft=0}}
 $("nwGo").onclick=()=>{hapt();closeNews(true)};$("nwLater").onclick=$("nwClose").onclick=()=>closeNews(false);$("news").addEventListener("click",e=>{if(e.target.id==="news")closeNews(false)});
 initNative();loadLocal();updateProUI();loadTrending();dailyPing();loadAdvent().then(newsMaybe);
 if(!onbSeen){openOnb();setTimeout(hideSplash,900)}else setTimeout(hideSplash,700);
@@ -2701,7 +2701,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=5").then(()=>add("/story.js?v=18")).then(tplNewsMaybe)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=5").then(()=>add("/story.js?v=19")).then(tplNewsMaybe)}
 </script>
 </body>
 </html>
