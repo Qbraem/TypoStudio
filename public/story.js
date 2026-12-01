@@ -403,6 +403,31 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("gridcard",SW/2,1110,.66,{rot:0}),K("papertag",SW/2,190,.78,{rot:-1}),K("paperclip",680,170,.06,{rot:-4,ink:"#E8B931"}),
     T(D("te1","Story","Editor title",[L("slow days","Playfair Display",86,0,-50,{weight:400}),L("& small things","Playfair Display",86,0,50,{italic:true,weight:400})],{colors:{main:"#1E1E1E",accent:"#1E1E1E"}}),SW/2,1060,1),
     K("infobar",SW/2,1800,.84,{rot:0})]},
+  /* ---------- Workout ---------- */
+  {id:"fwod",grp:"fit",name:"Today's workout",bg:{type:"photo",photo:"b:pool",ph:true,dim:.35,phy:.62},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
+    T(D("ft1","Story","Workout title",[L("TODAY'S","Anton",80,0,-150,{spacing:12,color:"accent"}),L("WORKOUT","Anton",210,0,10,{spacing:3})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:20}),SW/2,340,1),
+    K("receipt",770,1330,.4,{rot:4,f:{top:"Leg day",text:"Squats 4x10\nLunges 3x12\nDeadlift 3x8\nPlank 3x1min",bottom:"No pain, no gain"}}),
+    K("flame",230,1560,.15,{rot:-6})]},
+  {id:"frun",grp:"fit",name:"Run recap",bg:{type:"photo",photo:"b:pier",ph:true,dim:.3,phy:.5},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
+    T(D("ft2","Story","Run title",[L("RUN.","Archivo Black",330,0,0,{italic:true,spacing:-10}),L("every. single. day.","Caveat",90,80,150,{rotate:-4,weight:700,color:"accent"})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:20}),SW/2,380,1),
+    T(D("ft3","Story","Run stats",[L("10.2","Archivo Black",88,-340,0),L("KM","DM Sans",30,-340,75,{spacing:14,weight:700,color:"accent"}),L("52:14","Archivo Black",88,0,0),L("TIME","DM Sans",30,0,75,{spacing:14,weight:700,color:"accent"}),L("5'07","Archivo Black",88,340,0),L("PACE / KM","DM Sans",30,340,75,{spacing:14,weight:700,color:"accent"})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:20}),SW/2,1600,1),
+    K("triclub",890,1240,.22,{rot:6,f:{title:"Run club",bottom:"Sunday"}})]},
+  {id:"fleg",grp:"fit",name:"Leg day",bg:{type:"color",color:"#D9F24A",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    P("b:agave",SW/2,1030,760,{frame:"border",aspect:"4:5",rot:-3,shadow:true}),
+    T(D("ft4","Story","Leg day",[L("Leg","Archivo Black",270,-120,-60,{spacing:-6}),L("day","Great Vibes",250,130,70,{rotate:-8,cutout:10})],{colors:{main:"#111111",accent:"#111111"}}),SW/2,300,1),
+    K("dymo",SW/2,1610,.5,{rot:-3,f:{text:"no excuses"}}),
+    T(D("ft5","Story","Leg day footer",[L("TRAIN  ·  EAT  ·  SLEEP  ·  REPEAT","DM Sans",32,0,0,{spacing:10,weight:700})],{colors:{main:"#111111",accent:"#111111"}}),SW/2,1830,1)]},
+  {id:"fprog",grp:"fit",name:"Progress",bg:{type:"color",color:"#141414",dim:0},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
+    P("b:pier",280,930,500,{aspect:"5:8"}),P("b:agave",800,930,500,{aspect:"5:8"}),
+    K("tapestrip",280,520,.32,{rot:-4,f:{text:"Day 1"}}),K("tapestrip",800,520,.32,{rot:3,f:{text:"Day 90"}}),
+    T(D("ft6","Story","Progress",[L("PROGRESS","Anton",190,0,-60,{spacing:4}),L("not perfection","Great Vibes",130,60,75,{rotate:-5,color:"accent"})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:20}),SW/2,1580,1)]},
+  {id:"fsweat",grp:"fit",name:"Sweat now",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"warm",amount:.2,grain:true,vig:false},layers:[
+    P("b:pool",SW/2,860,720,{frame:"polaroid",aspect:"4:5",rot:-4,shadow:true}),K("tape",SW/2,345,.3,{rot:-3,shadow:false}),
+    T(D("ft7","Story","Sweat now",[L("sweat now,","Caveat",150,-70,-70,{rotate:-4,weight:700}),L("shine later","Caveat",150,90,70,{rotate:-4,weight:700,color:"accent"})],{colors:{main:"#1C1A17",accent:"#E2553A"}}),SW/2,1520,1),
+    K("masking",760,1790,.5,{rot:-5,f:{text:"post-workout glow"}})]},
+  {id:"frest",grp:"fit",name:"Rest day",bg:{type:"photo",photo:"b:golden",ph:true,dim:.12,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:true},layers:[
+    T(D("ft8","Story","Rest day",[L("rest","Yellowtail",320,0,-50,{rotate:-6}),L("DAY","DM Sans",64,0,150,{spacing:70,weight:700})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:25}),SW/2,SH/2,1),
+    K("pill",SW/2,1700,.5,{f:{text:"recovery mode"}})]},
   ].map(t=>Object.assign(t,{layers:t.layers.filter(Boolean)}))}
 let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates());
 function tplDoc(t){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
@@ -664,7 +689,7 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${[["xmas","Christmas"],["","Everyday"]].map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas><span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${[["xmas","Christmas"],["fit","Workout"],["","Everyday"]].map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas><span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
     p.innerHTML=h;tplThumbs();return}
   if(t==="bg"){const b=S.bg;h+=`<div class="sHead"><b>Background</b><div class="sChips">${chip("Photo",b.type==="photo",'data-bgt="photo"')}${chip("Colour",b.type==="color",'data-bgt="color"')}${chip("Gradient",b.type==="gradient",'data-bgt="gradient"')}</div></div>`;
     if(b.type==="photo"){const fp=firstPhoto();let th="";
