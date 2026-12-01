@@ -429,7 +429,9 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("ft8","Story","Rest day",[L("rest","Yellowtail",320,0,-50,{rotate:-6}),L("DAY","DM Sans",64,0,150,{spacing:70,weight:700})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:25}),SW/2,SH/2,1),
     K("pill",SW/2,1700,.5,{f:{text:"recovery mode"}})]},
   ].map(t=>Object.assign(t,{layers:t.layers.filter(Boolean)}))}
-let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates());
+/* Christmas templates are seasonal: shown from 15 November to Epiphany (6 January), back by themselves every year (?xmastpl previews them) */
+const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](xmastpl|advent=all)/.test(location.search)||(m===10&&d>=15)||m===11||(m===0&&d<=6)};
+let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>t.grp!=="xmas"||xmasTplSeason()));
 function tplDoc(t){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
   d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false}));d.tpl=t.id;return d}
 function tplKeys(d){return[d.bg.type==="photo"&&d.bg.photo,...d.layers.filter(x=>x.t==="photo").map(x=>x.key)].filter(Boolean)}
@@ -689,7 +691,7 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${[["xmas","Christmas"],["fit","Workout"],["","Everyday"]].map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas><span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${[["xmas","Christmas"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas><span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
     p.innerHTML=h;tplThumbs();return}
   if(t==="bg"){const b=S.bg;h+=`<div class="sHead"><b>Background</b><div class="sChips">${chip("Photo",b.type==="photo",'data-bgt="photo"')}${chip("Colour",b.type==="color",'data-bgt="color"')}${chip("Gradient",b.type==="gradient",'data-bgt="gradient"')}</div></div>`;
     if(b.type==="photo"){const fp=firstPhoto();let th="";
