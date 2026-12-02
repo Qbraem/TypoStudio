@@ -43,7 +43,7 @@ const IC={
 const svg=(k,w=1.9)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const uidS=()=>Math.random().toString(36).slice(2,9);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const BUNDLED=["golden","sunset","pier","pool","agave","xmas","paper","kraft","redpaper","greenpaper","tartan","canvas","shade","scriptblue"];
+const BUNDLED=["golden","sunset","pier","pool","agave","peaks","piste","skisign","xmas","paper","kraft","redpaper","greenpaper","tartan","canvas","shade","scriptblue"];
 const GRADS=[["#3B2416","#F26B50"],["#1C1714","#E9B77C"],["#F6E9D7","#E9B77C"],["#7FC8E8","#F6E9D7"],["#111111","#3B2416"],["#D9473A","#F6B26B"],["#A8B89A","#F6E9D7"],["#2A2E45","#C98A4B"],["#2A1C14","#E4B27B"]];
 const COLORS=["#120D0A","#3B2416","#F6E9D7","#FFFFFF","#E9B77C","#F26B50","#D9473A","#7FC8E8","#A8B89A","#111111"];
 const FRAMES=[["none","None"],["rounded","Rounded"],["border","Border"],["polaroid","Polaroid"],["film","Film"],["stamp","Stamp"],["oval","Oval"],["torn","Torn"],["color","Colour"]];
@@ -258,6 +258,7 @@ const STK={
 };
 const STK_TRAVEL=["stamp","ministamp","sticky","note","ticket","postcard","frame","postmark","tape"];STK_TRAVEL.forEach(k=>STK[k].cat="travel");
 if(window.STK_PACK)Object.assign(STK,window.STK_PACK({F,fit,lines,spaced,scallop,wave}));
+const SHOW_STK_CATALOG=false;
 const STK_CATS=(window.STK_CATS||[["travel","Travel & paper"]]).filter(([c])=>Object.values(STK).some(d=>d.cat===c));
 const STK_ORDER=Object.keys(STK);const stkOf=c=>STK_ORDER.filter(k=>STK[k].cat===c&&!STK[k].hidden);
 const STK_FIELDS={left:"Top left",right:"Top right",side:"Side",side2:"Side 2",sub:"Small line",l:"Left letter",r:"Right letter",t1:"Line 1",t2:"Line 2",to:"Address",from:"From",ring:"Ring text",mono:"Monogram",val:"Value",top:"Top line",title:"Title",bottom:"Bottom lines",text:"Text",sign:"Signature",label:"Label",date:"Date",code:"Number",hello:"Greeting",place:"Place",msg:"Message",t1:"Time 1",t2:"Time 2",t3:"Time 3",d1:"Day 1",d2:"Day 2",d3:"Day 3"};
@@ -406,6 +407,47 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("te1","Story","Editor title",[L("slow days","Playfair Display",86,0,-50,{weight:400}),L("& small things","Playfair Display",86,0,50,{italic:true,weight:400})],{colors:{main:"#1E1E1E",accent:"#1E1E1E"}}),SW/2,1060,1),
     K("infobar",SW/2,1800,.84,{rot:0})]},
   /* ---------- Workout ---------- */
+  /* ---------- Wintersport: posters, collages & window seats ---------- */
+  {id:"sdisc",grp:"ski",name:"Off to the mountains",bg:{type:"photo",photo:"b:piste",ph:true,dim:.05,phy:.5},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    T(D("ws1","Story","Mountains poster",[L("OFF TO THE","Bebas Neue",120,0,-80,{spacing:6}),L("MOUNTAINS","Bebas Neue",210,0,60,{spacing:4})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:18}),SW/2,330,1),
+    K("labelbox",SW/2,580,.6,{f:{text:"Wintersport 2026"}}),
+    K("labelbox",SW/2,1740,.72,{f:{text:"See you on the slopes"}})]},
+  {id:"scabin",grp:"ski",name:"Meet me at the cabin",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"warm",amount:.15,grain:true,vig:false},layers:[
+    P("b:piste",610,780,620,{aspect:"3:4",shadow:true}),
+    K("papertag",380,345,.52,{rot:-4,f:{text:"top of the mountain",sub:"DAY ONE"}}),
+    K("kraftfolder",310,1330,.4,{rot:-3}),
+    T(D("ws2","Story","Cabin",[PR("MEET\nME\nAT THE\nCABIN","Bebas Neue",118,0,0,{width:330,lh:.92,align:"left",spacing:6})],{colors:{main:"#2E4767",accent:"#2E4767"}}),300,1350,1),
+    K("liftpass",800,1450,.3,{rot:8,f:{label:"Day pass",place:"Les Carroz",date:"14.02.2027"}})]},
+  {id:"svint",grp:"ski",name:"Vintage ski poster",bg:{type:"color",color:"#F2EBDC",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    T(D("ws3","Story","Ski poster title",[L("IN THE FRENCH ALPS","DM Sans",38,0,-110,{weight:700,spacing:14,color:"accent"}),L("Ski, snow","Kaushan Script",150,-40,20,{rotate:-4}),L("& stay","Kaushan Script",150,90,150,{rotate:-4})],{colors:{main:"#1F3F8F",accent:"#C8372D"}}),SW/2,250,1),
+    P("b:peaks",SW/2,1080,820,{frame:"border",aspect:"4:5",rot:-2,shadow:true}),
+    K("skipatch",880,640,.3,{rot:10,f:{top:"Alpine ski club",bottom:"Est. 2026"}}),
+    T(D("ws4","Story","Ski poster town",[L("Les Carroz","Kaushan Script",120,0,0),L("HOME OF THE BLUE PISTES","DM Sans",32,0,95,{weight:700,spacing:12,color:"accent"})],{colors:{main:"#1F3F8F",accent:"#C8372D"}}),SW/2,1700,1)]},
+  {id:"smag",grp:"ski",name:"Snow journal",bg:{type:"color",color:"#F3EFE6",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    P("b:skisign",300,SH/2,600,{aspect:"600:1920",lock:true}),
+    T(D("ws5","Story","Journal title",[PR("Ready for\nfirst tracks?","Instrument Serif",100,0,0,{width:540,lh:.98,align:"left"})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:25}),310,250,1),
+    T(D("ws6","Story","Journal head 1",[L("Morning runs","Instrument Serif",54,0,0)],{colors:{main:"#1C1C1C",accent:"#1C1C1C"}}),840,150,1),
+    P("b:skier",840,420,400,{aspect:"1:1"}),
+    T(D("ws7","Story","Journal text 1",[PR("Fresh corduroy, cold air\nand nobody else on the piste.","Instrument Serif",30,0,0,{width:400,lh:1.2})],{colors:{main:"#2A2A2A",accent:"#2A2A2A"}}),840,700,1),
+    T(D("ws8","Story","Journal head 2",[L("Après ski","Instrument Serif",54,0,0)],{colors:{main:"#1C1C1C",accent:"#1C1C1C"}}),840,930,1),
+    P("b:peaks",840,1180,400,{aspect:"4:3"}),
+    T(D("ws9","Story","Journal text 2",[PR("Hot chocolate, tired legs\nand the best view in town.","Instrument Serif",30,0,0,{width:400,lh:1.2})],{colors:{main:"#2A2A2A",accent:"#2A2A2A"}}),840,1410,1),
+    T(D("ws10","Story","Journal mark",[L("snowdays.","Playfair Display",70,0,0,{weight:700}),L("a winter journal","Instrument Serif",30,0,55,{italic:true})],{colors:{main:"#1C1C1C",accent:"#1C1C1C"}}),850,1770,1)]},
+  {id:"swindow",grp:"ski",name:"Window seat",bg:{type:"color",color:"#E8E6E1",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    T(D("ws11","Story","Window title",[L("THE","DM Sans",40,0,-125,{weight:700,spacing:16}),L("Mountains","Great Vibes",200,0,0,{color:"accent"}),L("ARE CALLING","DM Sans",40,0,125,{weight:700,spacing:16})],{colors:{main:"#2C3A33",accent:"#22503A"}}),SW/2,400,1),
+    P("b:peaks",-60,1140,440,{frame:"oval",aspect:"2:3",rim:"#D9D7D1",shadow:true}),
+    P("b:skisign",SW+60,1140,440,{frame:"oval",aspect:"2:3",rim:"#D9D7D1",shadow:true}),
+    P("b:piste",SW/2,1140,520,{frame:"oval",aspect:"2:3",rim:"#D9D7D1",shadow:true}),
+    T(D("ws12","Story","Window footer",[L("NEXT STOP: THE SLOPES","DM Sans",30,0,0,{weight:700,spacing:12})],{colors:{main:"#2C3A33",accent:"#2C3A33"}}),SW/2,1790,1)]},
+  {id:"ssip",grp:"ski",name:"Après mood",bg:{type:"photo",photo:"b:peaks",ph:true,dim:.08,phy:.5},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
+    T(D("ws13","Story","Après title",[L("APRÈS-SKI MOOD","DM Sans",44,0,-215,{weight:700,spacing:12,color:"accent"}),L("SIP THE","Abril Fatface",200,0,-50),L("slopes","Yellowtail",250,40,140,{rotate:-8})],{colors:{main:"#FFFFFF",accent:"#F6B26B"},shadow:22}),SW/2,420,1),
+    P("b:skier",SW/2,1290,560,{frame:"polaroid",aspect:"1:1",rot:-4,shadow:true}),
+    K("feltflag",800,1700,.36,{rot:-8,f:{text:"Après ski"}})]},
+  {id:"ssun",grp:"ski",name:"Chase the sun",bg:{type:"color",color:"#F4EDDD",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    P("b:piste",270,SH/2,540,{aspect:"540:1920",lock:true}),
+    T(D("ws14","Story","Sun season",[L("WINTER SEASON","DM Sans",28,0,0,{weight:700,spacing:12})],{colors:{main:"#23336B",accent:"#23336B"}}),810,210,1),
+    T(D("ws15","Story","Chase the sun",[L("chase","Bagel Fat One",150,0,-300),L("the","Bagel Fat One",150,0,-140),L("sun","Bagel Fat One",230,0,50),O("sun",120,0,270,{color:"accent"})],{colors:{main:"#E0492F",accent:"#F2B940"}}),810,900,1),
+    T(D("ws16","Story","Sun place",[L("Les Carroz","Kaushan Script",96,0,0),L("1140 M","DM Sans",28,0,70,{weight:700,spacing:12})],{colors:{main:"#23336B",accent:"#23336B"}}),810,1680,1)]},
   {id:"fwod",grp:"fit",name:"Today's workout",bg:{type:"photo",photo:"b:pool",ph:true,dim:.35,phy:.62},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
     T(D("ft1","Story","Workout title",[L("TODAY'S","Anton",80,0,-150,{spacing:12,color:"accent"}),L("WORKOUT","Anton",210,0,10,{spacing:3})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:20}),SW/2,340,1),
     K("receipt",770,1330,.4,{rot:4,f:{top:"Leg day",text:"Squats 4x10\nLunges 3x12\nDeadlift 3x8\nPlank 3x1min",bottom:"No pain, no gain"}}),
@@ -627,7 +669,7 @@ function build(){if($s("storyEd"))return;
     <div class="sEdTip" id="stEdTip" hidden>Tap a line on your story, then pick a tool</div>
     <section class="sPanel sLib" id="stLib" hidden aria-label="Library"><div class="sHead"><b>Add a design</b><button class="sChip" id="stLibClose">Close</button></div><div id="stLibHost"></div></section>
     <nav class="sDock sGlass" id="stDock" aria-label="Story tools">
-      <div class="sDockTools">${[["tpl","Templates"],["bg","Background","Backdrop"],["photo","Stickers"],["text","Text"],["fx","Effects"],["layers","Layers"]].map(([k,l,sm])=>`<button data-tool="${k}" aria-pressed="false" aria-label="${l}">${svg(k==="photo"?"stk":k)}<span class="lg">${l}</span><span class="sm">${sm||l}</span></button>`).join("")}</div>
+      <div class="sDockTools">${[["tpl","Templates"],["bg","Background","Backdrop"],["photo","Photos"],["text","Text"],["fx","Effects"],["layers","Layers"]].map(([k,l,sm])=>`<button data-tool="${k}" aria-pressed="false" aria-label="${l}">${svg(k)}<span class="lg">${l}</span><span class="sm">${sm||l}</span></button>`).join("")}</div>
       <div class="sDockEdit" id="stDockEdit" hidden><button class="sDone" id="stDone">${svg("check",2.4)}<span>Done</span></button><div class="sEdNav" id="stEdNav"></div></div>
     </nav>
   </div>`;
@@ -696,7 +738,7 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${[["xmas","Christmas"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas><span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${[["xmas","Christmas"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas><span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
     p.innerHTML=h;tplThumbs();return}
   if(t==="bg"){const b=S.bg;h+=`<div class="sHead"><b>Background</b><div class="sChips">${chip("Photo",b.type==="photo",'data-bgt="photo"')}${chip("Colour",b.type==="color",'data-bgt="color"')}${chip("Gradient",b.type==="gradient",'data-bgt="gradient"')}</div></div>`;
     if(b.type==="photo"){const fp=firstPhoto();let th="";
@@ -722,9 +764,10 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
       h+=`<div class="sRow sTogRow"><span>${svg("shadow")}Shadow</span><button class="sTog${L.shadow?" on":""}" role="switch" aria-checked="${L.shadow}" data-act="shadow" aria-label="Shadow"><i></i></button></div>`;
       if(L.frame==="color"||L.frame==="oval"){const cur=L.rim||(L.frame==="oval"?"#F3E6CF":"#F2B940");h+=row("Frame colour",`<div class="sSw">${[...new Set([cur,"#F2B940","#F3E6CF","#FFFFFF","#111111","#C4452F","#23704A","#23336B","#F09AA3"])].map(c=>`<button class="sDot${cur===c?" on":""}" data-rim="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}${pickDot("rim",cur)}</div>`)}
       if(L.frame==="polaroid")h+=row("Caption",`<input class="sInp" maxlength="40" placeholder="Write on the polaroid…" value="${(L.cap||"").replace(/"/g,"&quot;")}" data-k="cap">`)}
-    else{const ph=S.layers.filter(x=>x.t==="photo");h+=`<div class="sHead"><b>Stickers</b><span class="sSub">Tap to add</span></div>`;
-      if(!STK_CATS.some(([c])=>c===ST.stkCat))ST.stkCat=STK_CATS[0][0];h+=`<div class="sChips sCats">${STK_CATS.map(([c,l])=>chip(l,ST.stkCat===c,`data-stkcat="${c}"`)).join("")}${chip("Photos",ST.stkCat==="photos",`data-stkcat="photos"`)}</div>`;
-      h+=STK_CATS.map(([c,l])=>`<section class="sStkSec" data-sec="${c}"><div class="sLabel">${l}</div><div class="sStk">${stkOf(c).map(k=>`<button class="sStkBtn" data-stk="${k}"><span data-stkth="${k}"></span><i>${STK[k].name}</i></button>`).join("")}</div></section>`).join("");
+    else{const ph=S.layers.filter(x=>x.t==="photo");h+=`<div class="sHead"><b>Photos</b><span class="sSub">Extra photos on your story</span></div>`;
+      /* 2.0: the loose sticker catalog is hidden; stickers live on inside the templates */
+      if(SHOW_STK_CATALOG){if(!STK_CATS.some(([c])=>c===ST.stkCat))ST.stkCat=STK_CATS[0][0];h+=`<div class="sChips sCats">${STK_CATS.map(([c,l])=>chip(l,ST.stkCat===c,`data-stkcat="${c}"`)).join("")}${chip("Photos",ST.stkCat==="photos",`data-stkcat="photos"`)}</div>`;
+      h+=STK_CATS.map(([c,l])=>`<section class="sStkSec" data-sec="${c}"><div class="sLabel">${l}</div><div class="sStk">${stkOf(c).map(k=>`<button class="sStkBtn" data-stk="${k}"><span data-stkth="${k}"></span><i>${STK[k].name}</i></button>`).join("")}</div></section>`).join("")}
       h+=`<div class="sLabel sStkSec" data-sec="photos">Photo stickers</div>`;
       h+=`<div class="sStrip">${ph.map(x=>`<button class="sThumb" data-selp="${x.id}"><img src="${thumbOf(x.key)}" alt=""></button>`).join("")}<button class="sThumb add big" data-act="addPhoto">${svg("plus",2)}<i>Photo sticker</i></button></div>`;
       h+=`<p class="sHint">${ph.length?"Tap a photo sticker on your story to frame, crop or move it. Pinch to resize, twist to rotate.":"Add an extra photo on top of your story, like a sticker. Your main photo is set under Background."}</p>`}}

@@ -91,6 +91,8 @@ ripband:{name:"Torn edge",cat:"travel",r:.42,w:1.06,paper:"#F7F6F2",ink:"#DAD6CC
   draw(x,W,H,L){const u=W/100,v=H/100,r=rnd(151);const pts=[];let y=72*v,dv=0;for(let i=0;i<=160;i++){const t=i/160;dv=dv*.8+(r()-.5)*4.2*v;y=clamp2(y+dv,56*v,92*v);pts.push([t*W,y+(r()-.5)*1.4*v])}
     const path=(dy)=>{x.beginPath();x.moveTo(0,0);x.lineTo(W,0);for(let i=pts.length-1;i>=0;i--){const[a,b]=pts[i];x.lineTo(a,b+dy)}x.closePath()};
     path(2*v);x.fillStyle=L.ink;x.fill();path(0);x.fillStyle=L.paper;x.fill()}},
+labelbox:{name:"Label box",cat:"urban",r:.15,w:.62,paper:"#C8372D",ink:"#FFFFFF",f:{text:"Wintersport 2026"},big:[],rot:0,noShadow:true,
+  draw(x,W,H,L){x.fillStyle=L.paper;x.fillRect(0,0,W,H);x.fillStyle=L.ink;T(x,String(L.f.text||"").toUpperCase(),p=>`${p}px "Bebas Neue", sans-serif`,H*.64,W/2,H*.54,W*.88)}},
 pill:{name:"Name pill",cat:"travel",r:.32,w:.24,paper:"#3D3127",ink:"#EFE6D4",f:{text:"your name"},big:[],rot:0,noShadow:true,
   draw(x,W,H,L){const u=W/100;x.beginPath();x.ellipse(W/2,H/2,W/2-1*u,H/2-1*u,0,0,7);x.fillStyle=L.paper;x.fill();x.fillStyle=L.ink;x.font=`italic ${H*.36}px "Instrument Serif", serif`;T(x,L.f.text,p=>`italic ${p}px "Instrument Serif", serif`,H*.36,W/2,H/2,W*.78)}},
 gridcard:{name:"Grid card",cat:"travel",r:1.12,w:.66,paper:"#EDEBE6",ink:"#3A3A3A",f:{left:"NOV",right:"WINTER",side:"2026",side2:"notes & edits",bottom:"ASK FOR INSPIRATION"},big:[],rot:0,
