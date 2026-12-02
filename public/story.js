@@ -709,12 +709,16 @@ function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:
       if(ST.reframe&&ST.reframe!==L.id)ST.reframe=null;
       if(ST.sel!==L.id){ST.sel=L.id;renderPanel()}g=(L.lock||(L.t==="photo"&&ST.reframe===L.id))?{mode:"pan",L,sx:u.x,sy:u.y,px0:L.px||0,py0:L.py||0,snap:JSON.stringify(S),moved:false}:{mode:"drag",L,sx:u.x,sy:u.y,ox:L.x,oy:L.y,snap:JSON.stringify(S),moved:false};ST.gesture=false;draw()}
     else if(pts.size===2){if((g&&g.mode==="bg")||(!selL()&&bgSource()&&!ST.editing)){const t=two();g={mode:"bgpinch",d0:t.d,cx:t.cx,cy:t.cy,z0:S.bg.z||1,ox:S.bg.ox||0,oy:S.bg.oy||0,snap:g?g.snap:JSON.stringify(S),moved:true};ST.gesture=true;return}
-      const L=selL()||(g&&g.L);if(!L||L.lock)return;const t=two();g={mode:"pinch",L,d0:t.d,a0:t.a,cx:t.cx,cy:t.cy,ox:L.x,oy:L.y,w0:L.w,s0:L.s,r0:L.rot||0,snap:g?g.snap:JSON.stringify(S),moved:true};ST.gesture=true}});
+      const L=selL()||(g&&g.L);if(!L)return;const t=two();
+      // a fixed cell (or a photo being repositioned): pinch zooms the photo inside its frame
+      if(L.t==="photo"&&(L.lock||ST.reframe===L.id)){if(L.ph)return;g={mode:"pzoom",L,d0:t.d,pz0:L.pz||1,snap:g?g.snap:JSON.stringify(S),moved:true};ST.gesture=true;return}
+      if(L.lock)return;g={mode:"pinch",L,d0:t.d,a0:t.a,cx:t.cx,cy:t.cy,ox:L.x,oy:L.y,w0:L.w,s0:L.s,r0:L.rot||0,snap:g?g.snap:JSON.stringify(S),moved:true};ST.gesture=true}});
   cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const u=unit(e);pts.set(e.pointerId,u);if(!g)return;
     if(g.mode==="line"&&pts.size===1){const q=toDesign(g.L,u.x,u.y),dx=q.x-g.sx,dy=q.y-g.sy;if(!g.moved&&Math.hypot(dx,dy)*g.L.s*SW/FRAME<6)return;if(!g.moved){g.moved=true;snap()}
       g.Ly.x=Math.round(g.ox+dx);g.Ly.y=Math.round(g.oy+dy);ttCache.delete(g.L.id);draw();return}
     if(g.mode==="bg"&&pts.size===1){const dx=u.x-g.sx,dy=u.y-g.sy;if(!g.moved&&Math.hypot(dx,dy)<6)return;g.moved=true;ST.gesture=true;S.bg.ox=g.ox+dx;S.bg.oy=g.oy+dy;draw();return}
     if(g.mode==="bgpinch"&&pts.size===2){const t=two();S.bg.z=clamp(g.z0*t.d/g.d0,1,5);S.bg.ox=g.ox+(t.cx-g.cx);S.bg.oy=g.oy+(t.cy-g.cy);draw();return}
+    if(g.mode==="pzoom"&&pts.size===2){const t=two();g.L.pz=clamp(g.pz0*t.d/g.d0,1,3);draw();return}
     if(g.mode==="pan"&&pts.size===1){const dx=u.x-g.sx,dy=u.y-g.sy;if(!g.moved&&Math.hypot(dx,dy)<6)return;g.moved=true;ST.gesture=true;const o=IMG.get(g.L.key),B=photoBox(g.L);
       if(o){const f=Math.max(B.w/o.w,B.h/o.h)*(g.L.pz||1),mx=(o.w*f-B.w)/2,my=(o.h*f-B.h)/2;g.L.px=mx>1?clamp(g.px0+dx/mx,-1,1):0;g.L.py=my>1?clamp(g.py0+dy/my,-1,1):0}draw();return}
     if(g.mode==="drag"&&pts.size===1){const dx=u.x-g.sx,dy=u.y-g.sy;if(!g.moved&&Math.hypot(dx,dy)<6)return;g.moved=true;ST.gesture=true;let nx=g.ox+dx;guide=Math.abs(nx-SW/2)<14;if(guide)nx=SW/2;g.L.x=clamp(nx,-SW*.3,SW*1.3);g.L.y=clamp(g.oy+dy,-SH*.2,SH*1.2);draw()}
@@ -725,6 +729,7 @@ function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:
   const end=e=>{pts.delete(e.pointerId);if(ST.focusText){ST.focusText=false;focusWords()}if(pts.size===0&&g&&g.L&&g.L.ph&&!g.moved&&(g.mode==="pan"||g.mode==="drag")){const L=g.L;g=null;slotFill(L);return}if(pts.size===0&&g&&g.mode==="bg"&&!g.moved&&S.bg.ph&&S.bg.type==="photo"&&Math.hypot(g.sx-SW*(S.bg.phx||.5),g.sy-SH*(S.bg.phy||BGB.y))<SW*.16){g=null;slotFill("bg");return}if(pts.size===0&&g&&g.mode==="line"){if(g.moved){renderTool(true);updTop()}g=null;draw();return}if(pts.size===0){if(g&&g.moved){if(g.mode==="bg"||g.mode==="bgpinch")clampBg();ST.hist.push(g.snap);if(ST.hist.length>60)ST.hist.shift();ST.fut=[];ST.gesture=false;guide=false;changed();
       if(ST.tool)renderPanel()}g=null;ST.gesture=false;guide=false;draw()}
     else if(pts.size===1&&g&&g.mode==="bgpinch"){const [u]=[...pts.values()];g={mode:"bg",sx:u.x,sy:u.y,ox:S.bg.ox,oy:S.bg.oy,snap:g.snap,moved:true}}
+    else if(pts.size===1&&g&&g.mode==="pzoom"){const [u]=[...pts.values()];g={mode:"pan",L:g.L,sx:u.x,sy:u.y,px0:g.L.px||0,py0:g.L.py||0,snap:g.snap,moved:true}}
     else if(pts.size===1&&g&&g.mode==="pinch"){const [u]=[...pts.values()];g={mode:"drag",L:g.L,sx:u.x,sy:u.y,ox:g.L.x,oy:g.L.y,snap:g.snap,moved:true}}};
   cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
   cv.addEventListener("wheel",e=>{const L=selL();if(!L){if(!bgSource())return;e.preventDefault();S.bg.z=clamp((S.bg.z||1)*Math.exp(-e.deltaY*.0015),1,5);draw();clearTimeout(ST.wt);ST.wt=setTimeout(()=>{clampBg();changed()},300);return}e.preventDefault();const f=Math.exp(-e.deltaY*.0015);if(L.t!=="title")L.w=clamp(L.w*f,SW*.08,SW*2.2);else L.s=clamp(L.s*f,.12,3.2);draw();clearTimeout(ST.wt);ST.wt=setTimeout(()=>changed(),300)},{passive:false})}
@@ -844,8 +849,8 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
   else if(t==="photo"){
     if(L&&L.t==="photo"){h+=`<div class="sHead"><b>Photo sticker</b><div class="sChips">${nativeCut()&&!L.cutout?chip(svg("cut")+(ST.cutting?"Cutting…":"Cut out"),false,'data-act="cutSel"'):""}${chip(svg("swap")+"Replace",false,'data-act="replace"')}${chip(svg("trash")+"Delete",false,'data-act="del" class="warn"')}</div></div>`;
       if(L.cutout)h+=`<p class="sHint">Cut-out: only the person is kept. Pinch to resize, twist to rotate, and move it up or down under Layers.</p>`;
-      if(!L.cutout)h+=row("Frame",`<div class="sFrames">${FRAMES.map(([v,l])=>`<button class="sFrame f-${v}${L.frame===v?" on":""}" data-frame="${v}"><span><img src="${thumbOf(L.key)}" alt=""></span>${l}</button>`).join("")}</div>`,"frame");
-      if(!L.cutout)h+=row("Crop",`<div class="sChips wrap">${ASPECTS.map(([v,l])=>chip(l,(L.aspect||"orig")===v,`data-asp="${v}"`)).join("")}</div>`,"aspect");
+      if(!L.cutout&&!L.lock)h+=row("Frame",`<div class="sFrames">${FRAMES.map(([v,l])=>`<button class="sFrame f-${v}${L.frame===v?" on":""}" data-frame="${v}"><span><img src="${thumbOf(L.key)}" alt=""></span>${l}</button>`).join("")}</div>`,"frame");
+      if(!L.cutout&&!L.lock)h+=row("Crop",`<div class="sChips wrap">${ASPECTS.map(([v,l])=>chip(l,(L.aspect||"orig")===v,`data-asp="${v}"`)).join("")}</div>`,"aspect");
       if(!L.ph&&!L.cutout){const rf=ST.reframe===L.id;h+=row("Photo in frame",`<div class="sChips wrap">${chip(svg(rf?"check":"move")+(rf?"Done":"Reposition"),rf,'data-act="reframe"')}${chip("Reset",false,'data-act="reframe0"')}</div>${rf?'<p class="sHint">Drag the photo to move it inside the frame.</p>':""}`+slider("Zoom","pz",Math.round((L.pz||1)*100),100,300,5,v=>v+"%"),"reframe")}
       h+=`<div class="sRow sTogRow"><span>${svg("shadow")}Shadow</span><button class="sTog${L.shadow?" on":""}" role="switch" aria-checked="${L.shadow}" data-act="shadow" aria-label="Shadow"><i></i></button></div>`;
       if(L.frame==="color"||L.frame==="oval"){const cur=L.rim||(L.frame==="oval"?"#F3E6CF":"#F2B940");h+=row("Frame colour",`<div class="sSw">${[...new Set([cur,"#F2B940","#F3E6CF","#FFFFFF","#111111","#C4452F","#23704A","#23336B","#F09AA3"])].map(c=>`<button class="sDot${cur===c?" on":""}" data-rim="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}${pickDot("rim",cur)}</div>`)}
