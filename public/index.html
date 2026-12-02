@@ -421,6 +421,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .nwArt{position:relative;height:210px;margin:0 -24px 2px}
 .nwArt.vid{height:auto;margin:14px auto 6px;display:flex;justify-content:center}
 .nwVid{width:min(62vw,214px);aspect-ratio:9/16;border-radius:22px;object-fit:cover;background:#1a120d;box-shadow:0 14px 34px rgba(0,0,0,.45);border:1px solid rgba(243,213,138,.25)}
+.vidBtn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;height:40px;padding:0 16px 0 6px;border-radius:20px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:700;font-size:14px}
+.vidBtn span{width:28px;height:28px;border-radius:14px;background:#ff6b4a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;padding-left:2px}
+.vmVid{width:min(70vw,250px)}
+#vidm{z-index:90}
 .nwRemind{display:inline-flex;align-items:center;gap:8px;margin:10px auto 2px;height:40px;padding:0 16px;border-radius:20px;border:1px solid rgba(243,213,138,.35);background:rgba(255,246,230,.06);color:#FFF6E6;font:700 13.5px/1 inherit}
 .nwRemind.on{background:rgba(243,213,138,.18);border-color:rgba(243,213,138,.6)}
 .advRemind{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:14px;border:1px dashed rgba(243,213,138,.4);background:rgba(255,246,230,.04);color:#F3D58A;font-weight:700;font-size:13.5px}
@@ -755,6 +759,7 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
     </div>
     <div class="asFoot">
       <label class="asOff"><input type="checkbox" id="asOff"> Don't show after saving</label>
+      <button class="asLink" id="asVideo">▶ Video</button>
       <button class="asLink" id="asGuide">Full guide →</button>
     </div>
   </div>
@@ -773,6 +778,15 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
     <button class="htLink nwLater" id="nwLater">Maybe later</button>
   </div>
 </div>
+<div class="news hidden" id="vidm" role="dialog" aria-modal="true" aria-label="How-to video">
+  <div class="nwCard vmCard">
+    <button class="pwClose nwClose" id="vmClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="nwKicker" style="margin-top:22px">HOW TO</div>
+    <h2>From Studio <i>Typo</i> to your Story</h2>
+    <div class="nwArt vid"><video class="nwVid vmVid" id="vmVid" muted loop playsinline webkit-playsinline preload="none"></video></div>
+    <button class="pwBtn nwGo" id="vmDone">Got it</button>
+  </div>
+</div>
 <div class="paywall hidden" id="howto" role="dialog" aria-modal="true" aria-labelledby="htTitle">
   <div class="pwBox htBox">
     <button class="pwClose" id="htClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -780,6 +794,7 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
       <div class="htKicker">HOW TO</div>
       <h2 id="htTitle">From Studio <i>Typo</i><br>to your Story</h2>
       <p>Four quick steps to put your typography on top of any social Story.</p>
+      <button class="vidBtn" id="htVideo"><span>▶</span>Watch the instruction video</button>
     </div>
     <ol class="htSteps">
       <li>
@@ -2586,6 +2601,7 @@ $("liveSheet").addEventListener("click",e=>{if(e.target.id==="liveSheet")closeLi
 $("lvUnitTgl").onclick=()=>{LIVE.unit=liveUnit()==="C"?"F":"C";saveLive();$("lvUnit").textContent="°"+LIVE.unit;schedulePreview(true);updateLivePill()};
 $("afterSave").addEventListener("click",e=>{if(e.target.id==="afterSave")closeAfterSave()});
 $("asGuide").onclick=()=>{closeAfterSave();openHowto()};
+$("asVideo").onclick=()=>{closeAfterSave();openVideo()};$("htVideo").onclick=()=>openVideo();
 // one tap: your photo as the Story background + the design as a sticker on top
 async function sendTemplateToIg(){const ex=exportCache.blob&&exportCache.key===JSON.stringify(cur)?exportCache:await buildExport();if(!ex)return;
   const o={sticker:await blobToBase64(ex.blob)};if(ownPhoto){try{o.background=await photoB64(ownPhoto)}catch(e){}}if(!o.background){o.top="#2A1D15";o.bottom="#120D0A"}igShare(o)}
@@ -2594,6 +2610,10 @@ $("asOpenIg").onclick=()=>{closeAfterSave();if(!IG_READY){openIgCamera();return}
 /* iOS-app bewaart rechtstreeks in Foto's: uitleg daarop afstemmen */
 if(NATIVE){const s2=document.querySelector(".htSteps li:nth-child(2) .htText span");if(s2)s2.innerHTML='Tap <em class="kbd">Save</em>: the PNG goes straight to your Photos. It\'s transparent: only the letters, no background.';const tip=document.querySelector(".htTip");if(tip)tip.style.display="none"}
 function openHowto(){$("howto").classList.remove("hidden");$("howto").querySelector(".pwBox").scrollTop=0}
+function openVideo(){const v=$("vmVid");if(!v.getAttribute("src"))v.setAttribute("src","img/advent-howto.mp4");v.muted=true;try{v.currentTime=0}catch(e){}
+  $("vidm").classList.remove("hidden");syncGlass();const pl=()=>v.play&&v.play().catch(()=>{});pl();setTimeout(pl,250);track("howto_video")}
+function closeVideo(){const v=$("vmVid");try{v.pause()}catch(e){}$("vidm").classList.add("hidden");syncGlass()}
+$("vmClose").onclick=$("vmDone").onclick=closeVideo;$("vidm").addEventListener("click",e=>{if(e.target.id==="vidm")closeVideo()});
 function closeHowto(){$("howto").classList.add("hidden");try{localStorage.setItem("typoStudio.howto","1")}catch(e){}}
 $("toStory").onclick=()=>{hapt();if(FEAT_BUILDER&&window.STORY)STORY.open()};
 $("helpBtn").onclick=()=>{track("help");openHowto()};$("htClose").onclick=closeHowto;$("htDone").onclick=closeHowto;
