@@ -2656,12 +2656,17 @@ function remindOn(){try{return localStorage.getItem("typoStudio.remind")==="1"}c
 function remindItems(){const n=new Date(),y=n.getFullYear(),out=[];
   for(let d=1;d<=24;d++){const at=new Date(y,11,d,8,0,0);if(at<=n)continue;out.push({y,m:12,d,h:8,title:`🎁 Day ${d} is ready`,body:d===24?"The last gift of the calendar just unwrapped. Merry Christmas!":"Your free Christmas sticker for today just unwrapped. Pop it on your Story!"})}return out}
 function remindSync(on){if(!REMIND_OK)return;try{window.webkit.messageHandlers.remind.postMessage(on?{cmd:"on",items:remindItems()}:{cmd:"off"})}catch(e){}}
-window.__remindDone=ok=>{if(!ok&&remindOn()){try{localStorage.setItem("typoStudio.remind","0")}catch(e){}toast("Turn on notifications for Studio Typo in Settings to get the reminder")}remindUI();if(activeCat==="Advent")renderLibrary()};
+let remindByHand=false;
+window.__remindDone=ok=>{if(!ok&&remindOn()){try{localStorage.setItem("typoStudio.remind","0")}catch(e){}if(remindByHand)toast("Turn on notifications for Studio Typo in Settings to get the reminder")}remindByHand=false;remindUI();if(activeCat==="Advent")renderLibrary()};
 function remindLabel(){return remindOn()?"🔔 Morning reminder is on":"🔔 Remind me every morning at 8:00"}
 function remindUI(){const b=$("nwRemind");if(!b)return;b.classList.toggle("hidden",!REMIND_OK||adventDay()>=24);b.classList.toggle("on",remindOn());b.textContent=remindLabel()}
-function toggleRemind(){const on=!remindOn();try{localStorage.setItem("typoStudio.remind",on?"1":"0")}catch(e){}hapt();remindSync(on);remindUI();toast(on?"We'll nudge you at 8:00 when a new gift unwraps 🎁":"Morning reminder off");track(on?"remind_on":"remind_off")}
+function toggleRemind(){const on=!remindOn();remindByHand=true;try{localStorage.setItem("typoStudio.remind",on?"1":"0")}catch(e){}hapt();remindSync(on);remindUI();toast(on?"We'll nudge you at 8:00 when a new gift unwraps 🎁":"Morning reminder off");track(on?"remind_on":"remind_off")}
 $("nwRemind").onclick=toggleRemind;
-if(remindOn()&&adventSeason())setTimeout(()=>remindSync(true),2500); // keep the remaining days scheduled$("nwLater").onclick=$("nwClose").onclick=()=>closeNews(false);$("news").addEventListener("click",e=>{if(e.target.id==="news")closeNews(false)});
+/* Advent: the morning reminders are on by default. The first launch asks iOS for permission right away
+   (Apple's own prompt) and schedules every remaining day; later launches just keep the schedule up to date. */
+(function autoRemind(){if(!REMIND_OK||!adventSeason()||adventDay()>=24)return;let asked=false;try{asked=localStorage.getItem("typoStudio.remindAsked")==="1"}catch(e){}
+  if(!asked){try{localStorage.setItem("typoStudio.remindAsked","1");localStorage.setItem("typoStudio.remind","1")}catch(e){}setTimeout(()=>{remindSync(true);track("remind_auto")},1200);return}
+  if(remindOn())setTimeout(()=>remindSync(true),2500)})();$("nwLater").onclick=$("nwClose").onclick=()=>closeNews(false);$("news").addEventListener("click",e=>{if(e.target.id==="news")closeNews(false)});
 initNative();loadLocal();updateProUI();loadTrending();dailyPing();loadAdvent().then(newsMaybe);
 if(!onbSeen){openOnb();setTimeout(hideSplash,900)}else setTimeout(hideSplash,700);
 setDetent(1);setAppH();renderLibrary();
