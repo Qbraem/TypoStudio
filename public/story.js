@@ -15,6 +15,8 @@ const IC={
   share:'<path d="M12 15V3"/><path d="M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   bg:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M3.5 15l5-4.5 4 3.5 3-2.5 5 4"/>',
+  pin:'<path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  cut:'<circle cx="6" cy="17.5" r="2.6"/><circle cx="18" cy="17.5" r="2.6"/><path d="M7.8 15.6L18 3.5M16.2 15.6L6 3.5"/>',
   photo:'<rect x="3" y="5" width="14" height="14" rx="2.5"/><circle cx="8" cy="10" r="1.6"/><path d="M3 16l4-3.5 3 2.5 2-1.5 5 4"/><path d="M19.5 3v5M17 5.5h5"/>',
   text:'<path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
   fx:'<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
@@ -68,7 +70,7 @@ function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{DB.set("doc",JSON.s
 async function loadDoc(){
   if(ST.loaded)return;ST.loaded=true;
   try{const j=await DB.get("doc");if(j){const d=JSON.parse(j);if(d&&d.v===1&&Array.isArray(d.layers)){S=Object.assign(blank(),d);S.bg=Object.assign(blank().bg,d.bg);S.fx=Object.assign(blank().fx,d.fx)}}}catch(e){}
-  const keys=new Set(S.layers.filter(L=>L.t==="photo").map(L=>L.key));if(S.bg.type==="photo"&&S.bg.photo&&S.bg.photo!=="copy")keys.add(S.bg.photo);
+  const keys=new Set(S.layers.filter(L=>L.t==="photo"||L.t==="cut").map(L=>L.key));if(S.bg.type==="photo"&&S.bg.photo&&S.bg.photo!=="copy")keys.add(S.bg.photo);
   await Promise.all([...keys].map(k=>ensureImg(k).catch(()=>{})));
   if(!S.layers.some(L=>L.t==="title"))S.layers.push(newTitle(cur));
 }
@@ -163,6 +165,42 @@ function drawBgPhoto(ctx,W,H){const src=bgSource();if(!src)return false;const c=
   if(bgCache.key!==key){const f=Math.max(1,r/3),w=Math.max(8,Math.round(W/f)),h=Math.max(8,Math.round(H/f)),sm=document.createElement("canvas");sm.width=w;sm.height=h;
     const x=sm.getContext("2d");x.imageSmoothingQuality="high";const m=1.06;x.drawImage(c,(g.x-(g.w*(m-1))/2)/f,(g.y-(g.h*(m-1))/2)/f,g.w*m/f,g.h*m/f);boxBlur(sm,Math.max(1,Math.round(r/f)));bgCache.key=key;bgCache.c=sm}
   ctx.imageSmoothingQuality="high";ctx.drawImage(bgCache.c,0,0,W,H);return true}
+/* ---------- person in front: the photo's person, cut out on the device (Apple Vision), drawn above the text; it follows the background ---------- */
+const nativeCut=()=>window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cutout;
+const cutCache={key:"",c:null};
+function cutLayer(){return S.layers.find(x=>x.t==="cut")}
+function drawCut(ctx,L,W,H){const src=bgSource();if(!src||src.key!==L.of)return;const o=IMG.get(L.key);if(!o)return;const g=bgGeom(bgBase(src),W,H);
+  const key=[L.key,S.fx.name,S.fx.amount,S.bg.dim].join("|");
+  if(cutCache.key!==key){const c=document.createElement("canvas");c.width=o.w;c.height=o.h;const x=c.getContext("2d");x.drawImage(o.src,0,0);applyMatrix(c,fxMatrix(S.fx.name,S.fx.amount));
+    if(S.bg.dim>0){x.globalCompositeOperation="source-atop";x.fillStyle=`rgba(0,0,0,${S.bg.dim})`;x.fillRect(0,0,c.width,c.height)}cutCache.key=key;cutCache.c=c}
+  ctx.imageSmoothingQuality="high";ctx.drawImage(cutCache.c,g.x,g.y,g.w,g.h)}
+async function makeCut(){const src=bgSource();if(!src||!nativeCut())return;const of=src.key,o=src.o,f=Math.min(1,1800/Math.max(o.w,o.h)),c=document.createElement("canvas");
+  c.width=Math.round(o.w*f);c.height=Math.round(o.h*f);const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(o.src,0,0,c.width,c.height);
+  ST.cutting=true;renderPanel();const id="c"+Date.now();
+  const mask=await new Promise(res=>{const t=setTimeout(()=>res(null),30000);window.__cutDone=(i,u)=>{if(i!==id)return;clearTimeout(t);window.__cutDone=null;res(u)};
+    try{nativeCut().postMessage({id,data:c.toDataURL("image/jpeg",.92).split(",")[1]})}catch(e){res(null)}});
+  ST.cutting=false;const now=bgSource();
+  if(!mask||!now||now.key!==of){renderPanel();if(!mask)toast("No person found in this photo");return}
+  let m;try{m=await imgFromUrl(mask)}catch(e){renderPanel();return}
+  const mc=document.createElement("canvas");mc.width=c.width;mc.height=c.height;const mx=mc.getContext("2d");mx.drawImage(m,0,0,c.width,c.height);
+  const md=mx.getImageData(0,0,c.width,c.height).data,im=x.getImageData(0,0,c.width,c.height),p=im.data;for(let i=0;i<p.length;i+=4)p[i+3]=md[i];x.putImageData(im,0,0);
+  const key="u"+uidS();IMG.set(key,{src:c,w:c.width,h:c.height});c.toBlob(b=>{if(b)DB.set("img:"+key,b).catch(()=>{})},"image/png");
+  snapS();S.layers=S.layers.filter(x=>x.t!=="cut");S.layers.push({id:uidS(),t:"cut",key,of,x:SW/2,y:SH/2,rot:0,hidden:false});cutCache.key="";changed();renderPanel();hapt("MEDIUM");toast("You're in front · move it under Layers")}
+/* ---------- place: templates that name a place (resort, region, altitude) update everywhere at once; type it or use your location ---------- */
+function placeRow(){if(!S.place)return"";return `<div class="sRow sPlace"><span>${svg("pin")}Place</span><input class="sInp" maxlength="28" placeholder="Type a place" value="${String(S.place.name||"").replace(/"/g,"&quot;")}" data-k="place"><div class="sChips">${chip(svg("pin")+(ST.locating?"Finding…":"My location"),false,'data-act="placeLoc"')}</div></div>`}
+function swapTxt(s,a,b){if(typeof s!=="string"||!a)return s;const re=new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");return s.replace(re,m=>m===m.toUpperCase()&&m!==m.toLowerCase()?b.toUpperCase():b)}
+function swapPlace(p){if(!S.place)return;const old=S.place;["name","region","alt"].forEach(k=>{const b=p[k]==null?null:String(p[k]).trim();if(!b||!old[k]||b===old[k])return;const a=old[k];
+    S.layers.forEach(L=>{if(L.t==="stk"&&L.f)for(const f in L.f)L.f[f]=swapTxt(L.f[f],a,b);if(L.t==="title")(L.d.layers||[]).forEach(x=>{if(x.text)x.text=swapTxt(x.text,a,b)})});old[k]=b});
+  invalidate();draw()}
+async function placeFromLocation(){if(!S.place||ST.locating)return;ST.locating=true;renderPanel();
+  try{const c=await getPosition(),la=Math.round(c.latitude*1000)/1000,lo=Math.round(c.longitude*1000)/1000;
+    const [g,e]=await Promise.all([fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=en`).then(r=>r.json()).catch(()=>({})),
+      fetch(`https://api.open-meteo.com/v1/elevation?latitude=${la}&longitude=${lo}`).then(r=>r.json()).catch(()=>({}))]);
+    const clean=x=>(x||"").replace(/^(Arrondissement|District|Province of|Provincie|Municipality of|Gemeente|City of|Ville de|Kreis|Landkreis|Canton of|Département de|Department of)\s+/i,"").replace(/\s*\(.*?\)\s*$/,"").trim();
+    const adm=((g.localityInfo||{}).administrative||[]).find(a=>a.adminLevel===6),name=clean(g.city)||clean(g.locality),region=clean(adm&&adm.name)||clean(g.principalSubdivision),alt=e&&e.elevation&&e.elevation[0]!=null?Math.round(e.elevation[0])+" m":null;
+    if(!name)throw new Error("noplace");snapS();swapPlace({name,region,alt});changed();toast("📍 "+name)}
+  catch(err){toast(String(err&&err.message)==="denied"?"Location is off · type the place instead":"Couldn't find your place · type it instead")}
+  ST.locating=false;renderPanel()}
 const phCache=new Map(); // photo key|fx|size -> filtered canvas
 /* reposition mode: while on, dragging the selected photo sticker moves the photo inside its frame instead of moving the sticker */
 function setReframe(id){ST.reframe=id;if(id){ST.sel=id;toast("Drag to move the photo inside its frame");hapt()}renderPanel();draw()}
@@ -192,6 +230,7 @@ function photoBox(L){const w=L.w,h=w/aspectOf(L);let l=0,r=0,t=0,b=0;
   if(L.frame==="polaroid"){l=r=t=w*.045;b=w*.2}else if(L.frame==="border"){l=r=t=b=w*.035}else if(L.frame==="film"){l=r=w*.075;t=b=w*.04}else if(L.frame==="stamp"){l=r=t=b=w*.07}else if(L.frame==="oval"){l=r=t=b=w*.035}else if(L.frame==="torn"){l=r=t=b=w*.05}else if(L.frame==="color"){l=r=t=b=w*.035}
   return{w,h,l,r,t,b,W:w+l+r,H:h+t+b}}
 function bounds(L,k){ // half sizes + centre offset in story units
+  if(L.t==="cut")return{hw:SW/2,hh:SH/2,dx:0,dy:0};
   if(L.t==="photo"){const B=photoBox(L);return{hw:B.W/2,hh:B.H/2,dx:0,dy:0}}
   if(L.t==="stk"){const d=STK[L.kind]||{r:1};return{hw:L.w/2,hh:L.w*d.r/2,dx:0,dy:0}}
   const px=L.s*SW*k/FRAME,t=titleBitmap(L,px),sc=1/k;return{hw:t.c.width*sc/2*(px/t.px),hh:t.c.height*sc/2*(px/t.px),dx:(t.ox+t.c.width/2)*sc*(px/t.px),dy:(t.oy+t.c.height/2)*sc*(px/t.px)}}
@@ -416,7 +455,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("labelbox",SW/2,545,.6,{f:{text:"Wintersport in the Alps"}}),
     K("snowfall",SW/2,SH/2,1),
     K("labelbox",SW/2,1735,.62,{f:{text:"See you on the slopes"}})]},
-  {id:"slodge",grp:"ski",name:"Meet us at the lodge",bg:{type:"photo",photo:"b:peaks",ph:true,dim:0,phy:.5},fx:{name:"alpine",amount:.85,grain:true,vig:true},layers:[
+  {id:"slodge",grp:"ski",name:"Meet us at the lodge",place:{name:"Les Carroz",region:"Haute-Savoie",alt:"1140 m"},bg:{type:"photo",photo:"b:peaks",ph:true,dim:0,phy:.5},fx:{name:"alpine",amount:.85,grain:true,vig:true},layers:[
     K("gondolacab",250,300,.3,{rot:-5}),K("gondolacab",960,230,.22,{rot:4}),
     K("scriptbanner",SW/2,540,.62,{rot:-3,f:{text:"See you up there!"}}),
     T(D("ws2","Story","Lodge title",[PR("MEET US\nAT THE\nLODGE.","Instrument Serif",190,0,0,{width:900,lh:.86})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:22}),SW/2,960,1),
@@ -431,7 +470,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("ws3","Story","Cabin",[PR("MEET\nME\nAT THE\nCABIN","Bebas Neue",128,0,0,{width:330,lh:.9,align:"left",spacing:5})],{colors:{main:"#3E5876",accent:"#3E5876"}}),305,1310,1),
     K("matchbook",790,1300,.32,{rot:-12,f:{text:"Chalet Bar",mono:"LC"}}),
     K("keytag",520,1590,.15,{rot:16,f:{text:"Room\n12"}})]},
-  {id:"svint",grp:"ski",name:"Vintage ski postcard",bg:{type:"color",color:"#EFE7D6",dim:0},fx:{name:"postcard",amount:.75,grain:true,vig:false},layers:[
+  {id:"svint",grp:"ski",name:"Vintage ski postcard",place:{name:"Les Carroz",region:"Haute-Savoie",alt:"1140 m"},bg:{type:"color",color:"#EFE7D6",dim:0},fx:{name:"postcard",amount:.75,grain:true,vig:false},layers:[
     T(D("ws4","Story","Postcard title",[L("SOUVENIRS D'HIVER","DM Sans",34,0,-85,{weight:700,spacing:14,color:"accent"}),L("Les Carroz","Pinyon Script",150,0,30)],{colors:{main:"#23336B",accent:"#B4322B"}}),SW/2,250,1),
     P("b:piste",600,1030,780,{aspect:"3:4",shadow:true}),
     K("brochure",165,1170,.34,{rot:-4}),
@@ -461,7 +500,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("sunface",900,880,.18,{rot:8}),
     K("feltflag",790,1800,.36,{rot:-8,f:{text:"Après ski"}}),
     K("snowfall",SW/2,SH/2,1)]},
-  {id:"ssun",grp:"ski",name:"Chase the sun",bg:{type:"color",color:"#F3EAD8",dim:0},fx:{name:"postcard",amount:.85,grain:true,vig:false},layers:[
+  {id:"ssun",grp:"ski",name:"Chase the sun",place:{name:"Les Carroz",region:"Haute-Savoie",alt:"1140 m"},bg:{type:"color",color:"#F3EAD8",dim:0},fx:{name:"postcard",amount:.85,grain:true,vig:false},layers:[
     P("b:piste",290,SH/2,580,{aspect:"580:1920",lock:true}),
     T(D("ws15","Story","Sun info",[PR("First lift at 8:30.\nLast run at sunset.","DM Sans",30,0,0,{width:420,lh:1.25,align:"left",weight:700})],{colors:{main:"#23336B",accent:"#23336B"}}),830,190,1),
     T(D("ws16","Story","Chase the sun",[L("chase","Bagel Fat One",230,0,-240),L("the","Bagel Fat One",230,40,-30),L("sun","Bagel Fat One",300,20,215)],{colors:{main:"#E0492F",accent:"#E0492F"}}),700,820,1),
@@ -500,7 +539,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
 const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](xmastpl|advent=all)/.test(location.search)||(m===10&&d>=15)||m===11||(m===0&&d<=6)};
 let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>t.grp!=="xmas"||xmasTplSeason()));
 function tplDoc(t){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
-  d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false}));d.tpl=t.id;return d}
+  d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false}));d.tpl=t.id;d.place=t.place?clone(t.place):null;return d}
 function tplKeys(d){return[d.bg.type==="photo"&&d.bg.photo,...d.layers.filter(x=>x.t==="photo").map(x=>x.key)].filter(Boolean)}
 function phSlots(){const out=[];if(S.bg.type==="photo"&&S.bg.ph)out.push("bg");S.layers.forEach(x=>{if(x.t==="photo"&&x.ph&&!x.hidden)out.push(x)});return out}
 function syncSlot(){const b=$s("stSlot");if(!b)return;const n=phSlots().length;b.hidden=true; /* photos are added via the grey + on each slot */if(n)b.querySelector("span").textContent=n===1?"Add your photo":`Add your photos · ${n} to go`}
@@ -544,7 +583,7 @@ function render(ctx,W,H,o={}){PHUI=!!o.sel;
   if(b.dim>0&&(bc||b.type!=="color")){ctx.fillStyle=`rgba(0,0,0,${b.dim})`;ctx.fillRect(0,0,W,H)}
   if(PHUI&&bc&&b.ph&&!ST.editing){phLook(ctx,0,0,W,H);const r=Math.min(W,H)*.075;ctx.save();ctx.font=`600 ${r*.42}px system-ui,-apple-system,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="rgba(255,255,255,.95)";ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=r*.3;if(!b.phx)ctx.fillText("Tap + for your photo",W/2,H*(S.bg.phy||BGB.y)+r*1.65);ctx.restore();phBadge(ctx,W*(b.phx||.5),H*(S.bg.phy||BGB.y),b.phx?r*.75:r)}
   // layers
-  for(const L of S.layers){if(L.hidden)continue;ctx.save();ctx.translate(L.x*k,L.y*k);ctx.rotate((L.rot||0)*Math.PI/180);
+  for(const L of S.layers){if(L.hidden)continue;if(L.t==="cut"){drawCut(ctx,L,W,H);continue}ctx.save();ctx.translate(L.x*k,L.y*k);ctx.rotate((L.rot||0)*Math.PI/180);
     if(L.t==="photo")drawPhoto(ctx,L,k);else if(L.t==="stk")drawStk(ctx,L,k);else drawTitle(ctx,L,k);ctx.restore()}
   // finishing
   if(S.fx.leak){const g=ctx.createRadialGradient(W*.05,H*.08,0,W*.05,H*.08,W*.95);g.addColorStop(0,"rgba(255,140,60,.55)");g.addColorStop(.45,"rgba(255,90,60,.18)");g.addColorStop(1,"rgba(255,90,60,0)");ctx.globalCompositeOperation="screen";ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="source-over"}
@@ -631,7 +670,7 @@ function drawLineSel(ctx,L,k,dpr){const t=ttCache.get(L.id),i=sel,Ly=L.d.layers[
 function hit(px,py){const cv=$s("stCanvas"),k=cv.clientWidth/SW;
   // the grey + of an empty photo slot always wins, even under text or stickers
   for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden||L.t!=="photo"||!L.ph)continue;const B=photoBox(L),r=Math.max(70,Math.min(B.w,B.h)*.2);if(Math.hypot(px-L.x,py-L.y)<=r)return L}
-  for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden||(L.t==="stk"&&STK[L.kind]&&STK[L.kind].overlay))continue;const B=bounds(L,k*Math.min(2,window.devicePixelRatio||1)),a=-(L.rot||0)*Math.PI/180,dx=px-L.x,dy=py-L.y;
+  for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden||L.t==="cut"||(L.t==="stk"&&STK[L.kind]&&STK[L.kind].overlay))continue;const B=bounds(L,k*Math.min(2,window.devicePixelRatio||1)),a=-(L.rot||0)*Math.PI/180,dx=px-L.x,dy=py-L.y;
     const lx=dx*Math.cos(a)-dy*Math.sin(a)-B.dx,ly=dx*Math.sin(a)+dy*Math.cos(a)-B.dy,pad=18;
     if(Math.abs(lx)<=B.hw+pad&&Math.abs(ly)<=B.hh+pad)return L}return null}
 function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:0,id:null};
@@ -761,7 +800,7 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${[["xmas","Christmas"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas><span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${placeRow()}${[["xmas","Christmas"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas><span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
     p.innerHTML=h;tplThumbs();return}
   if(t==="bg"){const b=S.bg;h+=`<div class="sHead"><b>Background</b><div class="sChips">${chip("Photo",b.type==="photo",'data-bgt="photo"')}${chip("Colour",b.type==="color",'data-bgt="color"')}${chip("Gradient",b.type==="gradient",'data-bgt="gradient"')}</div></div>`;
     if(b.type==="photo"){const fp=firstPhoto();let th="";
@@ -769,7 +808,8 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
       [...new Set([S.bg.photo,...S.layers.filter(x=>x.t==="photo").map(x=>x.key)])].filter(k=>k&&k!=="copy"&&!k.startsWith("b:")&&IMG.has(k)).forEach(k=>{th+=`<button class="sThumb${b.photo===k?" on":""}" data-bgp="${k}"><img src="${thumbOf(k)}" alt=""></button>`});
       BUNDLED.forEach(n=>{th+=`<button class="sThumb${b.photo==="b:"+n?" on":""}" data-bgp="b:${n}"><img src="/img/th-${n}.jpg?v=3" alt=""></button>`});
       th=`<button class="sThumb add" data-act="bgUpload" aria-label="Upload your photo">${svg("plus",2)}</button>`+th;
-      h+=row("",`<div class="sStrip">${th}</div>`)+slider("Blur","blur",b.blur,0,40,1,v=>v)+slider("Dim","dim",Math.round(b.dim*100),0,70,1,v=>v+"%")}
+      h+=row("",`<div class="sStrip">${th}</div>`)+slider("Blur","blur",b.blur,0,40,1,v=>v)+slider("Dim","dim",Math.round(b.dim*100),0,70,1,v=>v+"%");
+      if(nativeCut()){const on=!!cutLayer();h+=row("Person in front",`<div class="sChips wrap">${chip(svg(on?"check":"cut")+(on?"On":"Cut out"),on,'data-act="cut"')}</div><p class="sHint">${ST.cutting?"Finding the person…":"Puts the person in your photo in front of the text."}</p>`)}}
     else if(b.type==="color"){h+=row("",`<div class="sSw">${COLORS.map(c=>`<button class="sDot${b.color===c?" on":""}" data-col="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}<label class="sDot pick" aria-label="Pick a colour"><input type="color" value="${b.color}" data-k="color"></label></div>`)}
     else{h+=row("",`<div class="sSw">${GRADS.map((g,i)=>`<button class="sDot gr${b.grad===i?" on":""}" data-grad="${i}" style="background:linear-gradient(160deg,${g[0]},${g[1]})" aria-label="Gradient ${i+1}"></button>`).join("")}</div>`)+slider("Dim","dim",Math.round(b.dim*100),0,70,1,v=>v+"%")}}
   else if(t==="photo"&&L&&L.t==="stk"){const def=STK[L.kind];
@@ -807,8 +847,8 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
     h+=`<div class="sChips">${chip(svg("grain")+"Grain",f.grain,'data-fxt="grain"')}${chip(svg("vig")+"Vignette",f.vig,'data-fxt="vig"')}${chip(svg("sun")+"Light leak",f.leak,'data-fxt="leak"')}</div>`;
     p.innerHTML=h;fxPreviews(src&&src.key);return}
   else if(t==="layers"){h+=`<div class="sHead"><b>Layers</b><span class="sSub">Top to bottom</span></div><div class="sLayers">`;
-    [...S.layers].reverse().forEach(x=>{const nm=x.t==="title"?(x.d.name||firstText(x.d)||"Title"):x.t==="stk"?(STK[x.kind]||{}).name:"Photo",sub=x.t==="title"?"Title":x.t==="stk"?"Sticker":(FRAMES.find(f=>f[0]===x.frame)||[0,""])[1]+" photo";
-      h+=`<div class="sLay${ST.sel===x.id?" on":""}" data-lay="${x.id}"><span class="sLayTh${x.t==="title"?" t":""}">${x.t==="photo"?`<img src="${thumbOf(x.key)}" alt="">`:x.t==="stk"?`<span data-lstk="${x.kind}"></span>`:`<canvas width="88" height="88" data-tth="${x.id}"></canvas>`}</span>
+    [...S.layers].reverse().forEach(x=>{const nm=x.t==="title"?(x.d.name||firstText(x.d)||"Title"):x.t==="stk"?(STK[x.kind]||{}).name:x.t==="cut"?"Person in front":"Photo",sub=x.t==="title"?"Title":x.t==="stk"?"Sticker":x.t==="cut"?"Cut-out":(FRAMES.find(f=>f[0]===x.frame)||[0,""])[1]+" photo";
+      h+=`<div class="sLay${ST.sel===x.id?" on":""}" data-lay="${x.id}"><span class="sLayTh${x.t==="title"?" t":""}">${x.t==="photo"||x.t==="cut"?`<img src="${thumbOf(x.key)}" alt="">`:x.t==="stk"?`<span data-lstk="${x.kind}"></span>`:`<canvas width="88" height="88" data-tth="${x.id}"></canvas>`}</span>
         <span class="sLayTx"><b>${String(nm).replace(/</g,"&lt;")}</b><small>${sub}</small></span>
         <button data-lup="${x.id}" aria-label="Move up">${svg("up")}</button><button data-ldn="${x.id}" aria-label="Move down">${svg("dn")}</button>
         <button data-lvis="${x.id}" aria-label="${x.hidden?"Show":"Hide"}">${svg(x.hidden?"eyeOff":"eye")}</button></div>`});
@@ -857,6 +897,8 @@ async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b
   if(d.lay){ST.sel=d.lay;renderPanel();draw();return}
   switch(d.act){
     case"addPhoto":return addPhoto();
+    case"cut":{if(ST.cutting)return;if(cutLayer()){snapS();S.layers=S.layers.filter(x=>x.t!=="cut");changed();renderPanel();return}return makeCut()}
+    case"placeLoc":return placeFromLocation();
     case"bgUpload":return addBgPhoto();
     case"replace":{if(!L)return;const f=await pickFile();if(!f)return;const k=await importFile(f);snapS();L.key=k;L.ph=false;L.px=0;L.py=0;invalidate();changed();renderPanel();return}
     case"del":{if(!L)return;snapS();S.layers=S.layers.filter(x=>x!==L);ST.sel=null;changed();renderPanel();return}
@@ -874,7 +916,7 @@ async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b
 let inpT=0,inpSnap=null;
 function panelInput(e){const t=e.target,k=t.dataset.k;if(!k)return;if(!inpSnap)inpSnap=JSON.stringify(S);const L=selL();
   if(k==="blur"){S.bg.blur=+t.value}else if(k==="dim"){S.bg.dim=+t.value/100}else if(k==="amount"){S.fx.amount=+t.value/100}
-  else if(k==="cap"&&L){L.cap=t.value}else if(k==="pz"&&L){L.pz=+t.value/100}else if(k.startsWith("f:")&&L&&L.f){L.f[k.slice(2)]=t.value}else if(k==="color"){S.bg.color=t.value}else if((k==="paper"||k==="ink"||k==="rim")&&L){L[k]=t.value.toUpperCase()}
+  else if(k==="place"){const v=t.value.trim();if(v)swapPlace({name:v})}else if(k==="cap"&&L){L.cap=t.value}else if(k==="pz"&&L){L.pz=+t.value/100}else if(k.startsWith("f:")&&L&&L.f){L.f[k.slice(2)]=t.value}else if(k==="color"){S.bg.color=t.value}else if((k==="paper"||k==="ink"||k==="rim")&&L){L[k]=t.value.toUpperCase()}
   const o=t.parentElement&&t.parentElement.querySelector("output");if(o)o.textContent=k==="dim"||k==="pz"?t.value+"%":t.value;
   draw();clearTimeout(inpT);inpT=setTimeout(commitInput,500)}
 function panelChange(e){const k=e.target.dataset.k;if(!k)return;commitInput();if(k==="paper"||k==="ink"||k==="rim"||k==="color")renderPanel()}

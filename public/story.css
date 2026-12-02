@@ -258,3 +258,8 @@ html.storyOpen .shell{visibility:hidden}
 .sTplGrp{font:700 11px/1 system-ui,-apple-system,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.55;margin:14px 2px 8px}
 .sTplGrp:first-of-type{margin-top:4px}
 .sPanel>*{flex-shrink:0}
+/* 2.0: place row in Templates (type a place or use your location) */
+.sPlace{flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px;margin:2px 0 12px}
+.sPlace>span{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;opacity:.9}
+.sPlace>span svg{width:18px;height:18px}
+.sPlace .sInp{flex:1;min-width:150px;font-family:inherit;font-size:16px}

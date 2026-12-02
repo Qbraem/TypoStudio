@@ -4,6 +4,8 @@ import WebKit
 import StoreKit
 import UserNotifications
 import PhotosUI
+import Vision
+import CoreImage
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -43,6 +45,7 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
         webView?.configuration.userContentController.add(self, name: "pickPhoto")
         webView?.configuration.userContentController.add(self, name: "appReview")
         webView?.configuration.userContentController.add(self, name: "remind")
+        webView?.configuration.userContentController.add(self, name: "cutout")
     }
 
     // MARK: App Store rating prompt (iOS decides whether it actually shows, at most 3x a year)
@@ -111,6 +114,7 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         if message.name == "appReview" { askReview(); return }
+        if message.name == "cutout" { handleCutout((message.body as? [String: Any]) ?? [:]); return }
         if message.name == "remind" { handleRemind((message.body as? [String: Any]) ?? [:]); return }
         if message.name == "pickPhoto" {
             let body = (message.body as? [String: Any]) ?? [:]
@@ -451,6 +455,45 @@ final class GlassBarView: UIView, UITabBarDelegate {
             UIView.animate(withDuration: 0.45, delay: 0, usingSpringWithDamping: 0.72, initialSpringVelocity: 0.4, options: [.beginFromCurrentState, .allowUserInteraction], animations: apply)
         } else {
             apply()
+        }
+    }
+}
+
+
+// MARK: - Studio Typo: cut a person out of a photo, on the device (Apple Vision, iOS 17+). Returns a grey mask PNG.
+extension MainViewController {
+    func handleCutout(_ body: [String: Any]) {
+        let id = ((body["id"] as? String) ?? "").replacingOccurrences(of: "'", with: "")
+        guard let b64 = body["data"] as? String, let data = Data(base64Encoded: b64),
+              let image = UIImage(data: data), let cg = image.cgImage else { cutDone(id, nil); return }
+        if #available(iOS 17.0, *) {
+            DispatchQueue.global(qos: .userInitiated).async { self.runCutout(id, cg) }
+        } else {
+            cutDone(id, nil)
+        }
+    }
+
+    @available(iOS 17.0, *)
+    private func runCutout(_ id: String, _ cg: CGImage) {
+        let request = VNGenerateForegroundInstanceMaskRequest()
+        let handler = VNImageRequestHandler(cgImage: cg, orientation: .up, options: [:])
+        do {
+            try handler.perform([request])
+            guard let result = request.results?.first, !result.allInstances.isEmpty else { cutDone(id, nil); return }
+            let buffer = try result.generateScaledMaskForImage(forInstances: result.allInstances, from: handler)
+            let mask = CIImage(cvPixelBuffer: buffer)
+            guard let out = CIContext().createCGImage(mask, from: mask.extent, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray()),
+                  let png = UIImage(cgImage: out).pngData() else { cutDone(id, nil); return }
+            cutDone(id, png.base64EncodedString())
+        } catch {
+            cutDone(id, nil)
+        }
+    }
+
+    private func cutDone(_ id: String, _ base64: String?) {
+        DispatchQueue.main.async {
+            let arg = base64.map { "'data:image/png;base64,\($0)'" } ?? "null"
+            self.webView?.evaluateJavaScript("window.__cutDone&&window.__cutDone('\(id)',\(arg))", completionHandler: nil)
         }
     }
 }
