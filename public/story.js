@@ -224,7 +224,10 @@ async function placeFromLocation(){if(!S.place||ST.locating)return;ST.locating=t
   ST.locating=false;renderPanel()}
 const phCache=new Map(); // photo key|fx|size -> filtered canvas
 /* reposition mode: while on, dragging the selected photo sticker moves the photo inside its frame instead of moving the sticker */
-function setReframe(id){ST.reframe=id;if(id){ST.sel=id;toast("Drag to move the photo inside its frame");hapt()}renderPanel();draw()}
+/* template photos (slot) and fixed cells: drag/pinch work on the photo INSIDE its frame; "Move frame" switches to moving the frame itself.
+   your own photo stickers: drag/pinch move and size the sticker; "Move" switches to working inside the frame. */
+function inFrame(L){return L.t==="photo"&&!L.cutout&&(L.lock||(L.slot?ST.reframe!==L.id:ST.reframe===L.id))}
+function setReframe(id){ST.reframe=id;const L=id&&layerById(id);if(id){ST.sel=id;toast(L&&L.slot?"Drag to move the whole frame":"Drag to move the photo inside its frame");hapt()}renderPanel();draw()}
 function photoCanvas(L,iw,ih){const o=IMG.get(L.key);if(!o)return null;const m=fxMatrix(S.fx.name,S.fx.amount);
   const W=Math.max(8,Math.round(iw)),H=Math.max(8,Math.round(ih)),bw=Math.ceil(W/64)*64;const key=[L.key,L.aspect,S.fx.name,S.fx.amount,bw,(L.px||0).toFixed(3),(L.py||0).toFixed(3),(L.pz||1).toFixed(3)].join("|");
   let c=phCache.get(key);if(c)return c;const Hb=Math.round(bw*H/W);c=cover(o.src,o.w,o.h,bw,Hb,L.pz||1,L.px||0,L.py||0);applyMatrix(c,m);if(phCache.size>24)phCache.clear();phCache.set(key,c);return c}
@@ -560,7 +563,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
 const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](xmastpl|advent=all)/.test(location.search)||(m===10&&d>=15)||m===11||(m===0&&d<=6)};
 let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>t.grp!=="xmas"||xmasTplSeason()));
 function tplDoc(t){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
-  d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false}));d.tpl=t.id;d.place=t.place?clone(t.place):null;return d}
+  d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;return d}
 function tplKeys(d){return[d.bg.type==="photo"&&d.bg.photo,...d.layers.filter(x=>x.t==="photo").map(x=>x.key)].filter(Boolean)}
 function phSlots(){const out=[];if(S.bg.type==="photo"&&S.bg.ph)out.push("bg");S.layers.forEach(x=>{if(x.t==="photo"&&x.ph&&!x.hidden)out.push(x)});return out}
 function syncSlot(){const b=$s("stSlot");if(!b)return;const n=phSlots().length;b.hidden=true; /* photos are added via the grey + on each slot */if(n)b.querySelector("span").textContent=n===1?"Add your photo":`Add your photos · ${n} to go`}
@@ -707,11 +710,11 @@ function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:
       const now=Date.now();if(L.t==="title"&&lastTap.id===L.id&&now-lastTap.t<320){lastTap={t:0,id:null};editTitle(L.id,u);ST.focusText=true;return}
       if(L.t==="photo"&&!L.lock&&!L.ph&&lastTap.id===L.id&&now-lastTap.t<320){lastTap={t:0,id:null};setReframe(ST.reframe===L.id?null:L.id);return}lastTap={t:now,id:L.id};
       if(ST.reframe&&ST.reframe!==L.id)ST.reframe=null;
-      if(ST.sel!==L.id){ST.sel=L.id;renderPanel()}g=(L.lock||(L.t==="photo"&&ST.reframe===L.id))?{mode:"pan",L,sx:u.x,sy:u.y,px0:L.px||0,py0:L.py||0,snap:JSON.stringify(S),moved:false}:{mode:"drag",L,sx:u.x,sy:u.y,ox:L.x,oy:L.y,snap:JSON.stringify(S),moved:false};ST.gesture=false;draw()}
+      if(ST.sel!==L.id){ST.sel=L.id;renderPanel()}g=inFrame(L)?{mode:"pan",L,sx:u.x,sy:u.y,px0:L.px||0,py0:L.py||0,snap:JSON.stringify(S),moved:false}:{mode:"drag",L,sx:u.x,sy:u.y,ox:L.x,oy:L.y,snap:JSON.stringify(S),moved:false};ST.gesture=false;draw()}
     else if(pts.size===2){if((g&&g.mode==="bg")||(!selL()&&bgSource()&&!ST.editing)){const t=two();g={mode:"bgpinch",d0:t.d,cx:t.cx,cy:t.cy,z0:S.bg.z||1,ox:S.bg.ox||0,oy:S.bg.oy||0,snap:g?g.snap:JSON.stringify(S),moved:true};ST.gesture=true;return}
       const L=selL()||(g&&g.L);if(!L)return;const t=two();
       // a fixed cell (or a photo being repositioned): pinch zooms the photo inside its frame
-      if(L.t==="photo"&&(L.lock||ST.reframe===L.id)){if(L.ph)return;g={mode:"pzoom",L,d0:t.d,pz0:L.pz||1,snap:g?g.snap:JSON.stringify(S),moved:true};ST.gesture=true;return}
+      if(inFrame(L)){if(L.ph)return;g={mode:"pzoom",L,d0:t.d,pz0:L.pz||1,snap:g?g.snap:JSON.stringify(S),moved:true};ST.gesture=true;return}
       if(L.lock)return;g={mode:"pinch",L,d0:t.d,a0:t.a,cx:t.cx,cy:t.cy,ox:L.x,oy:L.y,w0:L.w,s0:L.s,r0:L.rot||0,snap:g?g.snap:JSON.stringify(S),moved:true};ST.gesture=true}});
   cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const u=unit(e);pts.set(e.pointerId,u);if(!g)return;
     if(g.mode==="line"&&pts.size===1){const q=toDesign(g.L,u.x,u.y),dx=q.x-g.sx,dy=q.y-g.sy;if(!g.moved&&Math.hypot(dx,dy)*g.L.s*SW/FRAME<6)return;if(!g.moved){g.moved=true;snap()}
@@ -783,7 +786,7 @@ function renderMini(L){const m=$s("stMini");const key=L.id+L.t+(L.shadow?1:0)+(L
   const b=(a,ic,l,on)=>`<button data-a="${a}"${on?' class="on"':""}>${svg(ic)}<span>${l}</span></button>`;
   const i=(a,ic,l)=>`<button data-a="${a}" class="io" aria-label="${l}">${svg(ic)}</button>`;
   if(L.t==="stk"){m.innerHTML=b("sedit","edit",STK[L.kind]&&Object.keys(STK[L.kind].f).length?"Edit":"Colour")+b("shadow","shadow","Shadow",L.shadow)+i("dup","copy","Duplicate")+i("front","front","Bring to front")+i("back","back","Send to back");return}
-  m.innerHTML=L.t==="photo"?b("frame","frame","Frame")+b("crop","crop","Crop")+(L.lock||L.ph?"":b("reframe",ST.reframe===L.id?"check":"move",ST.reframe===L.id?"Done":"Move",ST.reframe===L.id))+b("shadow","shadow","Shadow",L.shadow)+i("front","front","Bring to front")+(L.lock||L.ph?i("back","back","Send to back"):"")
+  m.innerHTML=L.t==="photo"?b("frame","frame","Frame")+b("crop","crop","Crop")+(L.lock||L.ph||L.cutout?"":b("reframe",ST.reframe===L.id?"check":"move",ST.reframe===L.id?"Done":L.slot?"Move frame":"Move",ST.reframe===L.id))+b("shadow","shadow","Shadow",L.shadow)+i("front","front","Bring to front")+(L.lock||L.ph?i("back","back","Send to back"):"")
     :b("edit","edit","Edit text")+b("glow","glow","Glow",!!L.glow)+i("dup","copy","Duplicate")+i("front","front","Bring to front")+i("back","back","Send to back")}
 function miniAction(a){const L=selL();if(!L)return;hapt();
   if(a==="frame"||a==="crop"){setTool("photo");setTimeout(()=>{const s=$s("stPanel").querySelector(a==="crop"?"[data-sec=aspect]":"[data-sec=frame]");s&&s.scrollIntoView({block:"nearest"})},30);return}
@@ -851,7 +854,7 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
       if(L.cutout)h+=`<p class="sHint">Cut-out: only the person is kept. Pinch to resize, twist to rotate, and move it up or down under Layers.</p>`;
       if(!L.cutout&&!L.lock)h+=row("Frame",`<div class="sFrames">${FRAMES.map(([v,l])=>`<button class="sFrame f-${v}${L.frame===v?" on":""}" data-frame="${v}"><span><img src="${thumbOf(L.key)}" alt=""></span>${l}</button>`).join("")}</div>`,"frame");
       if(!L.cutout&&!L.lock)h+=row("Crop",`<div class="sChips wrap">${ASPECTS.map(([v,l])=>chip(l,(L.aspect||"orig")===v,`data-asp="${v}"`)).join("")}</div>`,"aspect");
-      if(!L.ph&&!L.cutout){const rf=ST.reframe===L.id;h+=row("Photo in frame",`<div class="sChips wrap">${chip(svg(rf?"check":"move")+(rf?"Done":"Reposition"),rf,'data-act="reframe"')}${chip("Reset",false,'data-act="reframe0"')}</div>${rf?'<p class="sHint">Drag the photo to move it inside the frame.</p>':""}`+slider("Zoom","pz",Math.round((L.pz||1)*100),100,300,5,v=>v+"%"),"reframe")}
+      if(!L.ph&&!L.cutout){const rf=ST.reframe===L.id;h+=row("Photo in frame",`<div class="sChips wrap">${L.lock?"":chip(svg(rf?"check":"move")+(rf?"Done":L.slot?"Move frame":"Reposition"),rf,'data-act="reframe"')}${chip("Reset",false,'data-act="reframe0"')}</div>${L.slot||L.lock?(rf?'<p class="sHint">Drag to move the whole frame.</p>':'<p class="sHint">Drag to position your photo, pinch or use Zoom to zoom in.</p>'):(rf?'<p class="sHint">Drag the photo to move it inside the frame.</p>':"")}`+slider("Zoom","pz",Math.round((L.pz||1)*100),100,300,5,v=>v+"%"),"reframe")}
       h+=`<div class="sRow sTogRow"><span>${svg("shadow")}Shadow</span><button class="sTog${L.shadow?" on":""}" role="switch" aria-checked="${L.shadow}" data-act="shadow" aria-label="Shadow"><i></i></button></div>`;
       if(L.frame==="color"||L.frame==="oval"){const cur=L.rim||(L.frame==="oval"?"#F3E6CF":"#F2B940");h+=row("Frame colour",`<div class="sSw">${[...new Set([cur,"#F2B940","#F3E6CF","#FFFFFF","#111111","#C4452F","#23704A","#23336B","#F09AA3"])].map(c=>`<button class="sDot${cur===c?" on":""}" data-rim="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}${pickDot("rim",cur)}</div>`)}
       if(L.frame==="polaroid")h+=row("Caption",`<input class="sInp" maxlength="40" placeholder="Write on the polaroid…" value="${(L.cap||"").replace(/"/g,"&quot;")}" data-k="cap">`)}
