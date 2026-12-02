@@ -186,6 +186,27 @@ async function makeCut(){const src=bgSource();if(!src||!nativeCut())return;const
   const md=mx.getImageData(0,0,c.width,c.height).data,im=x.getImageData(0,0,c.width,c.height),p=im.data;for(let i=0;i<p.length;i+=4)p[i+3]=md[i];x.putImageData(im,0,0);
   const key="u"+uidS();IMG.set(key,{src:c,w:c.width,h:c.height});c.toBlob(b=>{if(b)DB.set("img:"+key,b).catch(()=>{})},"image/png");
   snapS();S.layers=S.layers.filter(x=>x.t!=="cut");S.layers.push({id:uidS(),t:"cut",key,of,x:SW/2,y:SH/2,rot:0,hidden:false});cutCache.key="";changed();renderPanel();hapt("MEDIUM");toast("You're in front · move it under Layers")}
+/* ---------- cut-out stickers: keep only the person (Apple Vision on the device), trimmed, with a soft shadow ---------- */
+async function visionCut(o){if(!nativeCut())return null;const f=Math.min(1,1800/Math.max(o.w,o.h)),c=document.createElement("canvas");c.width=Math.round(o.w*f);c.height=Math.round(o.h*f);
+  const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(o.src,0,0,c.width,c.height);const id="c"+Date.now();
+  const mask=await new Promise(res=>{const t=setTimeout(()=>res(null),30000);window.__cutDone=(i,u)=>{if(i!==id)return;clearTimeout(t);window.__cutDone=null;res(u)};
+    try{nativeCut().postMessage({id,data:c.toDataURL("image/jpeg",.92).split(",")[1]})}catch(e){res(null)}});
+  if(!mask)return null;let m;try{m=await imgFromUrl(mask)}catch(e){return null}
+  const mc=document.createElement("canvas");mc.width=c.width;mc.height=c.height;const mx=mc.getContext("2d");mx.drawImage(m,0,0,c.width,c.height);
+  const md=mx.getImageData(0,0,c.width,c.height).data,im=x.getImageData(0,0,c.width,c.height),p=im.data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  for(let i=0,j=0;i<p.length;i+=4,j++){const a=md[i];p[i+3]=a;if(a>12){const px=j%c.width,py=(j/c.width)|0;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}}
+  if(x1<0)return null;x.putImageData(im,0,0);const pad=Math.round(Math.max(c.width,c.height)*.015);x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(c.width-1,x1+pad);y1=Math.min(c.height-1,y1+pad);
+  const t=document.createElement("canvas");t.width=x1-x0+1;t.height=y1-y0+1;t.getContext("2d").drawImage(c,-x0,-y0);
+  const key="u"+uidS();IMG.set(key,{src:t,w:t.width,h:t.height});t.toBlob(b=>{if(b)DB.set("img:"+key,b).catch(()=>{})},"image/png");return key}
+async function addCutout(){if(ST.cutting)return;const f=await pickFile();if(!f)return;let k;try{k=await importFile(f)}catch(e){toast("Couldn't open that photo");return}
+  ST.cutting=true;renderPanel();const ck=await visionCut(IMG.get(k));ST.cutting=false;
+  if(!ck){renderPanel();toast("No person found in this photo");return}
+  snapS();const o=IMG.get(ck),L=newPhoto(ck);Object.assign(L,{frame:"none",aspect:"orig",rot:0,shadow:true,cutout:true,x:SW/2,w:Math.min(SW*.8,SH*.55*o.w/o.h)});L.y=SH-L.w*o.h/o.w/2-40;
+  S.layers.push(L);ST.sel=L.id;invalidate();changed();setTool("photo");hapt("MEDIUM");toast("Cut-out added · pinch to resize")}
+async function cutSelected(L){if(ST.cutting)return;const o=IMG.get(L.key);if(!o)return;ST.cutting=true;renderPanel();const ck=await visionCut(o);ST.cutting=false;
+  if(!ck){renderPanel();toast("No person found in this photo");return}
+  snapS();Object.assign(L,{key:ck,frame:"none",aspect:"orig",px:0,py:0,pz:1,cutout:true,ph:false});const i=S.layers.indexOf(L);if(i>=0){S.layers.splice(i,1);S.layers.push(L)}
+  invalidate();changed();renderPanel();hapt("MEDIUM");toast("Cut out · now in front of the text")}
 /* ---------- place: templates that name a place (resort, region, altitude) update everywhere at once; type it or use your location ---------- */
 function placeRow(){if(!S.place)return"";return `<div class="sRow sPlace"><span>${svg("pin")}Place</span><input class="sInp" maxlength="28" placeholder="Type a place" value="${String(S.place.name||"").replace(/"/g,"&quot;")}" data-k="place"><div class="sChips">${chip(svg("pin")+(ST.locating?"Finding…":"My location"),false,'data-act="placeLoc"')}</div></div>`}
 function swapTxt(s,a,b){if(typeof s!=="string"||!a)return s;const re=new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");return s.replace(re,m=>m===m.toUpperCase()&&m!==m.toLowerCase()?b.toUpperCase():b)}
@@ -801,15 +822,16 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
   if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${placeRow()}${[["xmas","Christmas"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas><span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
-    p.innerHTML=h;tplThumbs();return}
+    // keep the templates you were looking at in place (the Place row appears/disappears above them)
+    const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
+    p.innerHTML=h;if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}tplThumbs();return}
   if(t==="bg"){const b=S.bg;h+=`<div class="sHead"><b>Background</b><div class="sChips">${chip("Photo",b.type==="photo",'data-bgt="photo"')}${chip("Colour",b.type==="color",'data-bgt="color"')}${chip("Gradient",b.type==="gradient",'data-bgt="gradient"')}</div></div>`;
     if(b.type==="photo"){const fp=firstPhoto();let th="";
       if(fp)th+=`<button class="sThumb${b.photo==="copy"?" on":""}" data-bgp="copy" aria-label="Blurred copy of your photo"><img src="${thumbOf(fp.key)}" alt=""><i>Blur copy</i></button>`;
       [...new Set([S.bg.photo,...S.layers.filter(x=>x.t==="photo").map(x=>x.key)])].filter(k=>k&&k!=="copy"&&!k.startsWith("b:")&&IMG.has(k)).forEach(k=>{th+=`<button class="sThumb${b.photo===k?" on":""}" data-bgp="${k}"><img src="${thumbOf(k)}" alt=""></button>`});
       BUNDLED.forEach(n=>{th+=`<button class="sThumb${b.photo==="b:"+n?" on":""}" data-bgp="b:${n}"><img src="/img/th-${n}.jpg?v=3" alt=""></button>`});
       th=`<button class="sThumb add" data-act="bgUpload" aria-label="Upload your photo">${svg("plus",2)}</button>`+th;
-      h+=row("",`<div class="sStrip">${th}</div>`)+slider("Blur","blur",b.blur,0,40,1,v=>v)+slider("Dim","dim",Math.round(b.dim*100),0,70,1,v=>v+"%");
-      if(nativeCut()){const on=!!cutLayer();h+=row("Person in front",`<div class="sChips wrap">${chip(svg(on?"check":"cut")+(on?"On":"Cut out"),on,'data-act="cut"')}</div><p class="sHint">${ST.cutting?"Finding the person…":"Puts the person in your photo in front of the text."}</p>`)}}
+      h+=row("",`<div class="sStrip">${th}</div>`)+slider("Blur","blur",b.blur,0,40,1,v=>v)+slider("Dim","dim",Math.round(b.dim*100),0,70,1,v=>v+"%")}
     else if(b.type==="color"){h+=row("",`<div class="sSw">${COLORS.map(c=>`<button class="sDot${b.color===c?" on":""}" data-col="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}<label class="sDot pick" aria-label="Pick a colour"><input type="color" value="${b.color}" data-k="color"></label></div>`)}
     else{h+=row("",`<div class="sSw">${GRADS.map((g,i)=>`<button class="sDot gr${b.grad===i?" on":""}" data-grad="${i}" style="background:linear-gradient(160deg,${g[0]},${g[1]})" aria-label="Gradient ${i+1}"></button>`).join("")}</div>`)+slider("Dim","dim",Math.round(b.dim*100),0,70,1,v=>v+"%")}}
   else if(t==="photo"&&L&&L.t==="stk"){const def=STK[L.kind];
@@ -820,10 +842,11 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
     if(!def.noInk&&!["frame","tape"].includes(L.kind))h+=row("Ink",`<div class="sSw">${sw(INKS,def.ink,L.ink).map(c=>`<button class="sDot${L.ink===c?" on":""}" data-ink="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}${pickDot("ink",L.ink)}</div>`);
     h+=`<div class="sRow sTogRow"><span>${svg("shadow")}Shadow</span><button class="sTog${L.shadow?" on":""}" role="switch" aria-checked="${L.shadow}" data-act="shadow" aria-label="Shadow"><i></i></button></div>`}
   else if(t==="photo"){
-    if(L&&L.t==="photo"){h+=`<div class="sHead"><b>Photo sticker</b><div class="sChips">${chip(svg("swap")+"Replace",false,'data-act="replace"')}${chip(svg("trash")+"Delete",false,'data-act="del" class="warn"')}</div></div>`;
-      h+=row("Frame",`<div class="sFrames">${FRAMES.map(([v,l])=>`<button class="sFrame f-${v}${L.frame===v?" on":""}" data-frame="${v}"><span><img src="${thumbOf(L.key)}" alt=""></span>${l}</button>`).join("")}</div>`,"frame");
-      h+=row("Crop",`<div class="sChips wrap">${ASPECTS.map(([v,l])=>chip(l,(L.aspect||"orig")===v,`data-asp="${v}"`)).join("")}</div>`,"aspect");
-      if(!L.ph){const rf=ST.reframe===L.id;h+=row("Photo in frame",`<div class="sChips wrap">${chip(svg(rf?"check":"move")+(rf?"Done":"Reposition"),rf,'data-act="reframe"')}${chip("Reset",false,'data-act="reframe0"')}</div>${rf?'<p class="sHint">Drag the photo to move it inside the frame.</p>':""}`+slider("Zoom","pz",Math.round((L.pz||1)*100),100,300,5),"reframe")}
+    if(L&&L.t==="photo"){h+=`<div class="sHead"><b>Photo sticker</b><div class="sChips">${nativeCut()&&!L.cutout?chip(svg("cut")+(ST.cutting?"Cutting…":"Cut out"),false,'data-act="cutSel"'):""}${chip(svg("swap")+"Replace",false,'data-act="replace"')}${chip(svg("trash")+"Delete",false,'data-act="del" class="warn"')}</div></div>`;
+      if(L.cutout)h+=`<p class="sHint">Cut-out: only the person is kept. Pinch to resize, twist to rotate, and move it up or down under Layers.</p>`;
+      if(!L.cutout)h+=row("Frame",`<div class="sFrames">${FRAMES.map(([v,l])=>`<button class="sFrame f-${v}${L.frame===v?" on":""}" data-frame="${v}"><span><img src="${thumbOf(L.key)}" alt=""></span>${l}</button>`).join("")}</div>`,"frame");
+      if(!L.cutout)h+=row("Crop",`<div class="sChips wrap">${ASPECTS.map(([v,l])=>chip(l,(L.aspect||"orig")===v,`data-asp="${v}"`)).join("")}</div>`,"aspect");
+      if(!L.ph&&!L.cutout){const rf=ST.reframe===L.id;h+=row("Photo in frame",`<div class="sChips wrap">${chip(svg(rf?"check":"move")+(rf?"Done":"Reposition"),rf,'data-act="reframe"')}${chip("Reset",false,'data-act="reframe0"')}</div>${rf?'<p class="sHint">Drag the photo to move it inside the frame.</p>':""}`+slider("Zoom","pz",Math.round((L.pz||1)*100),100,300,5,v=>v+"%"),"reframe")}
       h+=`<div class="sRow sTogRow"><span>${svg("shadow")}Shadow</span><button class="sTog${L.shadow?" on":""}" role="switch" aria-checked="${L.shadow}" data-act="shadow" aria-label="Shadow"><i></i></button></div>`;
       if(L.frame==="color"||L.frame==="oval"){const cur=L.rim||(L.frame==="oval"?"#F3E6CF":"#F2B940");h+=row("Frame colour",`<div class="sSw">${[...new Set([cur,"#F2B940","#F3E6CF","#FFFFFF","#111111","#C4452F","#23704A","#23336B","#F09AA3"])].map(c=>`<button class="sDot${cur===c?" on":""}" data-rim="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}${pickDot("rim",cur)}</div>`)}
       if(L.frame==="polaroid")h+=row("Caption",`<input class="sInp" maxlength="40" placeholder="Write on the polaroid…" value="${(L.cap||"").replace(/"/g,"&quot;")}" data-k="cap">`)}
@@ -832,8 +855,8 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
       if(SHOW_STK_CATALOG){if(!STK_CATS.some(([c])=>c===ST.stkCat))ST.stkCat=STK_CATS[0][0];h+=`<div class="sChips sCats">${STK_CATS.map(([c,l])=>chip(l,ST.stkCat===c,`data-stkcat="${c}"`)).join("")}${chip("Photos",ST.stkCat==="photos",`data-stkcat="photos"`)}</div>`;
       h+=STK_CATS.map(([c,l])=>`<section class="sStkSec" data-sec="${c}"><div class="sLabel">${l}</div><div class="sStk">${stkOf(c).map(k=>`<button class="sStkBtn" data-stk="${k}"><span data-stkth="${k}"></span><i>${STK[k].name}</i></button>`).join("")}</div></section>`).join("")}
       h+=`<div class="sLabel sStkSec" data-sec="photos">Photo stickers</div>`;
-      h+=`<div class="sStrip">${ph.map(x=>`<button class="sThumb" data-selp="${x.id}"><img src="${thumbOf(x.key)}" alt=""></button>`).join("")}<button class="sThumb add big" data-act="addPhoto">${svg("plus",2)}<i>Photo sticker</i></button></div>`;
-      h+=`<p class="sHint">${ph.length?"Tap a photo sticker on your story to frame, crop or move it. Pinch to resize, twist to rotate.":"Add an extra photo on top of your story, like a sticker. Your main photo is set under Background."}</p>`}}
+      h+=`<div class="sStrip">${ph.map(x=>`<button class="sThumb" data-selp="${x.id}"><img src="${thumbOf(x.key)}" alt=""></button>`).join("")}<button class="sThumb add big" data-act="addPhoto">${svg("plus",2)}<i>Photo sticker</i></button>${nativeCut()?`<button class="sThumb add big" data-act="addCut">${svg(ST.cutting?"check":"cut",2)}<i>${ST.cutting?"Cutting out…":"Cut-out sticker"}</i></button>`:""}</div>`;
+      h+=`<p class="sHint">${ph.length?"Tap a photo sticker on your story to frame, crop or move it. Pinch to resize, twist to rotate.":"Add an extra photo on top of your story, like a sticker. Your main photo is set under Background."}${nativeCut()?" A cut-out sticker keeps only the person, so you can stand in front of the text.":""}</p>`}}
   else if(t==="text"){h+=`<div class="sHead"><b>Text</b></div>`;
     if(L&&L.t==="title")h+=`<div class="sBig"><button class="sBigBtn pri" data-act="editT">${svg("edit")}<span><b>Edit this text</b><small>Change words, fonts and colours</small></span></button><button class="sBigBtn" data-act="dupT">${svg("copy")}<span><b>Duplicate</b><small>Use it twice</small></span></button></div>`;
     h+=`<div class="sBig"><button class="sBigBtn" data-act="addCur"><span class="sCurTh" id="stCurTh"></span><span><b>Add current design</b><small>${(cur.name||"Your design").replace(/</g,"&lt;")}</small></span></button><button class="sBigBtn" data-act="pickLib">${svg("lib")}<span><b>Choose from Library</b><small>230+ designs</small></span></button></div>`;
@@ -897,10 +920,11 @@ async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b
   if(d.lay){ST.sel=d.lay;renderPanel();draw();return}
   switch(d.act){
     case"addPhoto":return addPhoto();
-    case"cut":{if(ST.cutting)return;if(cutLayer()){snapS();S.layers=S.layers.filter(x=>x.t!=="cut");changed();renderPanel();return}return makeCut()}
+    case"addCut":return addCutout();
+    case"cutSel":return L&&cutSelected(L);
     case"placeLoc":return placeFromLocation();
     case"bgUpload":return addBgPhoto();
-    case"replace":{if(!L)return;const f=await pickFile();if(!f)return;const k=await importFile(f);snapS();L.key=k;L.ph=false;L.px=0;L.py=0;invalidate();changed();renderPanel();return}
+    case"replace":{if(!L)return;const f=await pickFile();if(!f)return;const k=await importFile(f);if(L.cutout){ST.cutting=true;renderPanel();const ck=await visionCut(IMG.get(k));ST.cutting=false;if(!ck){renderPanel();toast("No person found in this photo");return}snapS();L.key=ck;invalidate();changed();renderPanel();return}snapS();L.key=k;L.ph=false;L.px=0;L.py=0;invalidate();changed();renderPanel();return}
     case"del":{if(!L)return;snapS();S.layers=S.layers.filter(x=>x!==L);ST.sel=null;changed();renderPanel();return}
     case"shadow":{if(!L)return;snapS();L.shadow=!L.shadow;$s("stMini").dataset.k="";changed();renderPanel();return}
     case"reframe":{if(!L)return;setReframe(ST.reframe===L.id?null:L.id);return}
