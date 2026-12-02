@@ -43,12 +43,12 @@ const IC={
 const svg=(k,w=1.9)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const uidS=()=>Math.random().toString(36).slice(2,9);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const BUNDLED=["golden","sunset","pier","pool","agave","peaks","piste","skisign","xmas","paper","kraft","redpaper","greenpaper","tartan","canvas","shade","scriptblue"];
+const BUNDLED=["golden","sunset","pier","pool","agave","peaks","piste","skisign","ghost","xmas","paper","kraft","redpaper","greenpaper","tartan","canvas","shade","scriptblue"];
 const GRADS=[["#3B2416","#F26B50"],["#1C1714","#E9B77C"],["#F6E9D7","#E9B77C"],["#7FC8E8","#F6E9D7"],["#111111","#3B2416"],["#D9473A","#F6B26B"],["#A8B89A","#F6E9D7"],["#2A2E45","#C98A4B"],["#2A1C14","#E4B27B"]];
 const COLORS=["#120D0A","#3B2416","#F6E9D7","#FFFFFF","#E9B77C","#F26B50","#D9473A","#7FC8E8","#A8B89A","#111111"];
 const FRAMES=[["none","None"],["rounded","Rounded"],["border","Border"],["polaroid","Polaroid"],["film","Film"],["stamp","Stamp"],["oval","Oval"],["torn","Torn"],["color","Colour"]];
 const ASPECTS=[["orig","Original"],["4:5","4:5"],["1:1","1:1"],["3:4","3:4"],["9:16","9:16"],["16:9","16:9"]];
-const FX=[["none","Original"],["warm","Warm film"],["faded","Faded"],["bw","B&W"],["golden","Golden"],["cool","Cool"],["brownie","Brownie"],["film90","90s film"],["noir","Noir"]];
+const FX=[["none","Original"],["warm","Warm film"],["faded","Faded"],["bw","B&W"],["golden","Golden"],["cool","Cool"],["brownie","Brownie"],["film90","90s film"],["alpine","Alpine film"],["postcard","Old postcard"],["noir","Noir"]];
 
 /* ---------- document ---------- */
 function blank(){return{v:1,bg:{type:"gradient",grad:0,color:"#3B2416",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},layers:[],fx:{name:"none",amount:.7,grain:false,vig:false,leak:false}}}
@@ -131,6 +131,8 @@ const PRESET={
   cool:[M.sat(.88),M.tint(.93,1,1.09),M.con(1.04),M.lift(6)],
   brownie:[M.sepia(.42),M.sat(.82),M.con(.9),M.lift(20),M.tint(1.05,.98,.88),M.bri(.96)],
   film90:[M.sepia(.22),M.sat(1.12),M.con(.86),M.lift(24),M.tint(1.06,1,.9),M.bri(1.02)],
+  alpine:[M.sat(.8),M.hue(-6),M.con(.88),M.lift(26),M.tint(1.06,1.01,.93),M.bri(1.03)],
+  postcard:[M.sepia(.28),M.sat(1.18),M.hue(-10),M.con(.9),M.lift(30),M.tint(1.07,1,.88),M.bri(1.02)],
   noir:[M.sat(0),M.con(1.32),M.bri(.94),M.lift(6)]
 };
 function fxMatrix(name,amt){const ops=PRESET[name]||[];if(!ops.length||amt<=0)return null;let m=I3();for(const o of ops)m=mul(o,m);const id=I3();return m.map((v,i)=>id[i]+(v-id[i])*amt)}
@@ -407,47 +409,68 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("te1","Story","Editor title",[L("slow days","Playfair Display",86,0,-50,{weight:400}),L("& small things","Playfair Display",86,0,50,{italic:true,weight:400})],{colors:{main:"#1E1E1E",accent:"#1E1E1E"}}),SW/2,1060,1),
     K("infobar",SW/2,1800,.84,{rot:0})]},
   /* ---------- Workout ---------- */
-  /* ---------- Wintersport: posters, collages & window seats ---------- */
-  {id:"sdisc",grp:"ski",name:"Off to the mountains",bg:{type:"photo",photo:"b:piste",ph:true,dim:.05,phy:.5},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    T(D("ws1","Story","Mountains poster",[L("OFF TO THE","Bebas Neue",120,0,-80,{spacing:6}),L("MOUNTAINS","Bebas Neue",210,0,60,{spacing:4})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:18}),SW/2,330,1),
-    K("labelbox",SW/2,580,.6,{f:{text:"Wintersport 2026"}}),
-    K("labelbox",SW/2,1740,.72,{f:{text:"See you on the slopes"}})]},
-  {id:"scabin",grp:"ski",name:"Meet me at the cabin",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"warm",amount:.15,grain:true,vig:false},layers:[
-    P("b:piste",610,780,620,{aspect:"3:4",shadow:true}),
-    K("papertag",380,345,.52,{rot:-4,f:{text:"top of the mountain",sub:"DAY ONE"}}),
-    K("kraftfolder",310,1330,.4,{rot:-3}),
-    T(D("ws2","Story","Cabin",[PR("MEET\nME\nAT THE\nCABIN","Bebas Neue",118,0,0,{width:330,lh:.92,align:"left",spacing:6})],{colors:{main:"#2E4767",accent:"#2E4767"}}),300,1350,1),
-    K("liftpass",800,1450,.3,{rot:8,f:{label:"Day pass",place:"Les Carroz",date:"14.02.2027"}})]},
-  {id:"svint",grp:"ski",name:"Vintage ski poster",bg:{type:"color",color:"#F2EBDC",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    T(D("ws3","Story","Ski poster title",[L("IN THE FRENCH ALPS","DM Sans",38,0,-110,{weight:700,spacing:14,color:"accent"}),L("Ski, snow","Kaushan Script",150,-40,20,{rotate:-4}),L("& stay","Kaushan Script",150,90,150,{rotate:-4})],{colors:{main:"#1F3F8F",accent:"#C8372D"}}),SW/2,250,1),
-    P("b:peaks",SW/2,1080,820,{frame:"border",aspect:"4:5",rot:-2,shadow:true}),
-    K("skipatch",880,640,.3,{rot:10,f:{top:"Alpine ski club",bottom:"Est. 2026"}}),
-    T(D("ws4","Story","Ski poster town",[L("Les Carroz","Kaushan Script",120,0,0),L("HOME OF THE BLUE PISTES","DM Sans",32,0,95,{weight:700,spacing:12,color:"accent"})],{colors:{main:"#1F3F8F",accent:"#C8372D"}}),SW/2,1700,1)]},
-  {id:"smag",grp:"ski",name:"Snow journal",bg:{type:"color",color:"#F3EFE6",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    P("b:skisign",300,SH/2,600,{aspect:"600:1920",lock:true}),
-    T(D("ws5","Story","Journal title",[PR("Ready for\nfirst tracks?","Instrument Serif",100,0,0,{width:540,lh:.98,align:"left"})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:25}),310,250,1),
-    T(D("ws6","Story","Journal head 1",[L("Morning runs","Instrument Serif",54,0,0)],{colors:{main:"#1C1C1C",accent:"#1C1C1C"}}),840,150,1),
-    P("b:skier",840,420,400,{aspect:"1:1"}),
-    T(D("ws7","Story","Journal text 1",[PR("Fresh corduroy, cold air\nand nobody else on the piste.","Instrument Serif",30,0,0,{width:400,lh:1.2})],{colors:{main:"#2A2A2A",accent:"#2A2A2A"}}),840,700,1),
-    T(D("ws8","Story","Journal head 2",[L("Après ski","Instrument Serif",54,0,0)],{colors:{main:"#1C1C1C",accent:"#1C1C1C"}}),840,930,1),
-    P("b:peaks",840,1180,400,{aspect:"4:3"}),
-    T(D("ws9","Story","Journal text 2",[PR("Hot chocolate, tired legs\nand the best view in town.","Instrument Serif",30,0,0,{width:400,lh:1.2})],{colors:{main:"#2A2A2A",accent:"#2A2A2A"}}),840,1410,1),
-    T(D("ws10","Story","Journal mark",[L("snowdays.","Playfair Display",70,0,0,{weight:700}),L("a winter journal","Instrument Serif",30,0,55,{italic:true})],{colors:{main:"#1C1C1C",accent:"#1C1C1C"}}),850,1770,1)]},
-  {id:"swindow",grp:"ski",name:"Window seat",bg:{type:"color",color:"#E8E6E1",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    T(D("ws11","Story","Window title",[L("THE","DM Sans",40,0,-125,{weight:700,spacing:16}),L("Mountains","Great Vibes",200,0,0,{color:"accent"}),L("ARE CALLING","DM Sans",40,0,125,{weight:700,spacing:16})],{colors:{main:"#2C3A33",accent:"#22503A"}}),SW/2,400,1),
-    P("b:peaks",-60,1140,440,{frame:"oval",aspect:"2:3",rim:"#D9D7D1",shadow:true}),
-    P("b:skisign",SW+60,1140,440,{frame:"oval",aspect:"2:3",rim:"#D9D7D1",shadow:true}),
-    P("b:piste",SW/2,1140,520,{frame:"oval",aspect:"2:3",rim:"#D9D7D1",shadow:true}),
-    T(D("ws12","Story","Window footer",[L("NEXT STOP: THE SLOPES","DM Sans",30,0,0,{weight:700,spacing:12})],{colors:{main:"#2C3A33",accent:"#2C3A33"}}),SW/2,1790,1)]},
-  {id:"ssip",grp:"ski",name:"Après mood",bg:{type:"photo",photo:"b:peaks",ph:true,dim:.08,phy:.5},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
-    T(D("ws13","Story","Après title",[L("APRÈS-SKI MOOD","DM Sans",44,0,-215,{weight:700,spacing:12,color:"accent"}),L("SIP THE","Abril Fatface",200,0,-50),L("slopes","Yellowtail",250,40,140,{rotate:-8})],{colors:{main:"#FFFFFF",accent:"#F6B26B"},shadow:22}),SW/2,420,1),
-    P("b:skier",SW/2,1290,560,{frame:"polaroid",aspect:"1:1",rot:-4,shadow:true}),
-    K("feltflag",800,1700,.36,{rot:-8,f:{text:"Après ski"}})]},
-  {id:"ssun",grp:"ski",name:"Chase the sun",bg:{type:"color",color:"#F4EDDD",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    P("b:piste",270,SH/2,540,{aspect:"540:1920",lock:true}),
-    T(D("ws14","Story","Sun season",[L("WINTER SEASON","DM Sans",28,0,0,{weight:700,spacing:12})],{colors:{main:"#23336B",accent:"#23336B"}}),810,210,1),
-    T(D("ws15","Story","Chase the sun",[L("chase","Bagel Fat One",150,0,-300),L("the","Bagel Fat One",150,0,-140),L("sun","Bagel Fat One",230,0,50),O("sun",120,0,270,{color:"accent"})],{colors:{main:"#E0492F",accent:"#F2B940"}}),810,900,1),
-    T(D("ws16","Story","Sun place",[L("Les Carroz","Kaushan Script",96,0,0),L("1140 M","DM Sans",28,0,70,{weight:700,spacing:12})],{colors:{main:"#23336B",accent:"#23336B"}}),810,1680,1)]},
+  /* ---------- Wintersport: film-graded photos, real objects (gondolas, tickets, patches), falling snow ---------- */
+  {id:"sdisc",grp:"ski",name:"Off to the mountains",bg:{type:"photo",photo:"b:piste",ph:true,dim:0,phy:.55},fx:{name:"alpine",amount:.9,grain:true,vig:false},layers:[
+    K("haze",SW/2,330,1,{paper:"#EEF3F8"}),
+    T(D("ws1","Story","Mountains poster",[L("OFF TO THE","Bebas Neue",150,0,-118,{spacing:6}),L("MOUNTAINS","Bebas Neue",260,0,70,{spacing:3})],{colors:{main:"#14243F",accent:"#14243F"}}),SW/2,280,1),
+    K("labelbox",SW/2,545,.6,{f:{text:"Wintersport in the Alps"}}),
+    K("snowfall",SW/2,SH/2,1),
+    K("labelbox",SW/2,1735,.62,{f:{text:"See you on the slopes"}})]},
+  {id:"slodge",grp:"ski",name:"Meet us at the lodge",bg:{type:"photo",photo:"b:peaks",ph:true,dim:0,phy:.5},fx:{name:"alpine",amount:.85,grain:true,vig:true},layers:[
+    K("gondolacab",250,300,.3,{rot:-5}),K("gondolacab",960,230,.22,{rot:4}),
+    K("scriptbanner",SW/2,540,.62,{rot:-3,f:{text:"See you up there!"}}),
+    T(D("ws2","Story","Lodge title",[PR("MEET US\nAT THE\nLODGE.","Instrument Serif",190,0,0,{width:900,lh:.86})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:22}),SW/2,960,1),
+    P("b:skier",820,1450,400,{frame:"torn",aspect:"3:4",rot:5,shadow:true}),
+    K("skiticket",240,1430,.21,{rot:-9}),K("keytag",500,1600,.21,{rot:7,f:{text:"Chalet\nkeys"}}),
+    K("snowfall",SW/2,SH/2,1)]},
+  {id:"scabin",grp:"ski",name:"Meet me at the cabin",bg:{type:"photo",photo:"b:ghost",dim:0},fx:{name:"alpine",amount:.7,grain:true,vig:false},layers:[
+    P("b:piste",610,790,600,{aspect:"4:5",shadow:true}),
+    K("gondolacab",470,560,.15,{rot:-3}),K("gondolacab",760,500,.12,{rot:-3}),
+    K("labeltag",360,420,.4,{rot:-4,f:{text:"Top of the mountain"}}),
+    K("kraftfolder",320,1290,.38,{rot:-2}),
+    T(D("ws3","Story","Cabin",[PR("MEET\nME\nAT THE\nCABIN","Bebas Neue",128,0,0,{width:330,lh:.9,align:"left",spacing:5})],{colors:{main:"#3E5876",accent:"#3E5876"}}),305,1310,1),
+    K("matchbook",790,1300,.32,{rot:-12,f:{text:"Chalet Bar",mono:"LC"}}),
+    K("keytag",520,1590,.15,{rot:16,f:{text:"Room\n12"}})]},
+  {id:"svint",grp:"ski",name:"Vintage ski postcard",bg:{type:"color",color:"#EFE7D6",dim:0},fx:{name:"postcard",amount:.75,grain:true,vig:false},layers:[
+    T(D("ws4","Story","Postcard title",[L("SOUVENIRS D'HIVER","DM Sans",34,0,-85,{weight:700,spacing:14,color:"accent"}),L("Les Carroz","Pinyon Script",150,0,30)],{colors:{main:"#23336B",accent:"#B4322B"}}),SW/2,250,1),
+    P("b:piste",600,1030,780,{aspect:"3:4",shadow:true}),
+    K("brochure",165,1170,.34,{rot:-4}),
+    K("skipatch2",880,560,.3,{rot:9}),K("skipatch",1010,800,.22,{rot:-8}),
+    T(D("ws5","Story","Postcard foot",[L("— 1140 M · HAUTE-SAVOIE —","DM Sans",28,0,0,{weight:700,spacing:10})],{colors:{main:"#23336B",accent:"#23336B"}}),SW/2,1700,1)]},
+  {id:"smag",grp:"ski",name:"Snow journal",bg:{type:"color",color:"#F2EEE4",dim:0},fx:{name:"postcard",amount:.7,grain:true,vig:false},layers:[
+    P("b:peaks",300,SH/2,600,{aspect:"600:1920",lock:true}),
+    T(D("ws6","Story","Journal title",[PR("Ready for\nfirst tracks?","Instrument Serif",104,0,0,{width:540,lh:.96,align:"left"})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:25}),310,250,1),
+    T(D("ws7","Story","Journal head 1",[L("First chair","Instrument Serif",56,0,0)],{colors:{main:"#1C1C1C",accent:"#1C1C1C"}}),840,150,1),
+    P("b:skier",840,410,400,{aspect:"1:1"}),
+    T(D("ws8","Story","Journal text 1",[PR("Fresh corduroy, cold air and\nnobody else on the piste.","Instrument Serif",30,0,0,{width:400,lh:1.2})],{colors:{main:"#2A2A2A",accent:"#2A2A2A"}}),840,690,1),
+    T(D("ws9","Story","Journal head 2",[L("Après-ski","Instrument Serif",56,0,0)],{colors:{main:"#1C1C1C",accent:"#1C1C1C"}}),840,900,1),
+    P("b:skisign",840,1110,400,{aspect:"4:3"}),
+    T(D("ws10","Story","Journal text 2",[PR("Hot chocolate, tired legs and\nthe best view in town.","Instrument Serif",30,0,0,{width:400,lh:1.2})],{colors:{main:"#2A2A2A",accent:"#2A2A2A"}}),840,1350,1),
+    K("redskis",240,1690,1.02,{rot:-34,f:{text:"snowdays."}}),
+    T(D("ws11","Story","Journal mark",[L("snowdays.","Playfair Display",72,0,0,{weight:700}),L("a winter journal","Instrument Serif",30,0,55,{italic:true})],{colors:{main:"#1C1C1C",accent:"#1C1C1C"}}),860,1770,1)]},
+  {id:"swindow",grp:"ski",name:"Window seat",bg:{type:"color",color:"#ECEAE5",dim:0},fx:{name:"alpine",amount:.6,grain:true,vig:false},layers:[
+    K("knitband",SW/2,54,1),K("knitband",SW/2,SH-54,1),
+    T(D("ws12","Story","Window title",[L("THE","DM Sans",40,0,-130,{weight:700,spacing:18}),L("Mountains","Pinyon Script",190,0,0,{color:"accent"}),L("ARE CALLING","DM Sans",40,0,130,{weight:700,spacing:18})],{colors:{main:"#1F4A35",accent:"#1F4A35"}}),SW/2,420,1),
+    P("b:peaks",-40,1150,372,{aspect:"372:610",lock:true}),K("planewin",-40,1150,.5,{paper:"#ECEAE5"}),
+    P("b:skisign",SW+40,1150,372,{aspect:"372:610",lock:true}),K("planewin",SW+40,1150,.5,{paper:"#ECEAE5"}),
+    P("b:piste",SW/2,1150,372,{aspect:"372:610",lock:true}),K("planewin",SW/2,1150,.5,{paper:"#ECEAE5"}),
+    T(D("ws13","Story","Window footer",[L("NEXT STOP: THE SLOPES","DM Sans",30,0,0,{weight:700,spacing:12})],{colors:{main:"#1F4A35",accent:"#1F4A35"}}),SW/2,1700,1)]},
+  {id:"ssip",grp:"ski",name:"Après mood",bg:{type:"photo",photo:"b:peaks",ph:true,dim:0,phy:.5},fx:{name:"alpine",amount:.8,grain:true,vig:true,leak:true},layers:[
+    P("b:skier",SW/2,1330,640,{frame:"polaroid",aspect:"1:1",rot:-4,shadow:true,cap:"best day ever"}),
+    T(D("ws14","Story","Après title",[L("APRÈS-SKI MOOD","DM Sans",44,0,-250,{weight:700,spacing:12,color:"accent"}),L("SIP THE","Abril Fatface",240,0,-70),L("slopes","Yellowtail",300,60,150,{rotate:-9})],{colors:{main:"#FFFFFF",accent:"#F6B26B"},shadow:24}),SW/2,470,1),
+    K("sunface",900,880,.18,{rot:8}),
+    K("feltflag",790,1800,.36,{rot:-8,f:{text:"Après ski"}}),
+    K("snowfall",SW/2,SH/2,1)]},
+  {id:"ssun",grp:"ski",name:"Chase the sun",bg:{type:"color",color:"#F3EAD8",dim:0},fx:{name:"postcard",amount:.85,grain:true,vig:false},layers:[
+    P("b:piste",290,SH/2,580,{aspect:"580:1920",lock:true}),
+    T(D("ws15","Story","Sun info",[PR("First lift at 8:30.\nLast run at sunset.","DM Sans",30,0,0,{width:420,lh:1.25,align:"left",weight:700})],{colors:{main:"#23336B",accent:"#23336B"}}),830,190,1),
+    T(D("ws16","Story","Chase the sun",[L("chase","Bagel Fat One",230,0,-240),L("the","Bagel Fat One",230,40,-30),L("sun","Bagel Fat One",300,20,215)],{colors:{main:"#E0492F",accent:"#E0492F"}}),700,820,1),
+    K("sunface",880,1300,.26,{rot:-6}),
+    T(D("ws17","Story","Sun place",[L("Les Carroz","Rye",92,0,0),L("HAUTE-SAVOIE · 1140 M","DM Sans",26,0,70,{weight:700,spacing:10})],{colors:{main:"#23336B",accent:"#23336B"}}),830,1660,1)]},
+  {id:"smast",grp:"ski",name:"Après-ski masthead",bg:{type:"color",color:"#F3EEE3",dim:0},fx:{name:"postcard",amount:.55,grain:true,vig:true},layers:[
+    T(D("ws18","Story","Masthead",[L("APRÈS-SKI","Bodoni Moda",178,0,0,{weight:700,spacing:-2})],{colors:{main:"#111111",accent:"#111111"}}),SW/2,150,1),
+    P("b:skisign",SW/2,1085,1000,{aspect:"1000:1610",lock:true}),
+    K("pill",SW/2,1765,.42,{paper:"#F3EEE3",ink:"#23336B",f:{text:"see you up there"}})]},
   {id:"fwod",grp:"fit",name:"Today's workout",bg:{type:"photo",photo:"b:pool",ph:true,dim:.35,phy:.62},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
     T(D("ft1","Story","Workout title",[L("TODAY'S","Anton",80,0,-150,{spacing:12,color:"accent"}),L("WORKOUT","Anton",210,0,10,{spacing:3})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:20}),SW/2,340,1),
     K("receipt",770,1330,.4,{rot:4,f:{top:"Leg day",text:"Squats 4x10\nLunges 3x12\nDeadlift 3x8\nPlank 3x1min",bottom:"No pain, no gain"}}),
@@ -608,7 +631,7 @@ function drawLineSel(ctx,L,k,dpr){const t=ttCache.get(L.id),i=sel,Ly=L.d.layers[
 function hit(px,py){const cv=$s("stCanvas"),k=cv.clientWidth/SW;
   // the grey + of an empty photo slot always wins, even under text or stickers
   for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden||L.t!=="photo"||!L.ph)continue;const B=photoBox(L),r=Math.max(70,Math.min(B.w,B.h)*.2);if(Math.hypot(px-L.x,py-L.y)<=r)return L}
-  for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden)continue;const B=bounds(L,k*Math.min(2,window.devicePixelRatio||1)),a=-(L.rot||0)*Math.PI/180,dx=px-L.x,dy=py-L.y;
+  for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden||(L.t==="stk"&&STK[L.kind]&&STK[L.kind].overlay))continue;const B=bounds(L,k*Math.min(2,window.devicePixelRatio||1)),a=-(L.rot||0)*Math.PI/180,dx=px-L.x,dy=py-L.y;
     const lx=dx*Math.cos(a)-dy*Math.sin(a)-B.dx,ly=dx*Math.sin(a)+dy*Math.cos(a)-B.dy,pad=18;
     if(Math.abs(lx)<=B.hw+pad&&Math.abs(ly)<=B.hh+pad)return L}return null}
 function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:0,id:null};
@@ -922,6 +945,7 @@ function onPro(){updTop();if(isPro()&&ST.pending&&ST.open){const m=ST.pending;ST
 async function tplShot(i,W=540){const t=sTpls()[i];if(!t)return null;const d=tplDoc(t);await ensureFonts(STK_FONTS).catch(()=>{});stCache.clear();await Promise.all(tplKeys(d).map(k=>ensureImg(k).catch(()=>{})));await Promise.all(d.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})));
   const H=Math.round(W*SH/SW),cv=document.createElement("canvas");cv.width=W;cv.height=H;const keep=S;try{S=d;render(cv.getContext("2d"),W,H)}finally{S=keep}invalidate();return cv.toDataURL("image/jpeg",.9)}
 window.STORY={tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
+  stkPreview(kind,w){const L=newStk(kind);L.id="pv_"+kind;const t=stkBitmap(L,w);return t&&t.c},
   sheet(cat,bg){return ensureFonts(STK_FONTS).then(()=>{const ks=cat?stkOf(cat):STK_ORDER,cols=4,cw=300,c=document.createElement("canvas");c.width=cols*cw;c.height=Math.ceil(ks.length/cols)*cw;const x=c.getContext("2d");x.fillStyle=bg||"#7a5a40";x.fillRect(0,0,c.width,c.height);
     ks.forEach((k,i)=>{const L=newStk(k),d=STK[k],W=200,H=W*d.r,sc=Math.min(1,240/H);x.save();x.translate((i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw/2-10);x.scale(sc,sc);x.rotate((L.rot||0)*Math.PI/180);if(L.shadow){x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=12;x.shadowOffsetY=5}const t=document.createElement("canvas");t.width=W;t.height=H;d.draw(t.getContext("2d"),W,H,L);x.drawImage(t,-W/2,-H/2);x.restore();x.fillStyle="#fff";x.font="14px sans-serif";x.textAlign="center";x.fillText(d.name,(i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw-8)});return c.toDataURL("image/png")})}};
 if(typeof PW_REASON==="object")PW_REASON.story="Saving stories is part of Studio Typo Pro";
