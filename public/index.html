@@ -421,6 +421,12 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 @keyframes nwIn{from{opacity:0;transform:translateY(30px) scale(.94)}}
 .nwClose{top:12px;right:12px}
 .nwArt{position:relative;height:210px;margin:0 -24px 2px}
+.nwArt.vid{height:auto;margin:14px auto 6px;display:flex;justify-content:center}
+.nwVid{width:min(62vw,214px);aspect-ratio:9/16;border-radius:22px;object-fit:cover;background:#1a120d;box-shadow:0 14px 34px rgba(0,0,0,.45);border:1px solid rgba(243,213,138,.25)}
+.nwRemind{display:inline-flex;align-items:center;gap:8px;margin:10px auto 2px;height:40px;padding:0 16px;border-radius:20px;border:1px solid rgba(243,213,138,.35);background:rgba(255,246,230,.06);color:#FFF6E6;font:700 13.5px/1 inherit}
+.nwRemind.on{background:rgba(243,213,138,.18);border-color:rgba(243,213,138,.6)}
+.advRemind{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:14px;border:1px dashed rgba(243,213,138,.4);background:rgba(255,246,230,.04);color:#F3D58A;font-weight:700;font-size:13.5px}
+.advRemind.on{border-style:solid;color:#FFF6E6}
 .nwArt canvas{position:absolute;left:50%;top:50%;width:150px;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4));animation:nwPop .6s cubic-bezier(.2,1.4,.4,1) both}
 .nwArt canvas:nth-child(1){transform:translate(-118%,-42%) rotate(-11deg);animation-delay:.18s;width:128px}
 .nwArt canvas:nth-child(2){transform:translate(18%,-42%) rotate(10deg);animation-delay:.28s;width:128px}
@@ -758,6 +764,9 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
       <button class="pwCta asIg" id="asOpenIg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>Open Instagram</button>
       <button class="asGhost" id="asDone">Done</button>
     </div>
+    <div class="asBtns asFriend hidden" id="asFriendRow">
+      <button class="asGhost" id="asFriend" style="flex:1">🎁 Send this sticker to a friend</button>
+    </div>
     <div class="asFoot">
       <label class="asOff"><input type="checkbox" id="asOff"> Don't show after saving</label>
       <button class="asLink" id="asGuide">Full guide →</button>
@@ -773,6 +782,7 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
     <p id="nwText"></p>
     <div class="nwDays" id="nwDays" aria-hidden="true"></div>
     <div class="nwCount" id="nwCount"></div>
+    <button class="nwRemind hidden" id="nwRemind"></button>
     <button class="pwBtn nwGo" id="nwGo"></button>
     <button class="htLink nwLater" id="nwLater">Maybe later</button>
   </div>
@@ -1712,7 +1722,7 @@ function offsetLayer(ctx,d,s,Cx,Cy,live){const o=d.offset,W=ctx.canvas.width,H=c
     const R0=(o.size||28)*s*k,gap=R0*(o.close??1.2),bc=colorOf(d,o.color||"accent");let back=erode(dilate(raw,R0+gap,bc),gap);back.getContext("2d").drawImage(dilate(raw,R0,bc),0,0);if(o.paper){back=dilate(back,Math.max(2,R0*.35),bc,1.25)}
     if(o.snow){const g=back.getContext("2d"),R=(()=>{let v=(d.id||"x").split("").reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);return()=>(v=(v*16807)%2147483647)/2147483647})(),u=s*k;
       g.save();g.globalCompositeOperation="source-atop";const cols=typeof o.snow==="string"?[o.snow]:["#BFD8EC","#CFE3F2","#E6D5BF"];
-      for(let i=0;i<620;i++){const x=R()*back.width,y=R()*back.height,r=(2.5+R()*R()*9)*u;g.globalAlpha=.6+R()*.4;g.fillStyle=cols[i%cols.length];g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.restore()}
+      const cx0=back.width/2,cy0=back.height/2;for(let i=0;i<900;i++){const x=cx0+(R()-.5)*2400*u,y=cy0+(R()-.5)*2400*u,r=(2.5+R()*R()*9)*u;g.globalAlpha=.6+R()*.4;g.fillStyle=cols[i%cols.length];g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.restore()}
     if(o.edge){const e=dilate(back,(o.edgeSize||10)*s*k,o.edge);e.getContext("2d").drawImage(back,0,0);back=e}
     Object.assign(C,{base,s,live,lo:fast,c:back})}
   const f=s/C.s;ctx.save();if(o.shadow!==false){ctx.shadowColor="rgba(0,0,0,.3)";ctx.shadowBlur=26*s;ctx.shadowOffsetY=10*s}
@@ -1763,7 +1773,7 @@ function drawLayersRaw(ctx,d,s,Cx,Cy,opts={}){
           ctx.save();ctx.fillStyle=g;ctx.beginPath();rr(ctx,cx0,cy0,cw,ch,w*.02);ctx.fill();ctx.strokeStyle="rgba(90,60,20,.45)";ctx.lineWidth=w*.004;for(let i=1;i<7;i++){const x=cx0+i*cw/7;ctx.beginPath();ctx.moveTo(x,cy0+ch*.15);ctx.lineTo(x,cy0+ch*.85);ctx.stroke()}
           ctx.beginPath();ctx.moveTo(cx0,cy0+ch);ctx.quadraticCurveTo(0,cy0+ch*1.45,cx0+cw,cy0+ch);ctx.fillStyle="#8A6A2A";ctx.fill();
           ctx.strokeStyle="#C9A24A";ctx.lineWidth=w*.012;ctx.beginPath();ctx.ellipse(0,cy0-h*.035,w*.04,h*.045,0,0,7);ctx.stroke();ctx.restore()}
-        if(Ly.snow){ctx.clip(fr);const R=(()=>{let v=(String(Ly.form)+w).split("").reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,9);return()=>(v=(v*16807)%2147483647)/2147483647})();
+        if(Ly.snow){ctx.clip(fr);const R=(()=>{let v=(String(Ly.form)+(Ly.x|0)+"/"+(Ly.y|0)).split("").reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,9);return()=>(v=(v*16807)%2147483647)/2147483647})();
           ctx.fillStyle=Ly.snow===true?"#FFFFFF":Ly.snow;for(let i=0;i<70;i++){const r=w*(.004+R()*R()*.013);ctx.globalAlpha=.35+R()*.5;ctx.beginPath();ctx.arc((R()-.5)*w,(R()-.5)*h,r,0,7);ctx.fill()}}
         ctx.restore();l=r=w/2;t=b=h/2;
       }else if(Ly.shape==="tile"){ // widget-tegel: afgeronde kaart, effen of met verloop, optioneel glas
@@ -2111,6 +2121,7 @@ function renderLibrary(){
   if(!list.length){grid.innerHTML=activeCat==="♥"?`<div class="empty favEmpty">${heartSvg(false)}<b>No favourites yet</b>Tap the heart on any design to save it here.</div>`:(freeOnly?`<div class="empty">No free designs here. Turn off <b>Free</b> to see all designs.</div>`:`<div class="empty">Nothing here yet. Edit a design and save it to this category.</div>`);return}
   const job=++thumbJob;let n=0;
   const today=adventDay();
+  if(activeCat==="Advent"&&REMIND_OK&&today<24){const r=document.createElement("button");r.className="advRemind"+(remindOn()?" on":"");r.textContent=remindLabel();r.onclick=()=>{toggleRemind();r.className="advRemind"+(remindOn()?" on":"");r.textContent=remindLabel()};grid.appendChild(r)}
   const cards=list.map(d=>{
     if(d.cat==="Advent"&&!adventOpen(d)){const b=document.createElement("button");b.className="card advLock";b.setAttribute("aria-label",`Day ${d.day}, opens on ${d.day} December`);
       b.innerHTML=d.day===adventDay(new Date(Date.now()+864e5))?'<span class="advDay soon">Tomorrow</span>':"";giftArt(d.day).then(src=>{if(!b.isConnected)return;const im=new Image();im.alt="";im.className="advGift";im.src=src;b.prepend(im)});
@@ -2609,12 +2620,22 @@ $("onbHow").onclick=()=>{closeOnb();openHowto()};
 /* na elk bewaren: korte uitleg hoe je de PNG in je Story zet */
 function afterSave(ex,title){
   let off=false;try{off=localStorage.getItem("typoStudio.afterSaveOff")==="1"}catch(e){}
-  if(off){toast(title);return}
-  $("asTitle").textContent=title;$("asImg").src=ex.url;$("asOff").checked=false;
+  countSave();if(off){toast(title);maybeReview();return}
+  $("asTitle").textContent=title;$("asImg").src=ex.url;$("asOff").checked=false;lastSaved=ex;
+  $("asFriendRow").classList.toggle("hidden",!(cur&&cur.cat==="Advent"));
   if(IG_READY){$("afterSave").querySelector(".asNow").textContent=ownPhoto?"Post it on your photo in one tap":"Post it in one tap: pick your photo, done";$("afterSave").querySelector(".asSteps").hidden=true;$("asOpenIg").lastChild.textContent="Post to Instagram Story"}
   setTimeout(()=>$("afterSave").classList.remove("hidden"),NATIVE?250:400);
 }
-function closeAfterSave(){$("afterSave").classList.add("hidden");try{localStorage.setItem("typoStudio.afterSaveOff",$("asOff").checked?"1":"0")}catch(e){}}
+let lastSaved=null;
+function countSave(){let n=0;try{n=+(localStorage.getItem("typoStudio.saves")||0)+1;localStorage.setItem("typoStudio.saves",n)}catch(e){}return n}
+/* Apple's own rating prompt, once, after a few good saves (iOS decides if it really shows) */
+function maybeReview(){if(!NATIVE)return;let n=0,asked=false;try{n=+(localStorage.getItem("typoStudio.saves")||0);asked=localStorage.getItem("typoStudio.reviewAsked")==="1"}catch(e){}
+  if(n<3||asked)return;try{localStorage.setItem("typoStudio.reviewAsked","1")}catch(e){}
+  setTimeout(()=>{try{window.webkit.messageHandlers.appReview.postMessage({})}catch(e){}},700)}
+async function shareToFriend(){const ex=lastSaved;if(!ex)return;hapt();const text="Today's free Christmas sticker from Studio Typo 🎁 There's a new one every day until Christmas:";const url="https://apps.apple.com/app/id6835602280";track("friend_share");
+  try{if(NATIVE){const uri=await nativeFile(ex);await NP.Share.share({title:"Studio Typo",text,url,files:[uri]})}else if(navigator.share)await navigator.share({text:text+" "+url,files:canShare(ex)?[pngFile(ex)]:undefined})}catch(e){}}
+$("asFriend").onclick=shareToFriend;
+function closeAfterSave(){$("afterSave").classList.add("hidden");maybeReview();try{localStorage.setItem("typoStudio.afterSaveOff",$("asOff").checked?"1":"0")}catch(e){}}
 $("asDone").onclick=closeAfterSave;
 $("livePill").onclick=e=>{e.stopPropagation();openLive()};
 $("lvAuto").onclick=liveAuto;$("lvCity").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("lvTemp").focus()}});$("lvTemp").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();liveManual()}});$("lvSave").onclick=liveManual;$("lvClose").onclick=closeLive;
@@ -2680,19 +2701,34 @@ async function openTplNews(){const ids=STORY.tplIds,pick=(typeof adventSeason===
 function closeTplNews(go){$("tnews").classList.add("hidden");syncGlass();if(go&&window.STORY)STORY.open()}
 $("tnGo").onclick=()=>{hapt();closeTplNews(true)};$("tnLater").onclick=$("tnClose").onclick=()=>closeTplNews(false);$("tnews").addEventListener("click",e=>{if(e.target.id==="tnews")closeTplNews(false)});
 /* "New" splash for the advent calendar: once per season, never on top of onboarding */
-const NEWS_KEY="advent26";
+const NEWS_KEY="advent26b";
 function newsMaybe(){if(!adventSeason()||!ADVENT.length||!onbSeen||/[?&]statsthumbs/.test(location.search))return;let seen="";try{seen=localStorage.getItem("typoStudio.news")||""}catch(e){}
   if(seen===NEWS_KEY&&!/[?&]news/.test(location.search))return;setTimeout(openNews,900)}
 function openNews(){if(!ADVENT.length||!$("tnews").classList.contains("hidden"))return;const day=adventDay(),pickDay=Math.max(1,day),byDay=k=>ADVENT.find(d=>d.day===k);
   const centre=byDay(pickDay)||ADVENT[0],side=[5,6,4,3,8,2].map(byDay).filter(d=>d&&d!==centre).slice(0,2);
-  const art=$("nwArt");art.innerHTML="";[...side,centre].forEach(d=>{const c=document.createElement("canvas");art.appendChild(c);ensureFonts(d).then(()=>{const x=drawExport(d,.34);c.width=x.width;c.height=x.height;c.getContext("2d").drawImage(x,0,0)}).catch(()=>{})});
-  $("nwText").textContent=day?"A new hand-painted Christmas sticker unwraps every day until Christmas Eve. Free for everyone.":"Starting 1 December, a new hand-painted Christmas sticker unwraps every day until Christmas Eve. Free for everyone.";
+  const art=$("nwArt");art.innerHTML="";art.classList.remove("vid");
+  if(day){art.classList.add("vid");art.innerHTML='<video class="nwVid" src="img/advent-howto.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-label="How to put your sticker on your Story"></video>';const v=art.querySelector("video");v.muted=true;const pl=()=>v.play&&v.play().catch(()=>{});pl();setTimeout(pl,300)}
+  else [...side,centre].forEach(d=>{const c=document.createElement("canvas");art.appendChild(c);ensureFonts(d).then(()=>{const x=drawExport(d,.34);c.width=x.width;c.height=x.height;c.getContext("2d").drawImage(x,0,0)}).catch(()=>{})});
+  $("nwText").textContent=day?"A new Christmas sticker unwraps every day until Christmas Eve. Free for everyone. Here's how to put it on your Story.":"Starting 1 December, a new Christmas sticker unwraps every day until Christmas Eve. Free for everyone.";
+  remindUI();
   $("nwDays").innerHTML=Array.from({length:24},(_,i)=>`<i class="${i+1<day?"on":i+1===day?"today":""}"></i>`).join("");
   $("nwCount").textContent=day?`Day ${day} of 24 is ready`:`Opens in ${sleepsTo(11,1)} ${sleepsTo(11,1)===1?"day":"days"}`;
   $("nwGo").textContent=day?"Open today's gift":"Take a peek";
   $("news").classList.remove("hidden");syncGlass();track("news");try{localStorage.setItem("typoStudio.news",NEWS_KEY)}catch(e){}}
 function closeNews(go){$("news").classList.add("hidden");syncGlass();if(go){activeCat="Advent";renderLibrary._advScrolled=0;showTab("lib");renderLibrary();$("cats").scrollLeft=0}}
-$("nwGo").onclick=()=>{hapt();closeNews(true)};$("nwLater").onclick=$("nwClose").onclick=()=>closeNews(false);$("news").addEventListener("click",e=>{if(e.target.id==="news")closeNews(false)});
+$("nwGo").onclick=()=>{hapt();closeNews(true)};
+/* ---------- advent morning reminder (native: one local notification per remaining day at 08:00) ---------- */
+var REMIND_OK=NATIVE&&!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.remind);
+function remindOn(){try{return localStorage.getItem("typoStudio.remind")==="1"}catch(e){return false}}
+function remindItems(){const n=new Date(),y=n.getFullYear(),out=[];
+  for(let d=1;d<=24;d++){const at=new Date(y,11,d,8,0,0);if(at<=n)continue;out.push({y,m:12,d,h:8,title:`🎁 Day ${d} is ready`,body:d===24?"The last gift of the calendar just unwrapped. Merry Christmas!":"Your free Christmas sticker for today just unwrapped. Pop it on your Story!"})}return out}
+function remindSync(on){if(!REMIND_OK)return;try{window.webkit.messageHandlers.remind.postMessage(on?{cmd:"on",items:remindItems()}:{cmd:"off"})}catch(e){}}
+window.__remindDone=ok=>{if(!ok&&remindOn()){try{localStorage.setItem("typoStudio.remind","0")}catch(e){}toast("Turn on notifications for Studio Typo in Settings to get the reminder")}remindUI();if(activeCat==="Advent")renderLibrary()};
+function remindLabel(){return remindOn()?"🔔 Morning reminder is on":"🔔 Remind me every morning at 8:00"}
+function remindUI(){const b=$("nwRemind");if(!b)return;b.classList.toggle("hidden",!REMIND_OK||adventDay()>=24);b.classList.toggle("on",remindOn());b.textContent=remindLabel()}
+function toggleRemind(){const on=!remindOn();try{localStorage.setItem("typoStudio.remind",on?"1":"0")}catch(e){}hapt();remindSync(on);remindUI();toast(on?"We'll nudge you at 8:00 when a new gift unwraps 🎁":"Morning reminder off");track(on?"remind_on":"remind_off")}
+$("nwRemind").onclick=toggleRemind;
+if(remindOn()&&adventSeason())setTimeout(()=>remindSync(true),2500); // keep the remaining days scheduled$("nwLater").onclick=$("nwClose").onclick=()=>closeNews(false);$("news").addEventListener("click",e=>{if(e.target.id==="news")closeNews(false)});
 initNative();loadLocal();updateProUI();loadTrending();dailyPing();loadAdvent().then(newsMaybe);
 if(!onbSeen){openOnb();setTimeout(hideSplash,900)}else setTimeout(hideSplash,700);
 setDetent(1);setAppH();renderLibrary();

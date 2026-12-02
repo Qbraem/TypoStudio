@@ -1,6 +1,8 @@
 import UIKit
 import Capacitor
 import WebKit
+import StoreKit
+import UserNotifications
 import PhotosUI
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -39,7 +41,50 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
         webView?.configuration.userContentController.add(self, name: "glassBar")
         webView?.configuration.userContentController.add(self, name: "igStory")
         webView?.configuration.userContentController.add(self, name: "pickPhoto")
+        webView?.configuration.userContentController.add(self, name: "appReview")
+        webView?.configuration.userContentController.add(self, name: "remind")
     }
+
+    // MARK: App Store rating prompt (iOS decides whether it actually shows, at most 3x a year)
+    private func askReview() {
+        DispatchQueue.main.async {
+            if let scene = self.view.window?.windowScene { SKStoreReviewController.requestReview(in: scene) }
+        }
+    }
+
+    // MARK: Advent morning reminders: one local notification per remaining day, at 08:00
+    private func remindDone(_ ok: Bool) {
+        DispatchQueue.main.async {
+            self.webView?.evaluateJavaScript("window.__remindDone&&window.__remindDone(\(ok))", completionHandler: nil)
+        }
+    }
+
+    private func handleRemind(_ body: [String: Any]) {
+        let center = UNUserNotificationCenter.current()
+        let cmd = (body["cmd"] as? String) ?? ""
+        center.getPendingNotificationRequests { reqs in
+            center.removePendingNotificationRequests(withIdentifiers: reqs.map { $0.identifier }.filter { $0.hasPrefix("advent-") })
+            guard cmd == "on" else { self.remindDone(true); return }
+            center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+                guard granted else { self.remindDone(false); return }
+                let items = (body["items"] as? [[String: Any]]) ?? []
+                for it in items {
+                    func n(_ k: String) -> Int { (it[k] as? NSNumber)?.intValue ?? 0 }
+                    var dc = DateComponents()
+                    dc.year = n("y"); dc.month = n("m"); dc.day = n("d"); dc.hour = n("h") == 0 ? 8 : n("h"); dc.minute = 0
+                    let c = UNMutableNotificationContent()
+                    c.title = (it["title"] as? String) ?? "Studio Typo"
+                    c.body = (it["body"] as? String) ?? ""
+                    c.sound = .default
+                    let req = UNNotificationRequest(identifier: "advent-\(n("y"))-\(n("m"))-\(n("d"))", content: c,
+                                                    trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: false))
+                    center.add(req, withCompletionHandler: nil)
+                }
+                self.remindDone(true)
+            }
+        }
+    }
+
 
     // MARK: Instagram "Share to Stories" (sticker + optional background via the pasteboard)
     private func igDone(_ ok: Bool, _ why: String) {
@@ -65,6 +110,8 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "appReview" { askReview(); return }
+        if message.name == "remind" { handleRemind((message.body as? [String: Any]) ?? [:]); return }
         if message.name == "pickPhoto" {
             let body = (message.body as? [String: Any]) ?? [:]
             presentPhotoPicker((body["id"] as? String) ?? "")
