@@ -2647,8 +2647,35 @@ function countSave(){let n=0;try{n=+(localStorage.getItem("typoStudio.saves")||0
 function maybeReview(){if(!NATIVE)return;let n=0,asked=false;try{n=+(localStorage.getItem("typoStudio.saves")||0);asked=localStorage.getItem("typoStudio.reviewAsked")==="1"}catch(e){}
   if(n<3||asked)return;try{localStorage.setItem("typoStudio.reviewAsked","1")}catch(e){}
   setTimeout(()=>{try{window.webkit.messageHandlers.appReview.postMessage({})}catch(e){}},700)}
-async function shareToFriend(){const ex=lastSaved;if(!ex)return;hapt();const text="Today's free Christmas sticker from Studio Typo 🎁 There's a new one every day until Christmas:";const url="https://apps.apple.com/app/id6835602280";track("friend_share");
-  try{if(NATIVE){const uri=await nativeFile(ex);await NP.Share.share({title:"Studio Typo",text,url,files:[uri]})}else if(navigator.share)await navigator.share({text:text+" "+url,files:canShare(ex)?[pngFile(ex)]:undefined})}catch(e){}}
+/* "Send to a friend": a small share card with today's sticker, an App Store button and the link */
+async function friendCard(ex){const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  try{await ensureFonts({layers:[{font:"Instrument Serif",text:"Aa"},{font:"DM Sans",text:"Aa"}]})}catch(e){}
+  try{await Promise.all(['400 80px "Instrument Serif"','italic 400 80px "Instrument Serif"','700 40px "DM Sans"','500 40px "DM Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const bgr=g.createRadialGradient(W/2,H*.38,40,W/2,H*.45,H*.85);bgr.addColorStop(0,"#5a3320");bgr.addColorStop(.55,"#2a1a10");bgr.addColorStop(1,"#140d09");g.fillStyle=bgr;g.fillRect(0,0,W,H);
+  let v=1234;const R=()=>(v=(v*16807)%2147483647)/2147483647;g.fillStyle="#fff";for(let i=0;i<150;i++){g.globalAlpha=.12+R()*.4;g.beginPath();g.arc(R()*W,R()*H,1.2+R()*R()*4.5,0,7);g.fill()}g.globalAlpha=1;
+  g.textAlign="center";g.textBaseline="alphabetic";
+  // wordmark
+  g.font='700 46px "DM Sans",sans-serif';const w1=g.measureText("Studio ").width;g.font='italic 400 62px "Instrument Serif",serif';const w2=g.measureText("Typo").width;
+  let x=W/2-(w1+w2)/2;g.textAlign="left";g.fillStyle="#F7EEDF";g.font='700 46px "DM Sans",sans-serif';g.fillText("Studio ",x,118);g.fillStyle="#E9B77C";g.font='italic 400 62px "Instrument Serif",serif';g.fillText("Typo",x+w1,118);
+  g.textAlign="center";const day=cur&&cur.day;g.font='700 27px "DM Sans",sans-serif';g.fillStyle="#FF8A6B";
+  const kick=(day?`ADVENT CALENDAR  ·  DAY ${day} OF 24`:"ADVENT CALENDAR");if(g.letterSpacing!==undefined)g.letterSpacing="5px";g.fillText(kick,W/2,178);if(g.letterSpacing!==undefined)g.letterSpacing="0px";
+  // the sticker
+  const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=ex.url});
+  if(im){const k=Math.min(920/im.width,640/im.height),w=im.width*k,h=im.height*k;g.save();g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=40;g.shadowOffsetY=18;g.drawImage(im,(W-w)/2,515-h/2,w,h);g.restore()}
+  // headline
+  g.fillStyle="#F7EEDF";g.font='400 74px "Instrument Serif",serif';g.fillText("A free Christmas sticker",W/2,905);
+  g.font='italic 400 74px "Instrument Serif",serif';g.fillStyle="#EFD3A0";g.fillText("every day until Christmas",W/2,982);
+  // App Store button
+  const bw=470,bh=112,bx=(W-bw)/2,by=1050;g.fillStyle="#000";g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=3;g.beginPath();rr(g,bx,by,bw,bh,28);g.fill();g.stroke();
+  g.strokeStyle="#fff";g.lineWidth=7;g.lineCap="round";g.lineJoin="round";const ix=bx+72,iy=by+bh/2;g.beginPath();g.moveTo(ix,iy-24);g.lineTo(ix,iy+12);g.moveTo(ix-16,iy-3);g.lineTo(ix,iy+13);g.lineTo(ix+16,iy-3);g.moveTo(ix-22,iy+27);g.lineTo(ix+22,iy+27);g.stroke();
+  g.textAlign="left";g.fillStyle="#fff";g.font='500 25px "DM Sans",sans-serif';g.fillText("Download on the",bx+126,by+46);g.font='700 46px "DM Sans",sans-serif';g.fillText("App Store",bx+124,by+92);
+  g.textAlign="center";g.fillStyle="rgba(247,238,223,.7)";g.font='500 30px "DM Sans",sans-serif';g.fillText("qbraem.be/StudioTypo  ·  free on iPhone",W/2,1250);
+  return await new Promise(r=>c.toBlob(b=>r(b),"image/png"))}
+async function shareToFriend(){const ex=lastSaved;if(!ex)return;hapt();const b=$("asFriend");b.classList.add("busy");
+  const text="Today's free Christmas sticker from Studio Typo 🎁 There's a new one every day until Christmas:",url="https://apps.apple.com/app/id6835602280";track("friend_share");
+  let blob=null;try{blob=await friendCard(ex)}catch(e){}b.classList.remove("busy");const card=blob?{blob,url:URL.createObjectURL(blob)}:ex;
+  try{if(NATIVE){const uri=await nativeFile(card);await NP.Share.share({title:"Studio Typo",text,url,files:[uri]})}
+    else if(navigator.share){const f=new File([card.blob],"studio-typo-advent.png",{type:"image/png"});await navigator.share(navigator.canShare&&navigator.canShare({files:[f]})?{text:text+" "+url,files:[f]}:{text:text+" "+url})}}catch(e){}}
 $("asFriend").onclick=shareToFriend;
 function closeAfterSave(){$("afterSave").classList.add("hidden");maybeReview();try{localStorage.setItem("typoStudio.afterSaveOff",$("asOff").checked?"1":"0")}catch(e){}}
 $("asDone").onclick=closeAfterSave;
