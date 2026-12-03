@@ -1,0 +1,57 @@
+# Studio Typo: notes for Claude
+
+Quinten's app (Belgium). **Answer him in Dutch.** The app UI, App Store texts and code comments are in English.
+He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPad.
+
+## Hard rules
+- **Push to `main` only when Quinten says "build".** A push to main starts a TestFlight build in Xcode Cloud and a Render deploy. Bundle changes, so there are fewer builds.
+- **Server or data only** (for example `public/advent.json`): put `[ci skip]` in the commit message. Render deploys, Xcode Cloud skips it. Advent stickers can be changed this way without an app update.
+- No paid Render plan and no paid APIs. Free services only: bigdatacloud (reverse geocode), open-meteo, Upstash (already set up).
+- Never type passwords into UI fields; he signs in himself. Confirm irreversible actions first.
+- App Store texts: never mention Instagram. No emoji in "What's New" (App Store Connect rejects them).
+- Never call the stickers "hand-painted" / "handgeschilderd".
+- Stats page: `https://studio-typo.onrender.com/stats?key=…`. The key is the Render env var `STATS_KEY`. Never put it in the repo or in anything public.
+- UI: keep the current look (text sizes, button sizes, animations). He chose this over Apple's HIG minimums. Use Apple's design principles for new work, but ask before changing existing UI.
+- No "made with" label on exports. Saving a Story Builder story is Pro.
+- Capacitor and all plugins are pinned to 8.x in `package.json`. Do not bump them: Capacitor 9 breaks the build because of RevenueCat and media.
+
+## Layout
+- `public/`: the whole app, in vanilla JS with no build step. Capacitor (`webDir: public`) bundles it into the iOS app, so web changes reach the app only through a new build.
+  - `index.html`: the Typo Templates editor, the Library seeds (`D("id","Category","Name",[L(text,font,size,x,y,opts),…],C(main,accent))`), the advent engine, the paywall and the native bridge calls.
+  - `story.js`: the Story Builder. The canvas is 1080×1920 (`SW`/`SH`). Templates use the helpers `K` (sticker), `P` (photo), `T(D(…))` (title), `L`/`PR` (text line/paragraph), `O` (ornament). The `grp` groups are xmas / ski / fit / everyday; Christmas is hidden outside the season.
+  - `stickers.js`: stickers drawn on canvas (`STK_PACK`). A sticker with `overlay:true` lets taps pass through.
+  - `story.css`, `sw.js` (service worker `VERSION`), `advent.json` (served by `/api/advent`).
+- `server.js`: Node 18, no dependencies. It serves `public/` plus `/api/trending`, `/api/used`, `/api/ev`, `/api/advent` and `/stats`. The website sits behind `SITE_PASSWORD`; the public page is www.qbraem.be/StudioTypo.
+- `ios/App/App/SceneDelegate.swift` (`MainViewController`): the native message handlers `glassBar`, `igStory`, `appReview`, `remind`, `cutout` (Apple Vision person mask, iOS 17+) and the photo picker. The JS callbacks are `window.__remindDone`, `window.__cutDone`, ….
+- `ios/App/ci_scripts/ci_post_clone.sh`: what Xcode Cloud runs (npm install + `cap sync ios`).
+- `appstore/`: metadata, review notes and screenshots.
+
+## IDs
+- Render service `srv-dbtd9ejm8hqs73aj3lvg`, workspace `tea-dbqoj6ec6qcc73fvj85g`, URL studio-typo.onrender.com.
+- Apple ID `6835602280`, bundle `be.qbraem.studiotypo.app`, contact qbraem@gmail.com.
+- Meta App ID `1868664147498322` (in `Info.plist` as `FacebookAppID`, for sharing to Stories).
+- RevenueCat: entitlement `pro`, offering `default`. In TestFlight betas Pro stays open; it only closes in the build for App Store submission.
+
+## Branches and versions
+- `main` is the next version (currently 2.0, `MARKETING_VERSION` in `ios/App/App.xcodeproj/project.pbxproj`).
+- A fix for the live version goes on its own `release/x.y` branch, built on the live version (not on main). Xcode Cloud builds those branches too.
+
+## After changing web files
+1. Bump the cache-busters in `public/index.html` (`story.js?v=`, `stickers.js?v=`, `story.css?v=`) and `VERSION` in `public/sw.js`.
+2. `node --check public/story.js && node --check public/stickers.js`
+3. `python3 scripts/smoke.py`: renders every story template and every typo, opens every Story Builder panel, and exits 1 on any error. It needs Python Playwright and Chrome (`CHROME=` to point at another binary).
+
+## Testing tips
+- Headless Chrome via Playwright, serving `public/` by route interception at `http://app.local` (see `scripts/smoke.py`). Skip the splashes with localStorage `typoStudio.onboarded`/`howto` = 1.
+- Hooks in the page: `STORY.open()`, `STORY.tplIds`, `STORY.tplShot(i,w)`, `STORY.stkPreview(kind,w)`, `STORY.sheet(cat)`, `drawExport(design,scale)`, `ensureFonts(d)`.
+- URL flags: `?tplnews` and `?news` (force the splashes), `?nobuilder`, `?statsthumbs`.
+- Stub the native side in an init script (`window.webkit.messageHandlers.<name>.postMessage`). Swift can't be compiled here, so the first real check of native code is a TestFlight build. Say so when native code changes.
+- Geolocation doesn't work on `http://app.local`; override `window.getPosition` in tests.
+- `npm start` runs the server locally (port 3000). `/api/*` needs the Upstash env vars.
+
+## Lessons learned
+- Seeded randomness must never depend on pixel size, or stickers flicker while scaling. Seed from design units (form + x + y).
+- Advent snow pattern: changing the background `x` by 1 gives a new snow layout without a visible shift.
+- `offset.paper` shows cross seams on light, flat sticker backgrounds. Use `paper:false` there.
+- Template photos get `slot:true`: drag and pinch work inside the frame, and "Move frame" moves the frame itself.
+- When the panel re-renders, keep the scroll position anchored (see the Templates panel).
