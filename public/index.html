@@ -1352,7 +1352,17 @@ function layer(){return cur.layers[sel]}
 
 /* ---------------- iPhone: hoogte & toetsenbord ---------------- */
 function fitStage(){const st=$("stage");if(st)st.style.maxWidth=""}
-if(window.ResizeObserver)new ResizeObserver(()=>{fitStage();schedulePreview(true)}).observe(document.querySelector(".stageArea"));
+/* Live resize (dragging the sheet, its snap animation, resizing the window on Duo/iPad): don't redraw the sticker every frame
+   (new canvas size = full redraw, offset paths and textures rebuilt). Move/scale the last frame with CSS and redraw once it settles. */
+let lastFrame=null,liveT=0;
+function liveResize(){const st=$("stage"),cv=$("sticker"),W=st.clientWidth,H=st.clientHeight;if(!W||!H)return;
+  if(!lastFrame){schedulePreview(true);return}
+  const G1=stageGeom(W,H),G0=lastFrame.G,k=G1.size/G0.size;
+  cv.style.width=lastFrame.W+"px";cv.style.height=lastFrame.H+"px";cv.style.transformOrigin="0 0";
+  cv.style.transform=`translate(${(G1.cx-G0.cx*k).toFixed(2)}px,${(G1.cy-G0.cy*k).toFixed(2)}px) scale(${k.toFixed(4)})`;
+  clearTimeout(liveT);liveT=setTimeout(liveSettle,160)}
+function liveSettle(){if($("sheet").classList.contains("dragging")){liveT=setTimeout(liveSettle,120);return}schedulePreview(true)}
+if(window.ResizeObserver)new ResizeObserver(()=>{fitStage();liveResize()}).observe(document.querySelector(".stageArea"));
 function applyUsable(){const p=document.getElementById("saProbe");if(!p)return;const cs=getComputedStyle(p),uw=innerWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=document.documentElement;h.classList.toggle("uw-narrow",uw<=430);h.classList.toggle("uw-tiny",uw<=360);const sr=parseFloat(cs.paddingRight)||0,ar=innerWidth/innerHeight;h.classList.toggle("side-status",sr>20&&(ar<1||ar<1.7))}
 (function(){const p=document.getElementById("saProbe");if(p&&window.ResizeObserver)new ResizeObserver(()=>applyUsable()).observe(p);[300,1000,2500].forEach(t=>setTimeout(applyUsable,t));window.addEventListener("orientationchange",()=>setTimeout(applyUsable,300))})();
 function setAppH(){applyUsable();const h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty("--app-h",h+"px");if(typeof applySheetH==="function")applySheetH();requestAnimationFrame(()=>{fitStage();layoutSticker()})}
@@ -1942,6 +1952,7 @@ function schedulePreview(noExport){
     const pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
     const ctx=cv.getContext("2d");ctx.clearRect(0,0,pw,ph);
     const G=stageGeom(W,H);lastBoxes=drawLayers(ctx,cur,G.size*dpr*view.scale/FRAME,G.cx*dpr,G.cy*dpr,{sel:tab==="edit"&&selShown?sel:-1,dpr,guideX});
+    cv.style.transform=cv.style.width=cv.style.height="";lastFrame={W,H,G};
     const dx=$("delX");if(dx){const c=lastBoxes.selCorner;if(c&&tab==="edit"){dx.hidden=false;dx.style.left=Math.max(14,Math.min(W-14,c.x/dpr))+"px";dx.style.top=Math.max(14,Math.min(H-14,c.y/dpr))+"px"}else dx.hidden=true}
     placeQbar(W,H,dpr);
   });
