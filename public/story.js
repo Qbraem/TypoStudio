@@ -677,8 +677,8 @@ function placeChrome(cw,ch,dpr){const L=selL(),del=$s("stDel"),mini=$s("stMini")
   // floating mini toolbar: just above the dock (iPhone / cover screen) or at the top of the canvas (Duo open)
   renderMini(L);const panelOpen=!!ST.tool&&!wide();mini.hidden=ST.gesture||panelOpen;if(mini.hidden)return;
   const mh=mini.offsetHeight||46,mw=mini.offsetWidth||220,box=$s("stCanvasBox").getBoundingClientRect();
-  let my=10;if(!wide()){const d=$s("stDock").getBoundingClientRect();my=Math.min(ch-mh-10,d.top-box.top-mh-12)}
-  mini.style.top=my+"px";mini.style.left=clamp((cw-mw)/2,wide()?56:6,cw-mw-6)+"px"}
+  let my=wide()?8:10;if(!wide()){const d=$s("stDock").getBoundingClientRect();my=Math.min(ch-mh-10,d.top-box.top-mh-12)}
+  mini.style.top=my+"px";mini.style.left=(wide()?cw-mw-8:clamp((cw-mw)/2,6,cw-mw-6))+"px"}
 
 /* ---------- lines inside a title (while editing it) ---------- */
 function toDesign(L,px,py){const a=-(L.rot||0)*Math.PI/180,dx=px-L.x,dy=py-L.y,u=L.s*SW/FRAME;return{x:(dx*Math.cos(a)-dy*Math.sin(a))/u,y:(dx*Math.sin(a)+dy*Math.cos(a))/u}}
@@ -710,7 +710,7 @@ function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:
       const now=Date.now();if(L.t==="title"&&lastTap.id===L.id&&now-lastTap.t<320){lastTap={t:0,id:null};editTitle(L.id,u);ST.focusText=true;return}
       if(L.t==="photo"&&!L.lock&&!L.ph&&lastTap.id===L.id&&now-lastTap.t<320){lastTap={t:0,id:null};setReframe(ST.reframe===L.id?null:L.id);return}lastTap={t:now,id:L.id};
       if(ST.reframe&&ST.reframe!==L.id)ST.reframe=null;
-      if(ST.sel!==L.id){ST.sel=L.id;renderPanel()}g=inFrame(L)?{mode:"pan",L,sx:u.x,sy:u.y,px0:L.px||0,py0:L.py||0,snap:JSON.stringify(S),moved:false}:{mode:"drag",L,sx:u.x,sy:u.y,ox:L.x,oy:L.y,snap:JSON.stringify(S),moved:false};ST.gesture=false;draw()}
+      if(ST.sel!==L.id){ST.sel=L.id;if(/^(stk|photo|cut)$/.test(L.t)&&ST.tool&&!/^(photo|layers)$/.test(ST.tool))ST.tool="photo";renderPanel()}g=inFrame(L)?{mode:"pan",L,sx:u.x,sy:u.y,px0:L.px||0,py0:L.py||0,snap:JSON.stringify(S),moved:false}:{mode:"drag",L,sx:u.x,sy:u.y,ox:L.x,oy:L.y,snap:JSON.stringify(S),moved:false};ST.gesture=false;draw()}
     else if(pts.size===2){if((g&&g.mode==="bg")||(!selL()&&bgSource()&&!ST.editing)){const t=two();g={mode:"bgpinch",d0:t.d,cx:t.cx,cy:t.cy,z0:S.bg.z||1,ox:S.bg.ox||0,oy:S.bg.oy||0,snap:g?g.snap:JSON.stringify(S),moved:true};ST.gesture=true;return}
       const L=selL()||(g&&g.L);if(!L)return;const t=two();
       // a fixed cell (or a photo being repositioned): pinch zooms the photo inside its frame
