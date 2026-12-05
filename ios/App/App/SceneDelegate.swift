@@ -247,7 +247,7 @@ final class GlassTopView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
-        overrideUserInterfaceStyle = .dark
+        // follows the iPhone's light/dark setting
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -325,16 +325,14 @@ final class GlassBarView: UIView, UITabBarDelegate {
     private var systemBar: UITabBar?
 
     override init(frame: CGRect) {
-        effectView = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+        effectView = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
         super.init(frame: frame)
-        overrideUserInterfaceStyle = .dark
         backgroundColor = .clear
         if #available(iOS 26.0, *) {
             let tb = UITabBar()
             tb.delegate = self
             tb.tintColor = accent
-            tb.unselectedItemTintColor = UIColor.white.withAlphaComponent(0.92)
-            tb.overrideUserInterfaceStyle = .dark
+            tb.unselectedItemTintColor = UIColor.label.withAlphaComponent(0.85)
             addSubview(tb)
             systemBar = tb
             return
@@ -344,7 +342,7 @@ final class GlassBarView: UIView, UITabBarDelegate {
         layer.shadowRadius = 18
         layer.shadowOffset = CGSize(width: 0, height: 8)
         addSubview(effectView)
-        lens.backgroundColor = UIColor.white.withAlphaComponent(0.14)
+        lens.backgroundColor = UIColor.label.withAlphaComponent(0.1)
         lens.layer.cornerCurve = .continuous
         lens.alpha = 0
         effectView.contentView.addSubview(lens)
@@ -438,7 +436,7 @@ final class GlassBarView: UIView, UITabBarDelegate {
     private func select(_ id: String, animated: Bool) {
         selectedId = id
         for (i, b) in buttons.enumerated() {
-            b.tintColor = ids[i] == id ? accent : UIColor.white.withAlphaComponent(0.92)
+            b.tintColor = ids[i] == id ? accent : UIColor.label.withAlphaComponent(0.85)
         }
         guard let idx = ids.firstIndex(of: id), idx < buttons.count else {
             UIView.animate(withDuration: 0.2) { self.lens.alpha = 0 }
