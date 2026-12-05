@@ -263,3 +263,31 @@ html.storyOpen .shell{visibility:hidden}
 .sPlace>span{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;opacity:.9}
 .sPlace>span svg{width:18px;height:18px}
 .sPlace .sInp{flex:1;min-width:150px;font-family:inherit;font-size:16px}
+
+/* Duo open / iPad: slim rail on the story's left edge, flat, no shadows (like Apple's Duo apps) */
+.sSeg .ic{display:none}
+.sRail[hidden]{display:none!important}
+@media (min-aspect-ratio: 1/1), (min-width: 900px){
+  .sRail{position:absolute;z-index:4;left:9px;top:9px;bottom:9px;width:40px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+  .sRail>*{pointer-events:auto}
+  .sRailCap,.sRail #stDock{display:flex;flex-direction:column;align-items:center;gap:0;padding:4px!important;border-radius:20px!important;background:rgba(20,15,12,.42)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6)!important;backdrop-filter:blur(18px) saturate(1.6)!important;border:0!important;box-shadow:none!important}
+  .sRail #stDock{position:static!important;width:40px;height:auto!important;margin:0!important}
+  .sRail .sDockTools,.sRail .sDockEdit,.sRail .sEdNav,.sRail #toolNav{flex-direction:column!important;gap:0!important;flex:none!important}
+  .sRail button{flex:none!important;width:32px!important;height:34px!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:16px!important;display:grid!important;place-items:center;box-shadow:none!important;background:none!important;border:0!important;color:rgba(255,255,255,.92)!important;font-size:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .sRail button span{display:none!important}
+  .sRail button svg{width:18px!important;height:18px!important}
+  .sRail button.on{background:rgba(255,255,255,.2)!important;color:#fff!important}
+  .sRail button:disabled{opacity:.4}
+  .sRail .sSeg{height:auto!important;flex-direction:column;background:none!important;border:0!important;padding:0!important;gap:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+  .sRail .sSeg .ic{display:block}
+  .sRail .sDone{background:var(--accent)!important;color:#fff!important}
+  #stCanvas{box-shadow:none}
+  .sSave{box-shadow:none}
+  .sSide{position:relative;padding-top:14px}
+  .sSide .sTop{position:absolute;top:14px;right:14px;z-index:3}
+  .sSide .sPanel>.sHead:first-child{min-height:42px;align-items:center;padding-right:120px;margin-top:0!important}
+}
+@media (min-aspect-ratio:1/1){
+  html.native .sSide .sTop{right:0}
+  html.native .sSide .sPanel>.sHead:first-child{padding-right:170px}
+}
