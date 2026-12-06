@@ -27,7 +27,7 @@
 @media (prefers-color-scheme: light){:root{
   --bg:#F5EFE6; --panel:#FFFCF7; --panel2:#EEE5D8; --line:#E2D5C4; --text:#2A1C12; --muted:#86705E;
   --ink:42,28,18; --glass:255,251,245; --hi:42,28,18;
-  --edbg:radial-gradient(90% 60% at 50% 40%,#FBF7F1 0%,#ECE2D4 75%);
+  --edbg:#FFFFFF;
   --glassA:.88; --side:#FFFCF7; --panelA:.9;
   color-scheme:light}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -2856,7 +2856,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=7").then(()=>add("/story.js?v=27")).then(tplNewsMaybe)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=7").then(()=>add("/story.js?v=28")).then(tplNewsMaybe)}
 </script>
 </body>
 </html>

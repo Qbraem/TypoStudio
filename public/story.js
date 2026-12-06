@@ -530,7 +530,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("ws16","Story","Chase the sun",[L("chase","Bagel Fat One",230,0,-240),L("the","Bagel Fat One",230,40,-30),L("sun","Bagel Fat One",300,20,215)],{colors:{main:"#E0492F",accent:"#E0492F"}}),700,820,1),
     K("sunface",880,1300,.26,{rot:-6}),
     T(D("ws17","Story","Sun place",[L("Les Carroz","Rye",92,0,0),L("HAUTE-SAVOIE · 1140 M","DM Sans",26,0,70,{weight:700,spacing:10})],{colors:{main:"#23336B",accent:"#23336B"}}),830,1660,1)]},
-  {id:"smast",grp:"ski",name:"Après-ski masthead",bg:{type:"color",color:"#F3EEE3",dim:0},fx:{name:"postcard",amount:.55,grain:true,vig:true},layers:[
+  {id:"smast",grp:"ski",name:"Après-ski masthead",bg:{type:"color",color:"#F3EEE3",dim:0},fx:{name:"postcard",amount:.55,grain:true,vig:false},layers:[
     T(D("ws18","Story","Masthead",[L("APRÈS-SKI","Bodoni Moda",178,0,0,{weight:700,spacing:-2})],{colors:{main:"#111111",accent:"#111111"}}),SW/2,150,1),
     P("b:skisign",SW/2,1085,1000,{aspect:"1000:1610",lock:true}),
     K("pill",SW/2,1765,.42,{paper:"#F3EEE3",ink:"#23336B",f:{text:"see you up there"}})]},
@@ -623,6 +623,14 @@ function render(ctx,W,H,o={}){PHUI=!!o.sel;
   if(o.guideX){ctx.save();ctx.strokeStyle="rgba(242,107,80,.95)";ctx.lineWidth=1.5*(o.dpr||1);ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.restore()}
   if(o.safe){ctx.save();ctx.setLineDash([5*(o.dpr||1),6*(o.dpr||1)]);ctx.strokeStyle="rgba(246,233,215,.42)";ctx.lineWidth=1*(o.dpr||1);[.12,.8].forEach(f=>{ctx.beginPath();ctx.moveTo(0,H*f);ctx.lineTo(W,H*f);ctx.stroke()});ctx.restore()}
   ctx.restore()}
+/* paper cut-out: the person's silhouette grown by r and filled with off-white paper, drawn under the cut-out */
+const PAPER=new WeakMap();
+function paperEdge(pc,r){r=Math.round(r);const h=PAPER.get(pc);if(h&&h.r===r)return h;
+  const c=document.createElement("canvas");c.width=pc.width+2*r;c.height=pc.height+2*r;const g=c.getContext("2d");
+  for(const f of[1,.6])for(let i=0;i<32;i++){const a=i/32*Math.PI*2;g.drawImage(pc,r+Math.cos(a)*r*f,r+Math.sin(a)*r*f)}
+  g.drawImage(pc,r,r);g.globalCompositeOperation="source-in";const gr=g.createLinearGradient(0,0,c.width,c.height);gr.addColorStop(0,"#FFFDF8");gr.addColorStop(1,"#F1EBDF");g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
+  g.globalCompositeOperation="source-atop";let sd=7;for(let i=0;i<c.width*c.height/900;i++){sd=(sd*16807)%2147483647;const px=sd%c.width;sd=(sd*16807)%2147483647;const py=sd%c.height;g.fillStyle=sd%2?"rgba(120,100,70,.06)":"rgba(255,255,255,.35)";g.fillRect(px,py,1.5,1.5)}
+  c.r=r;PAPER.set(pc,c);return c}
 function drawPhoto(x,L,k){const B=photoBox(L),Wf=B.W*k,Hf=B.H*k,X=-Wf/2,Y=-Hf/2;
   if(L.shadow){x.shadowColor="rgba(0,0,0,.42)";x.shadowBlur=34*k;x.shadowOffsetY=14*k}
   const inner=[X+B.l*k,Y+B.t*k,B.w*k,B.h*k];
@@ -638,7 +646,8 @@ function drawPhoto(x,L,k){const B=photoBox(L),Wf=B.W*k,Hf=B.H*k,X=-Wf/2,Y=-Hf/2;
   if(L.frame==="torn"||L.frame==="color"){x.save();x.shadowColor="transparent";x.beginPath();if(L.frame==="torn")tornP(x,...inner,hashS(L.id)+3,B.w*k*.012);else rrect(x,...inner,B.w*k*.035);x.clip();if(pc)x.drawImage(pc,...inner);else{x.fillStyle="#3a2a1f";x.fillRect(...inner)}
     if(L.lock&&S.bg.dim>0&&pc){x.fillStyle=`rgba(0,0,0,${S.bg.dim})`;x.fillRect(...inner)}if(PHUI&&L.ph){phLook(x,...inner);phBadge(x,inner[0]+inner[2]/2,inner[1]+inner[3]/2,Math.max(14,Math.min(inner[2],inner[3])*.13))}x.restore();return}
   if(L.frame==="rounded"){x.save();rrect(x,...inner,B.w*k*.06);if(L.shadow){x.fillStyle="#000";x.fill()}x.shadowColor="transparent";x.clip();if(pc)x.drawImage(pc,...inner);x.restore()}
-  else{if(L.frame==="none"&&L.shadow&&pc){x.drawImage(pc,...inner)}x.shadowColor="transparent";if(pc)x.drawImage(pc,...inner);else{x.fillStyle="#3a2a1f";x.fillRect(...inner)}}
+  else{if(L.cutout&&L.paper&&pc){const e=paperEdge(pc,Math.max(3,B.w*k*.022));x.drawImage(e,inner[0]-e.r,inner[1]-e.r)}
+    else if(L.frame==="none"&&L.shadow&&pc){x.drawImage(pc,...inner)}x.shadowColor="transparent";if(pc)x.drawImage(pc,...inner);else{x.fillStyle="#3a2a1f";x.fillRect(...inner)}}
   x.shadowColor="transparent";
   if(PHUI&&L.ph&&L.frame!=="oval"){phLook(x,...inner);phBadge(x,inner[0]+inner[2]/2,inner[1]+inner[3]/2,Math.max(14,Math.min(inner[2],inner[3])*.13))}
   if(L.lock&&S.bg.dim>0&&pc){x.fillStyle=`rgba(0,0,0,${S.bg.dim})`;x.fillRect(...inner)}
@@ -678,6 +687,11 @@ function placeChrome(cw,ch,dpr){const L=selL(),del=$s("stDel"),mini=$s("stMini")
   renderMini(L);const panelOpen=!!ST.tool&&!wide();mini.hidden=ST.gesture||panelOpen;if(mini.hidden)return;
   const mh=mini.offsetHeight||46,mw=mini.offsetWidth||220,box=$s("stCanvasBox").getBoundingClientRect();
   let my=10;if(!wide()){const d=$s("stDock").getBoundingClientRect();my=Math.min(ch-mh-10,d.top-box.top-mh-12)}
+  // keep clear of the selected layer. Duo open / iPad: sit right above it (or below). iPhone: above the dock, else just above/below the layer
+  const ys=[];for(const[px,py]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const qx=B.dx+px*B.hw,qy=B.dy+py*B.hh;ys.push((L.y+qx*si+qy*co)*k)}
+  const top=Math.min(...ys)-8,bot=Math.max(...ys)+8,free=y=>y+mh<=top||y>=bot;
+  if(wide())my=top-mh-6>=6?top-mh-6:bot+6+mh<=ch-6?bot+6:10;
+  if(!free(my)){const lo=wide()?ch-mh-10:my,opts=[top-mh-4,bot+4,10,lo].filter(y=>y>=6&&y+mh<=Math.max(lo+mh,ch-6));my=opts.find(free)??my}
   mini.style.top=my+"px";mini.style.left=clamp((cw-mw)/2,6,cw-mw-6)+"px"}
 
 /* ---------- lines inside a title (while editing it) ---------- */
@@ -782,11 +796,12 @@ const wide=()=>WIDE.matches;
 function updTop(){if(!$s("stUndo"))return;$s("stUndo").disabled=ST.editing?!hist.length:!ST.hist.length;$s("stLock").hidden=canUse()}
 function syncEmpty(){syncSlot();const e=$s("stEmpty");if(e)e.hidden=!!bgSource()||S.layers.some(L=>L.t==="photo")||S.bg.type!=="gradient"||!!ST.editing}
 function setTool(t){ST.tool=t;setTimeout(syncSlot);if(t)ST.lastTool=t;renderPanel();draw()}
-function renderMini(L){const m=$s("stMini");const key=L.id+L.t+(L.shadow?1:0)+(L.glow?1:0)+(L.kind||"")+(ST.reframe===L.id?"r":"")+(L.ph?"p":"");if(m.dataset.k===key)return;m.dataset.k=key;
+function renderMini(L){const m=$s("stMini");const key=L.id+L.t+(L.shadow?1:0)+(L.glow?1:0)+(L.paper?1:0)+(L.kind||"")+(ST.reframe===L.id?"r":"")+(L.ph?"p":"");if(m.dataset.k===key)return;m.dataset.k=key;
   const b=(a,ic,l,on)=>`<button data-a="${a}"${on?' class="on"':""}>${svg(ic)}<span>${l}</span></button>`;
   const i=(a,ic,l)=>`<button data-a="${a}" class="io" aria-label="${l}">${svg(ic)}</button>`;
   if(L.t==="stk"){m.innerHTML=b("sedit","edit",STK[L.kind]&&Object.keys(STK[L.kind].f).length?"Edit":"Colour")+b("shadow","shadow","Shadow",L.shadow)+i("dup","copy","Duplicate")+i("front","front","Bring to front")+i("back","back","Send to back");return}
-  m.innerHTML=L.t==="photo"?b("frame","frame","Frame")+b("crop","crop","Crop")+(L.lock||L.ph||L.cutout?"":b("reframe",ST.reframe===L.id?"check":"move",ST.reframe===L.id?"Done":L.slot?"Move frame":"Move",ST.reframe===L.id))+b("shadow","shadow","Shadow",L.shadow)+i("front","front","Bring to front")+(L.lock||L.ph?i("back","back","Send to back"):"")
+  m.innerHTML=L.t==="photo"&&L.cutout?b("paper","cut","Paper edge",!!L.paper)+b("shadow","shadow","Shadow",L.shadow)+i("front","front","Bring to front")+i("back","back","Send to back")
+    :L.t==="photo"?b("frame","frame","Frame")+b("crop","crop","Crop")+(L.lock||L.ph||L.cutout?"":b("reframe",ST.reframe===L.id?"check":"move",ST.reframe===L.id?"Done":L.slot?"Move frame":"Move",ST.reframe===L.id))+b("shadow","shadow","Shadow",L.shadow)+i("front","front","Bring to front")+(L.lock||L.ph?i("back","back","Send to back"):"")
     :b("edit","edit","Edit text")+b("glow","glow","Glow",!!L.glow)+i("dup","copy","Duplicate")+i("front","front","Bring to front")+i("back","back","Send to back")}
 function miniAction(a){const L=selL();if(!L)return;hapt();
   if(a==="frame"||a==="crop"){setTool("photo");setTimeout(()=>{const s=$s("stPanel").querySelector(a==="crop"?"[data-sec=aspect]":"[data-sec=frame]");s&&s.scrollIntoView({block:"nearest"})},30);return}
@@ -795,6 +810,7 @@ function miniAction(a){const L=selL();if(!L)return;hapt();
   if(a==="sedit"){setTool("photo");return}
   snapS();
   if(a==="shadow"){L.shadow=!L.shadow;$s("stMini").dataset.k=""}
+  if(a==="paper"){L.paper=!L.paper;$s("stMini").dataset.k=""}
   if(a==="glow"){L.glow=L.glow?null:"#FFC982";$s("stMini").dataset.k=""}
   else if(a==="front"){S.layers=S.layers.filter(x=>x!==L);S.layers.push(L)}
   else if(a==="back"){S.layers=S.layers.filter(x=>x!==L);S.layers.unshift(L)}
@@ -851,7 +867,7 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
     h+=`<div class="sRow sTogRow"><span>${svg("shadow")}Shadow</span><button class="sTog${L.shadow?" on":""}" role="switch" aria-checked="${L.shadow}" data-act="shadow" aria-label="Shadow"><i></i></button></div>`}
   else if(t==="photo"){
     if(L&&L.t==="photo"){h+=`<div class="sHead"><b>Photo sticker</b><div class="sChips">${nativeCut()&&!L.cutout?chip(svg("cut")+(ST.cutting?"Cutting…":"Cut out"),false,'data-act="cutSel"'):""}${chip(svg("swap")+"Replace",false,'data-act="replace"')}${chip(svg("trash")+"Delete",false,'data-act="del" class="warn"')}</div></div>`;
-      if(L.cutout)h+=`<p class="sHint">Cut-out: only the person is kept. Pinch to resize, twist to rotate, and move it up or down under Layers.</p>`;
+      if(L.cutout)h+=`<p class="sHint">Cut-out: only the person is kept. Pinch to resize, twist to rotate, and move it up or down under Layers.</p><div class="sRow sTogRow"><span>${svg("cut")}Paper edge</span><button class="sTog${L.paper?" on":""}" role="switch" aria-checked="${!!L.paper}" data-act="paper" aria-label="Paper edge"><i></i></button></div>`;
       if(!L.cutout&&!L.lock)h+=row("Frame",`<div class="sFrames">${FRAMES.map(([v,l])=>`<button class="sFrame f-${v}${L.frame===v?" on":""}" data-frame="${v}"><span><img src="${thumbOf(L.key)}" alt=""></span>${l}</button>`).join("")}</div>`,"frame");
       if(!L.cutout&&!L.lock)h+=row("Crop",`<div class="sChips wrap">${ASPECTS.map(([v,l])=>chip(l,(L.aspect||"orig")===v,`data-asp="${v}"`)).join("")}</div>`,"aspect");
       if(!L.ph&&!L.cutout){const rf=ST.reframe===L.id;h+=row("Photo in frame",`<div class="sChips wrap">${L.lock?"":chip(svg(rf?"check":"move")+(rf?"Done":L.slot?"Move frame":"Reposition"),rf,'data-act="reframe"')}${chip("Reset",false,'data-act="reframe0"')}</div>${L.slot||L.lock?(rf?'<p class="sHint">Drag to move the whole frame.</p>':'<p class="sHint">Drag to position your photo, pinch or use Zoom to zoom in.</p>'):(rf?'<p class="sHint">Drag the photo to move it inside the frame.</p>':"")}`+slider("Zoom","pz",Math.round((L.pz||1)*100),100,300,5,v=>v+"%"),"reframe")}
@@ -935,6 +951,7 @@ async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b
     case"replace":{if(!L)return;const f=await pickFile();if(!f)return;const k=await importFile(f);if(L.cutout){ST.cutting=true;renderPanel();const ck=await visionCut(IMG.get(k));ST.cutting=false;if(!ck){renderPanel();toast("No person found in this photo");return}snapS();L.key=ck;invalidate();changed();renderPanel();return}snapS();L.key=k;L.ph=false;L.px=0;L.py=0;invalidate();changed();renderPanel();return}
     case"del":{if(!L)return;snapS();S.layers=S.layers.filter(x=>x!==L);ST.sel=null;changed();renderPanel();return}
     case"shadow":{if(!L)return;snapS();L.shadow=!L.shadow;$s("stMini").dataset.k="";changed();renderPanel();return}
+    case"paper":{if(!L)return;snapS();L.paper=!L.paper;$s("stMini").dataset.k="";changed();renderPanel();return}
     case"reframe":{if(!L)return;setReframe(ST.reframe===L.id?null:L.id);return}
     case"reframe0":{if(!L)return;snapS();L.px=0;L.py=0;L.pz=1;changed();renderPanel();draw();return}
     case"stkAll":{ST.sel=null;renderPanel();draw();return}
@@ -959,7 +976,7 @@ async function addBgPhoto(){const f=await pickFile();if(!f)return;let k;try{k=aw
 async function addPhoto(){const f=await pickFile();if(!f)return;let k;try{k=await importFile(f)}catch(e){toast("Couldn't open that photo");return}
   snapS();const L=newPhoto(k);
   // photo stickers go under the titles
-  const ti=S.layers.findIndex(x=>x.t==="title");if(ti>=0)S.layers.splice(ti,0,L);else S.layers.push(L);
+  S.layers.push(L);
   ST.sel=L.id;invalidate();changed();if(ST.tool==="photo"||wide())setTool("photo");else renderPanel();hapt("MEDIUM")}
 
 /* ---------- titles: edit them right here, with the editor's own tools moved into the story ---------- */
