@@ -13,7 +13,7 @@ from playwright.async_api import async_playwright
 
 PUB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public")
 CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
-SKIP = ("typoStudio.onboarded", "typoStudio.howto")
+SKIP = ("typoStudio.onboarded", "typoStudio.howto", "typoStudio.storyCoach")
 
 async def serve(route):
     p = route.request.url.split("app.local", 1)[1].split("?")[0]
@@ -36,7 +36,7 @@ async def main():
         await ctx.route("https://studio-typo.onrender.com/**", lambda r: r.fulfill(status=404, body=""))
         await pg.add_init_script(";".join(f"localStorage.setItem('{k}','1')" for k in SKIP)
                                  + ";localStorage.setItem('typoStudio.news','skip');localStorage.setItem('typoStudio.tplnews','skip')")
-        await pg.goto("http://app.local/")
+        await pg.goto("http://app.local/?typo")  # ?typo: start in Typo Templates (the app opens Story Builder by default)
         await pg.wait_for_timeout(3000)
 
         tpl = await pg.evaluate("""async()=>{const ids=STORY.tplIds,bad=[];

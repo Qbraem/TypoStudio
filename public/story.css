@@ -272,3 +272,23 @@ html.storyOpen .shell{visibility:hidden}
 
 /* iPad: 20pt layout margin */
 @media (min-aspect-ratio: 1/1) and (min-width: 1024px){.storyEd{--m:20px}}
+/* first-time guide (arrows to the switch, Save, the story and the tools) */
+.sCoach{position:fixed;inset:0;z-index:55;opacity:0;transition:opacity .25s;color:#F6E9D7}
+.sCoachArr path.dim{fill:rgba(14,9,6,.8);stroke:none}
+.sCoach.in{opacity:1}.sCoach.out{opacity:0;pointer-events:none}
+.sCoachArr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#F6E9D7}
+.sCoachArr path.a{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1 0}
+.sCoachTip{position:absolute;left:0;top:0;font:500 14px/1.35 "DM Sans",system-ui,sans-serif;color:rgba(246,233,215,.82)}
+.sCoachTip b{color:#F6E9D7;font-weight:700}
+.sCoachTools{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:14px 16px;border-radius:20px;background:#2a1f18;border:1px solid rgba(246,233,215,.16)}
+.sCoachTools span{display:flex;flex-direction:column;font-size:13px;line-height:1.25}
+.sCoachTools b{font-size:14px}
+.sCoachHead{position:absolute;left:0;top:0;text-align:center}
+.sCoachHead i{display:inline-block;font:700 11px "DM Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;font-style:normal;color:#1b120d;background:#E9C27A;border-radius:999px;padding:5px 11px}
+.sCoachHead h2{margin:10px 0 4px;font:400 34px/1.05 "Instrument Serif",serif;color:#F6E9D7}
+.sCoachHead h2 em{color:#E9C27A}
+.sCoachHead p{margin:0 auto 16px;max-width:300px;font:500 14px/1.4 "DM Sans",sans-serif;color:rgba(246,233,215,.75)}
+.sCoachOk{height:44px;padding:0 28px;border:0;border-radius:999px;background:var(--accent,#F26B50);color:#fff;font:700 16px "DM Sans",sans-serif}
+.sCoachHead p b{color:#F6E9D7}
+.sCoachTip[hidden]{display:none}
+.sCoachHead.compact i,.sCoachHead.compact p{display:none}.sCoachHead.compact h2{margin:0 0 10px;font-size:28px}

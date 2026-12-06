@@ -1031,13 +1031,68 @@ function saved(blob,title){const u=URL.createObjectURL(blob);const w=document.cr
 function show(){const el=$s("storyEd");el.classList.remove("hidden");ST.open=true;document.documentElement.classList.add("storyOpen");if(typeof syncGlass==="function")syncGlass();updTop();syncEmpty();renderPanel();draw()}
 function hide(){const el=$s("storyEd");if(el)el.classList.add("hidden");ST.open=false;document.documentElement.classList.remove("storyOpen");if(typeof syncGlass==="function")syncGlass()}
 async function open(){if(typeof track==="function")track("story");build();await loadDoc();ST.sel=null;ST.sheetH=0;ST.tool="tpl";ST.lastTool="tpl";show();
-  try{if(!localStorage.getItem("typoStudio.storyIntro")){localStorage.setItem("typoStudio.storyIntro","1");setTimeout(()=>toast("New: make your whole story here ✨"),400)}}catch(e){}}
+  coachMaybe()}
+/* First-time guide: arrows to the mode switch, Save, the story itself and the tools. Once, and never on top of another popup. */
+const COACH_KEY="typoStudio.storyCoach";
+function coachSeen(){try{return !!localStorage.getItem(COACH_KEY)}catch(e){return true}}
+function coachBlocked(){return !!document.querySelector("#onb:not(.hidden),.news:not(.hidden),#tnews:not(.hidden),#paywall:not(.hidden),#howto:not(.hidden),.pw:not(.hidden)")}
+let coachT=0;
+function coachMaybe(force){clearTimeout(coachT);force=force||/[?&]coach/.test(location.search);if(!force&&coachSeen())return;
+  const tick=(n)=>{if(!ST.open)return;if(coachBlocked()||ST.picking){if(n<400)coachT=setTimeout(()=>tick(n+1),600);return}coach()};
+  coachT=setTimeout(()=>tick(0),700)}
+const COACH_TOOLS=[["Templates","ready-made stories"],["Backdrop","colour or photo behind"],["Photos","photos & cut-outs"],["Text","your own words"],["Effects","film looks & grain"],["Layers","order & hide"]];
+function coach(){if($s("stCoach"))return;const wasTool=ST.tool;if(!wide()){ST.tool=null;renderPanel()}
+  const o=document.createElement("div");o.id="stCoach";o.className="sCoach";o.setAttribute("role","dialog");o.setAttribute("aria-label","How Story Builder works");
+  o.innerHTML=`<svg class="sCoachArr" aria-hidden="true"><defs><marker id="stCoachHead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
+    <div class="sCoachHead" data-k="head"><i>New in Studio Typo</i><h2>Build your whole <em>story</em></h2><p>Everything you can change, and where</p><button class="sCoachOk" type="button">Got it</button></div>
+    <div class="sCoachTip" data-k="mode">Switch to <b>Typo Templates</b> for lettering only</div>
+    <div class="sCoachTip" data-k="save"><b>Save</b> your finished story</div>
+    <div class="sCoachTip" data-k="story">Tap <b>+</b> to add your photo. <b>Drag, pinch and twist</b> anything on your story</div>
+    <div class="sCoachTip sCoachTools" data-k="tools">${COACH_TOOLS.map(([a,b])=>`<span><b>${a}</b>${b}</span>`).join("")}</div>`;
+  $s("storyEd").appendChild(o);
+  const done=()=>{try{localStorage.setItem(COACH_KEY,"1")}catch(e){}o.classList.add("out");window.removeEventListener("resize",lay);setTimeout(()=>o.remove(),250);if(!wide()){ST.tool=wasTool||"tpl";renderPanel()}hapt()};
+  o.querySelector(".sCoachOk").onclick=done;o.addEventListener("click",e=>{if(e.target===o)done()});
+  function lay(){const W=innerWidth,H=innerHeight,q=k=>o.querySelector(`[data-k="${k}"]`),R=el=>el.getBoundingClientRect(),
+      seg=R(document.querySelector("#storyEd .sSeg")),save=R($s("stSave")),dock=R($s("stDock")),cv=R($s("stCanvas")),side=wide()?R(document.querySelector("#storyEd .sSide")):null,
+      em=$s("stEmpty"),plus=em&&!em.hidden&&em.offsetWidth?R(em):null,pad=14,arrows=[];
+    const put=(el,x,y,w)=>{if(w)el.style.width=w+"px";const r=el.getBoundingClientRect();x=Math.max(pad,Math.min(W-pad-r.width,x));y=Math.max(pad,Math.min(H-pad-r.height,y));el.style.left=x+"px";el.style.top=y+"px";return{x,y,w:r.width,h:r.height}};
+    const area=side||{left:0,right:W,top:0,bottom:H,width:W};const aw=area.right-area.left;
+    // tools card: just above the dock (iPhone) or over the lower part of the story, pointing at the dock (Duo open / iPad)
+    const tc=q("tools");let t;
+    q("head").classList.remove("compact");q("head").style.width=Math.min(340,aw-2*pad)+"px";let hh0=q("head").getBoundingClientRect().height+40;const room=()=>dock.top-28-tc.getBoundingClientRect().height-(seg.bottom+78);
+    if(wide()){tc.style.width=Math.min(dock.width,460)+"px";if(room()<hh0){q("head").classList.add("compact");hh0=q("head").getBoundingClientRect().height+18}}
+    if(wide()&&room()<hh0){const tw=Math.min(cv.width-24,380);tc.style.width=tw+"px";const th=tc.getBoundingClientRect().height;
+      t=put(tc,cv.left+(cv.width-tw)/2,cv.bottom-th-16);t.over=1;arrows.push([t.x+t.w+4,t.y+t.h*.7,dock.left+18,dock.top+dock.height*.5,1])}
+    else{const tw=Math.min(dock.width,460);tc.style.width=tw+"px";const th=tc.getBoundingClientRect().height;
+      t=put(tc,dock.left+(dock.width-tw)/2,dock.top-th-34);arrows.push([t.x+t.w/2,t.y+t.h+4,dock.left+dock.width/2,dock.top-4,0])}
+    // mode switch and Save: just below them
+    const m=put(q("mode"),seg.left,seg.bottom+30,Math.min(200,aw*.44));arrows.push([m.x+28,m.y-4,seg.left+seg.width*.3,seg.bottom+4,-1]);
+    const sw=Math.min(150,aw*.4),sv=put(q("save"),Math.min(save.right,area.right-pad)-sw,seg.bottom+30,sw);
+    if(sv.x<m.x+m.w+8){const x2=m.x+m.w+14,w2=area.right-pad-x2;
+      if(w2>=110){const r2=put(q("save"),x2,m.y,Math.min(w2,170));Object.assign(sv,r2);sv.x=area.right-pad-r2.w;q("save").style.left=sv.x+"px";q("save").style.textAlign="right"}
+      else{const y2=m.y+m.h+14;put(q("save"),Math.min(save.right,area.right-pad)-sw,y2,sw);sv.y=y2}}
+    arrows.push([sv.x+sv.w-30,sv.y-4,save.left+save.width/2,save.bottom+4,1]);
+    // heading + Got it: centred in the free space between the tips and the tools card
+    const hd=q("head"),hw=Math.min(340,aw-2*pad);hd.style.width=hw+"px";const hh=hd.getBoundingClientRect().height,top0=Math.max(m.y+m.h,sv.y+sv.h)+18,bot0=t.over?dock.top-18:t.y-18;
+    // story tip: on the story, pointing at the + (or the middle of the story)
+    const tx=plus?plus.left+plus.width/2:cv.left+cv.width/2,ty=plus?plus.top:cv.top+cv.height*.45,st=q("story");
+    if(wide()){put(hd,area.left+(aw-hw)/2,top0+Math.max(0,(bot0-top0-hh)/2));
+      const s2=put(st,cv.left+16,cv.top+16,cv.width-32);arrows.push([s2.x+s2.w*.5,s2.y+s2.h+4,tx,(plus?plus.top:ty)-4,-1])}
+    else{st.hidden=true;hd.querySelector("p").innerHTML="Tap <b>+</b> to add your photo. <b>Drag, pinch and twist</b> anything on your story.";const hh2=hd.getBoundingClientRect().height;
+      put(hd,(W-hw)/2,top0+Math.max(0,(bot0-top0-hh2)/2))}
+    const sv2=o.querySelector("svg");sv2.setAttribute("viewBox",`0 0 ${W} ${H}`);sv2.querySelectorAll("path.a,path.dim").forEach(p=>p.remove());
+    const hole=(r,g=6,rad)=>{const x=r.left-g,y=r.top-g,w=r.width+2*g,h=r.height+2*g,c=Math.min(rad??h/2,h/2,w/2);return `M${x+c} ${y}H${x+w-c}A${c} ${c} 0 0 1 ${x+w} ${y+c}V${y+h-c}A${c} ${c} 0 0 1 ${x+w-c} ${y+h}H${x+c}A${c} ${c} 0 0 1 ${x} ${y+h-c}V${y+c}A${c} ${c} 0 0 1 ${x+c} ${y}Z`};
+    const dim=document.createElementNS("http://www.w3.org/2000/svg","path");dim.setAttribute("class","dim");dim.setAttribute("fill-rule","evenodd");
+    dim.setAttribute("d",`M0 0H${W}V${H}H0Z`+hole(seg,4)+hole(save,6)+hole(dock,4,30)+(plus&&wide()?hole(plus,6,22):""));sv2.insertBefore(dim,sv2.firstChild.nextSibling);
+    for(const[x1,y1,x2,y2,b]of arrows){const mx=(x1+x2)/2+(b||0)*Math.min(60,Math.abs(y2-y1)*.5),my=(y1+y2)/2,p=document.createElementNS("http://www.w3.org/2000/svg","path");
+      p.setAttribute("d",`M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`);p.setAttribute("class","a");p.setAttribute("marker-end","url(#stCoachHead)");sv2.appendChild(p)}}
+  window.addEventListener("resize",lay);requestAnimationFrame(()=>{lay();o.classList.add("in")});setTimeout(lay,350)}
 function close(){stopEdit();stopPick();hide();persist();hapt()}
 function onPro(){updTop();if(isPro()&&ST.pending&&ST.open){const m=ST.pending;ST.pending=null;setTimeout(()=>exportStory(m),450)}}
 
 async function tplShot(i,W=540){const t=sTpls()[i];if(!t)return null;const d=tplDoc(t);await ensureFonts(STK_FONTS).catch(()=>{});stCache.clear();await Promise.all(tplKeys(d).map(k=>ensureImg(k).catch(()=>{})));await Promise.all(d.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})));
   const H=Math.round(W*SH/SW),cv=document.createElement("canvas");cv.width=W;cv.height=H;const keep=S;try{S=d;render(cv.getContext("2d"),W,H)}finally{S=keep}invalidate();return cv.toDataURL("image/jpeg",.9)}
-window.STORY={tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
+window.STORY={coach:()=>coach(),tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
   stkPreview(kind,w){const L=newStk(kind);L.id="pv_"+kind;const t=stkBitmap(L,w);return t&&t.c},
   sheet(cat,bg){return ensureFonts(STK_FONTS).then(()=>{const ks=cat?stkOf(cat):STK_ORDER,cols=4,cw=300,c=document.createElement("canvas");c.width=cols*cw;c.height=Math.ceil(ks.length/cols)*cw;const x=c.getContext("2d");x.fillStyle=bg||"#7a5a40";x.fillRect(0,0,c.width,c.height);
     ks.forEach((k,i)=>{const L=newStk(k),d=STK[k],W=200,H=W*d.r,sc=Math.min(1,240/H);x.save();x.translate((i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw/2-10);x.scale(sc,sc);x.rotate((L.rot||0)*Math.PI/180);if(L.shadow){x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=12;x.shadowOffsetY=5}const t=document.createElement("canvas");t.width=W;t.height=H;d.draw(t.getContext("2d"),W,H,L);x.drawImage(t,-W/2,-H/2);x.restore();x.fillStyle="#fff";x.font="14px sans-serif";x.textAlign="center";x.fillText(d.name,(i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw-8)});return c.toDataURL("image/png")})}};

@@ -656,7 +656,7 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
 @media not all and (min-aspect-ratio: 1/1){@media (max-width:899px){.top .brand{display:none}}}
 @media (max-width:430px){#saveImgBtn .saveL{display:none}#saveImgBtn.iconbtn.pri{padding:0;width:44px}.top{gap:6px}}
 </style>
-<link rel="stylesheet" href="/story.css?v=24">
+<link rel="stylesheet" href="/story.css?v=26">
 </head>
 <body>
 <div class="shell">
@@ -2791,6 +2791,8 @@ if(GLASS_H){new MutationObserver(syncGlass).observe(document.body,{subtree:true,
   window.addEventListener("resize",syncGlass);if(window.visualViewport)visualViewport.addEventListener("resize",syncGlass);
   [300,1000,2500,5000].forEach(t=>setTimeout(syncGlass,t))}
 $("bgToggle").addEventListener("click",e=>{e.stopPropagation();hapt();setBgOpen(!$("stage").classList.contains("bgOpen"))});
+/* 2.0: the app always opens in Story Builder (?typo opens Typo Templates, for tests). The first time, Story Builder shows its own guide. */
+function storyFirst(){if(!window.STORY)return;if(/[?&]tplnews/.test(location.search))return tplNewsMaybe();if(/[?&](typo|statsthumbs)\b/.test(location.search))return;STORY.open()}
 /* "New" splash for the story templates (2.0): once, never on top of onboarding or the advent splash */
 const TPL_NEWS_KEY="story20";
 function tplNewsMaybe(){if(!window.STORY||!STORY.tplShot||/[?&]statsthumbs/.test(location.search))return;const force=/[?&]tplnews/.test(location.search);let seen="",adv="";try{seen=localStorage.getItem("typoStudio.tplnews")||"";adv=localStorage.getItem("typoStudio.news")||""}catch(e){}
@@ -2844,7 +2846,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=7").then(()=>add("/story.js?v=30")).then(tplNewsMaybe)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=7").then(()=>add("/story.js?v=32")).then(storyFirst)}
 </script>
 </body>
 </html>
