@@ -623,13 +623,15 @@ function render(ctx,W,H,o={}){PHUI=!!o.sel;
   if(o.guideX){ctx.save();ctx.strokeStyle="rgba(242,107,80,.95)";ctx.lineWidth=1.5*(o.dpr||1);ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.restore()}
   if(o.safe){ctx.save();ctx.setLineDash([5*(o.dpr||1),6*(o.dpr||1)]);ctx.strokeStyle="rgba(246,233,215,.42)";ctx.lineWidth=1*(o.dpr||1);[.12,.8].forEach(f=>{ctx.beginPath();ctx.moveTo(0,H*f);ctx.lineTo(W,H*f);ctx.stroke()});ctx.restore()}
   ctx.restore()}
-/* paper cut-out: the person's silhouette grown by r and filled with off-white paper, drawn under the cut-out */
+/* paper cut-out: an even, solid paper-white line around the person (the silhouette grown by r, in the cut-out's own pixels) */
 const PAPER=new WeakMap();
-function paperEdge(pc,r){r=Math.round(r);const h=PAPER.get(pc);if(h&&h.r===r)return h;
+function paperEdge(pc,r){r=Math.max(1,Math.round(r));const h=PAPER.get(pc);if(h&&h.r===r)return h;
+  // solid mask first: faint, half-transparent specks around the person must not grow into blobs
+  const m=document.createElement("canvas");m.width=pc.width;m.height=pc.height;const mg=m.getContext("2d");mg.drawImage(pc,0,0);
+  try{const d=mg.getImageData(0,0,m.width,m.height),p=d.data;for(let i=3;i<p.length;i+=4)p[i]=p[i]>140?255:0;mg.putImageData(d,0,0)}catch(e){}
   const c=document.createElement("canvas");c.width=pc.width+2*r;c.height=pc.height+2*r;const g=c.getContext("2d");
-  for(const f of[1,.6])for(let i=0;i<32;i++){const a=i/32*Math.PI*2;g.drawImage(pc,r+Math.cos(a)*r*f,r+Math.sin(a)*r*f)}
-  g.drawImage(pc,r,r);g.globalCompositeOperation="source-in";const gr=g.createLinearGradient(0,0,c.width,c.height);gr.addColorStop(0,"#FFFDF8");gr.addColorStop(1,"#F1EBDF");g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
-  g.globalCompositeOperation="source-atop";let sd=7;for(let i=0;i<c.width*c.height/900;i++){sd=(sd*16807)%2147483647;const px=sd%c.width;sd=(sd*16807)%2147483647;const py=sd%c.height;g.fillStyle=sd%2?"rgba(120,100,70,.06)":"rgba(255,255,255,.35)";g.fillRect(px,py,1.5,1.5)}
+  for(const f of[1,.75,.5,.25])for(let i=0;i<48;i++){const a=i/48*Math.PI*2;g.drawImage(m,r+Math.cos(a)*r*f,r+Math.sin(a)*r*f)}
+  g.globalCompositeOperation="source-in";g.fillStyle="#FCFAF5";g.fillRect(0,0,c.width,c.height);
   c.r=r;PAPER.set(pc,c);return c}
 function drawPhoto(x,L,k){const B=photoBox(L),Wf=B.W*k,Hf=B.H*k,X=-Wf/2,Y=-Hf/2;
   if(L.shadow){x.shadowColor="rgba(0,0,0,.42)";x.shadowBlur=34*k;x.shadowOffsetY=14*k}
@@ -646,7 +648,7 @@ function drawPhoto(x,L,k){const B=photoBox(L),Wf=B.W*k,Hf=B.H*k,X=-Wf/2,Y=-Hf/2;
   if(L.frame==="torn"||L.frame==="color"){x.save();x.shadowColor="transparent";x.beginPath();if(L.frame==="torn")tornP(x,...inner,hashS(L.id)+3,B.w*k*.012);else rrect(x,...inner,B.w*k*.035);x.clip();if(pc)x.drawImage(pc,...inner);else{x.fillStyle="#3a2a1f";x.fillRect(...inner)}
     if(L.lock&&S.bg.dim>0&&pc){x.fillStyle=`rgba(0,0,0,${S.bg.dim})`;x.fillRect(...inner)}if(PHUI&&L.ph){phLook(x,...inner);phBadge(x,inner[0]+inner[2]/2,inner[1]+inner[3]/2,Math.max(14,Math.min(inner[2],inner[3])*.13))}x.restore();return}
   if(L.frame==="rounded"){x.save();rrect(x,...inner,B.w*k*.06);if(L.shadow){x.fillStyle="#000";x.fill()}x.shadowColor="transparent";x.clip();if(pc)x.drawImage(pc,...inner);x.restore()}
-  else{if(L.cutout&&L.paper&&pc){const e=paperEdge(pc,Math.max(3,B.w*k*.022));x.drawImage(e,inner[0]-e.r,inner[1]-e.r)}
+  else{if(L.cutout&&L.paper&&pc){const f=pc.width/inner[2],r=Math.max(3,B.w*k*.018),e=paperEdge(pc,r*f);x.drawImage(e,inner[0]-r,inner[1]-r,inner[2]+2*r,inner[3]+2*r)}
     else if(L.frame==="none"&&L.shadow&&pc){x.drawImage(pc,...inner)}x.shadowColor="transparent";if(pc)x.drawImage(pc,...inner);else{x.fillStyle="#3a2a1f";x.fillRect(...inner)}}
   x.shadowColor="transparent";
   if(PHUI&&L.ph&&L.frame!=="oval"){phLook(x,...inner);phBadge(x,inner[0]+inner[2]/2,inner[1]+inner[3]/2,Math.max(14,Math.min(inner[2],inner[3])*.13))}
