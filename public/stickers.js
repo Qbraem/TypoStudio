@@ -2,7 +2,7 @@
    Every sticker: {name,cat,r (h/w),w (share of story width),paper,ink,f (editable text),big,draw(x,W,H,L)} */
 /* 2.0: only Winter, Urban and Travel & paper are shown; the other packs stay (hidden) so saved stories keep working */
 window.STK_CATS=[["winter","Winter"],["urban","Urban"],["travel","Travel & paper"]];
-window.STK_PACK_FONTS=[["Playfair Display",400],["Pinyon Script",400],["Nothing You Could Do",400],["DM Mono",400],["Italiana",400],["Instrument Serif",400],["DM Serif Display",400],["Great Vibes",400],["Gochi Hand",400],["Sansita Swashed",800],["Archivo Black",400],["Pacifico",400],["Yellowtail",400],["Satisfy",400],["Kaushan Script",400],["Shrikhand",400],["Fraunces",900],["Young Serif",400],["Rye",400],["Abril Fatface",400],["Bowlby One",400],["Fredoka",700],["Luckiest Guy",400],["Gochi Hand",400],["Sansita Swashed",800],["Sacramento",400],["Lilita One",400],["Anton",400],["Bagel Fat One",400],["Cherry Bomb One",400]];
+window.STK_PACK_FONTS=[["Playfair Display",400],["Pinyon Script",400],["Nothing You Could Do",400],["DM Mono",400],["Italiana",400],["Instrument Serif",400],["DM Serif Display",400],["Great Vibes",400],["Gochi Hand",400],["Sansita Swashed",800],["Archivo Black",400],["Pacifico",400],["Yellowtail",400],["Satisfy",400],["Kaushan Script",400],["Shrikhand",400],["Fraunces",900],["Young Serif",400],["Rye",400],["Abril Fatface",400],["Bowlby One",400],["Fredoka",700],["Luckiest Guy",400],["Gochi Hand",400],["Sansita Swashed",800],["Sacramento",400],["Lilita One",400],["Anton",400],["Bagel Fat One",400],["Cherry Bomb One",400],["Caveat",700],["Gloock",400]];
 window.STK_PACK=function(h){
 const {F,fit,spaced,scallop}=h,PI=Math.PI,E="#FFFFFF";
 const RB=["#E40303","#FF8C00","#FFED00","#008026","#24408E","#732982"];
@@ -78,6 +78,45 @@ function flake(x,cx,cy,s,col,lw){x.save();x.strokeStyle=col;x.lineWidth=lw;x.lin
 function bars(x,X,Y,W,H,seed,col){const r=rnd(seed);let px=X;x.fillStyle=col;while(px<X+W){const w=(1+Math.floor(r()*3.2))*W/95;if(r()>.42)x.fillRect(px,Y,Math.min(w,X+W-px),H);px+=w+W/95*(1+Math.floor(r()*2))}}
 const seedOf=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%2147483646+1;
 const NEW={
+/* ======================= NEW YEAR & PARTY (used by the New Year and Christmas templates) ======================= */
+cutword:{name:"Cut-out word",cat:"travel",r:.3,w:.5,paper:"#FFFFFF",ink:"#151515",f:{text:"cheers to"},big:[],rot:-4,
+  draw(x,W,H,L){const u=W/100,r=rnd(seedOf(L.f.text||"w")),j=()=>(r()-.5)*2.2*u;
+    cut(x,()=>{x.moveTo(1.5*u+j(),1.5*u+j());x.lineTo(W-1.5*u+j(),1.5*u+j());x.lineTo(W-1.5*u+j(),H-1.5*u+j());x.lineTo(1.5*u+j(),H-1.5*u+j());x.closePath()},L.paper,0);
+    x.fillStyle=L.ink;T(x,String(L.f.text||""),p=>`400 ${p}px "Anton", sans-serif`,H*.74,W/2,H*.54,W*.88)}},
+digicam:{name:"Digital camera",cat:"travel",r:.66,w:.56,paper:"#C9CDD1",ink:"#2B2E33",f:{},big:[],rot:0,
+  draw(x,W,H,L){const u=W/100,v=H/100;
+    x.save();x.beginPath();RR(x,0,0,W,H,7*u);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mix(L.paper,"#FFFFFF",.45));g.addColorStop(.5,L.paper);g.addColorStop(1,mix(L.paper,"#000000",.22));x.fillStyle=g;x.fill();
+    x.strokeStyle="rgba(255,255,255,.7)";x.lineWidth=.6*u;x.beginPath();RR(x,1*u,1*u,W-2*u,H-2*u,6.4*u);x.stroke();x.restore();
+    // screen: a hole, so the photo under the camera shows through
+    const sx=5*u,sy=13*v,sw=61*u,sh=74*v;x.fillStyle="#17191C";x.beginPath();RR(x,sx-2*u,sy-2*u,sw+4*u,sh+4*u,3*u);x.fill();hole(x,()=>RR(x,sx,sy,sw,sh,1.6*u));
+    // mode dial, buttons, d-pad
+    const dial=(cx,cy,R)=>{x.beginPath();x.arc(cx,cy,R,0,7);const gg=x.createRadialGradient(cx-R*.3,cy-R*.3,R*.1,cx,cy,R);gg.addColorStop(0,"#F4F5F6");gg.addColorStop(1,"#9EA3A8");x.fillStyle=gg;x.fill();x.strokeStyle="#7D8288";x.lineWidth=.5*u;x.stroke()};
+    dial(84*u,24*v,10*u);x.fillStyle=L.ink;for(let i=0;i<10;i++){const a=i/10*PI*2;x.beginPath();x.arc(84*u+Math.cos(a)*7*u,24*v+Math.sin(a)*7*u,.75*u,0,7);x.fill()}
+    x.fillStyle="#E5484D";x.beginPath();x.arc(84*u,24*v,1.6*u,0,7);x.fill();
+    for(const [bx,by] of [[73*u,47*v],[80*u,47*v],[73*u,56*v],[80*u,56*v]]){x.fillStyle="#3A3E44";x.beginPath();x.arc(bx,by,1*u,0,7);x.fill()}
+    dial(83*u,74*v,11*u);x.beginPath();x.arc(83*u,74*v,5*u,0,7);x.fillStyle="#D9DCDF";x.fill();x.strokeStyle="#8A8F95";x.stroke();
+    x.fillStyle=L.ink;x.font=`700 ${2.6*u}px "DM Sans", sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText("DISP",92*u,47*v);x.fillText("MENU",72*u,92*v)}},
+partystars:{name:"Party stars",overlay:true,cat:"travel",r:1920/1080,w:1,paper:"#B48CF0",ink:"#F2A6D6",f:{},big:[],rot:0,
+  draw(x,W,H,L){const r=rnd(2027),u=W/100,cols=[L.paper,L.ink,"#8FE3B5","#B48CF0","#E86AA8","#9FE8C9"];
+    for(let i=0;i<16;i++){const cx=r()*W,cy=r()*H,R=(2+r()*2.6)*u;x.save();x.translate(cx,cy);x.rotate(r()*PI);x.beginPath();burst(x,0,0,R,R*.45,5);x.fillStyle=cols[i%cols.length];x.globalAlpha=.9;x.fill();x.restore()}}},
+star5:{name:"Star",cat:"travel",r:1,w:.06,paper:"#D9B45A",ink:"#D9B45A",f:{},big:[],noInk:true,rot:0,noShadow:true,
+  draw(x,W,H,L){x.beginPath();burst(x,W/2,H/2,W*.48,W*.2,5);x.fillStyle=L.paper;x.fill()}},
+glitterdust:{name:"Glitter dust",overlay:true,cat:"travel",r:1920/1080,w:1,paper:"#FFFFFF",ink:"#FFFFFF",f:{},big:[],rot:0,noShadow:true,
+  draw(x,W,H,L){const r=rnd(1231),u=W/100;for(let i=0;i<2600;i++){const a=.15+r()*.75;x.fillStyle=`rgba(255,255,255,${a*(r()>.85?1:.5)})`;const s=(.12+r()*.32)*u;x.fillRect(r()*W,r()*H,s,s)}
+    for(let i=0;i<26;i++){const cx=r()*W,cy=r()*H,s=(.6+r()*1.2)*u;x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=.18*u;x.beginPath();x.moveTo(cx-s,cy);x.lineTo(cx+s,cy);x.moveTo(cx,cy-s);x.lineTo(cx,cy+s);x.stroke()}}},
+glittertorn:{name:"Glitter edge",cat:"travel",r:.24,w:1.04,paper:"#C9CCD0",ink:"#FFFFFF",f:{},big:[],rot:0,noShadow:true,
+  draw(x,W,H,L){const r=rnd(77),u=W/100;x.save();x.beginPath();x.moveTo(0,H);x.lineTo(0,30*H/100);for(let i=0;i<=40;i++)x.lineTo(i*W/40,(22+r()*26)*H/100);x.lineTo(W,H);x.closePath();
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mix(L.paper,"#FFFFFF",.35));g.addColorStop(1,mix(L.paper,"#000000",.12));x.fillStyle=g;x.fill();x.clip();
+    for(let i=0;i<5200;i++){const a=r();x.fillStyle=a>.55?`rgba(255,255,255,${.4+r()*.6})`:`rgba(60,64,70,${.15+r()*.35})`;const s=(.15+r()*.35)*u;x.fillRect(r()*W,r()*H,s,s)}x.restore()}},
+pearlpin:{name:"Pin",cat:"travel",r:1,w:.07,paper:"#F1EDE6",ink:"#F1EDE6",f:{},big:[],noInk:true,rot:0,
+  draw(x,W,H,L){const R=W*.46,g=x.createRadialGradient(W*.38,H*.34,R*.08,W/2,H/2,R);g.addColorStop(0,"#FFFFFF");g.addColorStop(.35,L.paper);g.addColorStop(1,mix(L.paper,"#000000",.35));x.fillStyle=g;x.beginPath();x.arc(W/2,H/2,R,0,7);x.fill()}},
+glitstar:{name:"Glitter star",cat:"travel",r:1,w:.2,paper:"#E7E3DD",ink:"#FFFFFF",f:{},big:[],noInk:true,rot:0,
+  draw(x,W,H,L){const r=rnd(5150),u=W/100;x.save();x.beginPath();for(let i=0;i<16;i++){const a=-PI/2+i*PI/8,q=(i%2?16+r()*5:44+r()*6)*u;x.lineTo(W/2+Math.cos(a)*q,H/2+Math.sin(a)*q)}x.closePath();x.fillStyle=L.paper;x.fill();x.clip();
+    for(let i=0;i<1400;i++){const a=r();x.fillStyle=a>.5?`rgba(255,255,255,${.5+r()*.5})`:`rgba(90,90,96,${.2+r()*.4})`;const s=(.4+r()*.9)*u;x.fillRect(r()*W,r()*H,s,s)}x.restore()}},
+darknote:{name:"Dark note",cat:"travel",r:.34,w:.62,paper:"#3B3A38",ink:"#F3EFE8",f:{text:"May your Christmas be wrapped in warmth and love, and your New Year be filled with hope and joy"},big:["text"],rot:0,
+  draw(x,W,H,L){const u=W/100;x.fillStyle=L.paper;x.fillRect(0,0,W,H);x.fillStyle=L.ink;let p=H*.2;const font=q=>`400 ${q}px "Nothing You Could Do", cursive`,words=String(L.f.text||"").split(/\s+/);
+    let lines;for(;;){x.font=font(p);lines=[];let cur="";for(const w of words){const t=cur?cur+" "+w:w;if(x.measureText(t).width>W*.86&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);if(lines.length*p*1.25<=H*.82||p<6)break;p*=.92}
+    x.textAlign="center";x.textBaseline="middle";lines.forEach((t,i)=>x.fillText(t,W/2,H/2+(i-(lines.length-1)/2)*p*1.25))}},
 /* ======================= NOSTALGIA (also used by the templates) ======================= */
 paperclip:{name:"Paper clip",cat:"travel",r:3,w:.075,paper:null,ink:"#A3A9AF",f:{},big:[],rot:0,
   draw(x,W,H,L){const u=W/100,pth=()=>{x.beginPath();x.moveTo(30*u,.3*H);x.lineTo(30*u,H-34*u);x.arc(50*u,H-34*u,20*u,PI,0,true);x.lineTo(70*u,30*u);x.arc(42*u,30*u,28*u,0,PI,true);x.lineTo(14*u,H-40*u);x.arc(50*u,H-40*u,36*u,PI,0,true);x.lineTo(86*u,.22*H)};

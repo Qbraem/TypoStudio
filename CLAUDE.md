@@ -18,7 +18,7 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 ## Layout
 - `public/`: the whole app, in vanilla JS with no build step. Capacitor (`webDir: public`) bundles it into the iOS app, so web changes reach the app only through a new build.
   - `index.html`: the Typo Templates editor, the Library seeds (`D("id","Category","Name",[L(text,font,size,x,y,opts),…],C(main,accent))`), the advent engine, the paywall and the native bridge calls.
-  - `story.js`: the Story Builder. The canvas is 1080×1920 (`SW`/`SH`). Templates use the helpers `K` (sticker), `P` (photo), `T(D(…))` (title), `L`/`PR` (text line/paragraph), `O` (ornament). The `grp` groups are xmas / ski / fit / everyday; Christmas is hidden outside the season.
+  - `story.js`: the Story Builder. The canvas is 1080×1920 (`SW`/`SH`). Templates use the helpers `K` (sticker), `P` (photo), `T(D(…))` (title), `L`/`PR` (text line/paragraph), `O` (ornament). The `grp` groups are xmas / ny / ski / fit / everyday; Christmas shows mid-Nov to 6 Jan, New Year (`NY_Y` = the coming year) in December and January. New Year is a Pro preview in December; `NY_FREE` (2 templates) go free from 2 January.
   - `stickers.js`: stickers drawn on canvas (`STK_PACK`). A sticker with `overlay:true` lets taps pass through.
   - `story.css`, `sw.js` (service worker `VERSION`), `advent.json` (served by `/api/advent`).
 - `server.js`: Node 18, no dependencies. It serves `public/` plus `/api/trending`, `/api/used`, `/api/ev`, `/api/advent` and `/stats`. The website sits behind `SITE_PASSWORD`; the public page is www.qbraem.be/StudioTypo.
