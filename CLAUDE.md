@@ -41,6 +41,10 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 2. `node --check public/story.js && node --check public/stickers.js`
 3. `python3 scripts/smoke.py`: renders every story template and every typo, opens every Story Builder panel, and exits 1 on any error. It needs Python Playwright and Chrome (`CHROME=` to point at another binary).
 
+## Fonts
+- Self-hosted in `public/fonts` (Latin subset, .woff) with `@font-face` rules in `fonts.css`, listed in `FONTS` in `index.html` (group `g` = picker tab). Bump `fonts.css?v=` in `index.html` and `sw.js` when it changes.
+- New Google Fonts: `git clone --depth 1 --filter=blob:none --sparse https://github.com/google/fonts` + `git sparse-checkout set ofl/<name>` works here (plain curl doesn't). Make static instances with fontTools (`varLib.instancer`) and subset to woff.
+
 ## Testing tips
 - Headless Chrome via Playwright, serving `public/` by route interception at `http://app.local` (see `scripts/smoke.py`). Skip the splashes with localStorage `typoStudio.onboarded`/`howto` = 1.
 - Hooks in the page: `STORY.open()`, `STORY.tplIds`, `STORY.tplShot(i,w)`, `STORY.stkPreview(kind,w)`, `STORY.sheet(cat)`, `drawExport(design,scale)`, `ensureFonts(d)`.
