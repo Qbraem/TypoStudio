@@ -332,7 +332,7 @@ const stCache=new Map();const STM=.1; // margin around a sticker canvas (room fo
 function stkBitmap(L,pxW){stkFonts();const def=STK[L.kind];if(!def)return null;const key=JSON.stringify([L.kind,L.paper,L.ink,L.f])+"|"+Math.round(pxW);let t=stCache.get(L.id);if(t&&t.key===key)return t;if(ST.gesture&&t)return t;
   const W=Math.max(8,Math.round(pxW)),H=Math.round(W*def.r),m=Math.round(W*STM),c=document.createElement("canvas");c.width=W+2*m;c.height=H+2*m;const x=c.getContext("2d");x.translate(m,m);try{def.draw(x,W,H,L)}catch(e){}
   t={key,c,W,H,m};stCache.set(L.id,t);return t}
-function drawStk(x,L,k){const t=stkBitmap(L,L.w*k);if(!t)return;const f=L.w*k/t.W;if(L.shadow){x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=26*k;x.shadowOffsetY=10*k}
+function drawStk(x,L,k){const t=stkBitmap(L,L.w*k);if(!t)return;const f=L.w*k/t.W;if(L.shadow){x.shadowColor="rgba(0,0,0,.14)";x.shadowBlur=14*k;x.shadowOffsetY=3*k}
   x.drawImage(t.c,(-t.W/2-t.m)*f,(-t.H/2-t.m)*f,t.c.width*f,t.c.height*f);x.shadowColor="transparent"}
 function stkThumb(kind){const L=newStk(kind),def=STK[kind];if(kind==="postmark")L.ink="#F6E9D7";const W=120,H=Math.round(W*def.r),m=Math.round(W*STM),c=document.createElement("canvas");c.width=W+2*m;c.height=H+2*m;const x=c.getContext("2d");x.translate(m,m);try{def.draw(x,W,H,L)}catch(e){}return c}
 
@@ -353,7 +353,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   const cw=(SW-8)/2,ch=(SH-8)/2,cell=(key,c,r)=>P(key,cw/2+c*(cw+8),ch/2+r*(ch+8),cw,{aspect:`${Math.round(cw)}:${Math.round(ch)}`,lock:true});
   return[
   /* ---------- Christmas: nostalgic paper, film & post ---------- */
-  {id:"xscrap",grp:"xmas",name:"Scrapbook",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:true},layers:[
+  {id:"xscrap",grp:"xmas",name:"Scrapbook",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:false},layers:[
     K("bookpage",230,1095,.5,{rot:-7}),K("bookpage",850,1110,.46,{rot:6}),K("bookpage",470,1700,.72,{rot:-2}),
     K("lightstring",540,120,1.04,{rot:0}),
     P("b:xmas",330,800,420,{frame:"border",aspect:"4:5",rot:-6,shadow:true}),P("b:coffee3",770,830,390,{frame:"border",aspect:"1:1",rot:5,shadow:true}),
@@ -361,94 +361,94 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("tape",770,590,.26,{rot:-4,shadow:false}),K("bow",150,560,.2,{rot:-10}),K("bow",930,1210,.18,{rot:12}),K("twinkle",110,1120,.13,{rot:0,shadow:false}),K("gstar",150,1050,.12,{ink:"#C7322C",shadow:false}),
     T(D("tx1","Story","Scrapbook",[L("Merry","Kaushan Script",170,-110,-80,{rotate:-6}),L("Christmas!","Kaushan Script",190,60,90,{rotate:-6})],{colors:{main:"#B3262B",accent:"#B3262B"}}),SW/2,330,1),
     T(D("tx1b","Story","Scrapbook line",[L("home for the holidays","Nothing You Could Do",56,0,0)],{colors:{main:"#4A3A2E",accent:"#B3262B"}}),SW/2,1850,1)]},
-  {id:"xoval",grp:"xmas",name:"Oval card",bg:{type:"photo",photo:"b:redpaper",dim:0},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
+  {id:"xoval",grp:"xmas",name:"Oval card",bg:{type:"photo",photo:"b:redpaper",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     K("ringoval",SW/2,1020,.68,{rot:0,shadow:false}),P("b:xmas",SW/2,1020,540,{frame:"oval",aspect:"3:4",rim:"#F3E6CF"}),
     T(D("tx2","Story","Oval card",[L("MERRY CHRISTMAS","Italiana",104,0,-40,{spacing:12}),L("& a happy new year","Instrument Serif",62,0,60,{italic:true})],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),SW/2,270,1),
     T(D("tx2b","Story","Oval corners",[L("joy","Instrument Serif",58,-400,-20,{italic:true}),L("peace","Instrument Serif",58,390,-20,{italic:true})],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),SW/2,560,1),
     T(D("tx2c","Story","Oval corners 2",[L("love","Instrument Serif",58,-400,0,{italic:true}),L("2026","Instrument Serif",58,390,0,{italic:true})],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),SW/2,1500,1),
     T(D("tx2d","Story","Oval line",[L("from our home to yours","Nothing You Could Do",60,0,0)],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),SW/2,1710,1)]},
-  {id:"xtree",grp:"xmas",name:"Polaroid tree",bg:{type:"photo",photo:"b:redpaper",dim:0},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
+  {id:"xtree",grp:"xmas",name:"Polaroid tree",bg:{type:"photo",photo:"b:redpaper",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     P("b:xmas",540,560,230,{frame:"polaroid",aspect:"1:1",rot:-3,shadow:true}),
     P("b:coffee1",395,890,230,{frame:"polaroid",aspect:"1:1",rot:4,shadow:true}),P("b:golden",685,890,230,{frame:"polaroid",aspect:"1:1",rot:-4,shadow:true}),
     P("b:coffee3",255,1220,230,{frame:"polaroid",aspect:"1:1",rot:-5,shadow:true}),P("b:sunset",540,1225,230,{frame:"polaroid",aspect:"1:1",rot:2,shadow:true}),P("b:coffee2",825,1220,230,{frame:"polaroid",aspect:"1:1",rot:5,shadow:true}),
     K("gstar",540,300,.2,{rot:0,shadow:false}),K("gbauble",150,700,.14,{shadow:false}),K("gbow",930,650,.17,{rot:10,shadow:false}),K("gbauble",950,1000,.11,{rot:12,shadow:false}),K("twinkle",140,1000,.13,{ink:"#E2C37A",shadow:false}),
     T(D("tx3","Story","Polaroid tree",[L("Merry Christmas","Great Vibes",165,0,0)],{colors:{main:"#E7C981",accent:"#E7C981"}}),SW/2,1510,1),
     T(D("tx3b","Story","Tree line",[L("LOVE FROM ALL OF US","Italiana",46,0,0,{spacing:22})],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),SW/2,1720,1)]},
-  {id:"xbright",grp:"xmas",name:"Merry & bright",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
+  {id:"xbright",grp:"xmas",name:"Merry & bright",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     P("b:xmas",560,1200,560,{frame:"polaroid",aspect:"4:5",rot:4,shadow:true}),K("tape",560,790,.3,{rot:-3,paper:"#C7322C",shadow:false}),
     T(D("tx4","Story","Merry & bright",[L("everything","Great Vibes",130,-40,-150,{rotate:-4}),L("merry","Great Vibes",230,20,0,{rotate:-4}),L("& bright","Great Vibes",190,80,150,{rotate:-4})],{colors:{main:"#B3262B",accent:"#B3262B"}}),SW/2,440,1.08),
     K("twinkle",190,260,.15,{shadow:false}),K("twinkle",900,520,.12,{rot:20,shadow:false}),K("twinkle",880,1640,.1,{shadow:false}),
     T(D("tx4b","Story","Bright line",[L("SNOW  ·  COCOA  ·  CANDLELIGHT","DM Sans",30,0,0,{weight:700,spacing:30})],{colors:{main:"#B3262B",accent:"#B3262B"}}),SW/2,1800,1)]},
-  {id:"xglow",grp:"xmas",name:"Film glow",bg:{type:"color",color:"#120D0A",dim:0},fx:{name:"warm",amount:.5,grain:true,vig:true},layers:[
+  {id:"xglow",grp:"xmas",name:"Film glow",bg:{type:"color",color:"#120D0A",dim:0},fx:{name:"warm",amount:.5,grain:true,vig:false},layers:[
     P("b:xmas",SW/2,SH/2,900,{frame:"film",aspect:"900:1540",lock:true}),
     Object.assign(T(D("tx5","Story","Film glow",[L("Merry","Instrument Serif",240,0,-110),L("Christmas","Instrument Serif",240,0,90,{italic:true})],{colors:{main:"#FFF3DC",accent:"#FFF3DC"}}),SW/2,980,1),{glow:"#FFB45A"}),
     T(D("tx5b","Story","Film line",[L("24.12  ·  CHRISTMAS EVE  ·  FILM 400","DM Mono",28,0,0,{spacing:10})],{colors:{main:"#F5D9A6",accent:"#F5D9A6"}}),SW/2,1560,1)]},
-  {id:"xsanta",grp:"xmas",name:"Dear Santa",bg:{type:"photo",photo:"b:tartan",dim:.1},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
+  {id:"xsanta",grp:"xmas",name:"Dear Santa",bg:{type:"photo",photo:"b:tartan",dim:.1},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     K("envelope",620,510,.78,{rot:6}),K("xstamp",880,300,.2,{rot:9}),K("wavemark",640,340,.5,{rot:-8,shadow:false}),
     K("letter",450,1150,.64,{rot:-4}),P("b:coffee3",300,1600,300,{frame:"border",aspect:"1:1",rot:-7,shadow:true}),K("wax",560,1400,.15,{rot:0}),
     P("b:golden",800,1500,300,{frame:"border",aspect:"3:4",rot:8,shadow:true}),K("paperclip",860,1280,.07,{rot:12}),
-    T(D("tx6","Story","Dear Santa",[L("Dear Santa,","Great Vibes",200,0,0,{rotate:-5})],{colors:{main:"#F6EBD3",accent:"#F6EBD3"},shadow:45}),SW/2,160,1)]},
-  {id:"xspark",grp:"xmas",name:"Sparkle",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.38},fx:{name:"warm",amount:.45,grain:true,vig:true},layers:[
+    T(D("tx6","Story","Dear Santa",[L("Dear Santa,","Great Vibes",200,0,0,{rotate:-5})],{colors:{main:"#F6EBD3",accent:"#F6EBD3"},shadow:22}),SW/2,160,1)]},
+  {id:"xspark",grp:"xmas",name:"Sparkle",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.23},fx:{name:"warm",amount:.45,grain:true,vig:false},layers:[
     K("ovalline",SW/2,880,.84,{rot:-5}),
-    T(D("tx7","Story","Sparkle",[L("MERRY","Italiana",58,0,-150,{spacing:40}),L("Christmas","Great Vibes",215,0,10)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:20}),SW/2,900,1),
-    T(D("tx7b","Story","Sparkle line",[L("a time for joy, love & cocoa","Instrument Serif",64,0,0,{italic:true})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:30}),SW/2,1235,1),
+    T(D("tx7","Story","Sparkle",[L("MERRY","Italiana",58,0,-150,{spacing:40}),L("Christmas","Great Vibes",215,0,10)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:10}),SW/2,900,1),
+    T(D("tx7b","Story","Sparkle line",[L("a time for joy, love & cocoa","Instrument Serif",64,0,0,{italic:true})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:15}),SW/2,1235,1),
     K("twinkle",240,640,.2,{ink:"#FFFFFF",shadow:false}),K("twinkle",860,1180,.14,{ink:"#FFFFFF",rot:15,shadow:false}),K("twinkle",880,560,.08,{ink:"#FFFFFF",shadow:false})]},
-  {id:"t90",grp:"xmas",name:"90s movie",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.12,phy:.88},fx:{name:"film90",amount:.85,grain:true,vig:true},layers:[
-    T(D("tp1","Story","90s movie",[L("MAKE THIS","Instrument Serif",150,0,-345,{spacing:-2}),L("DECEMBER","Instrument Serif",205,0,-180,{spacing:-3}),L("FEEL LIKE A","Instrument Serif",112,0,-45,{spacing:-1}),L("90's movie","Great Vibes",250,0,120,{color:"accent",rotate:-5})],{colors:{main:"#FFFFFF",accent:"#E5483A"},shadow:55}),SW/2,SH*.6,1.12)]},
+  {id:"t90",grp:"xmas",name:"90s movie",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.12,phy:.88},fx:{name:"film90",amount:.85,grain:true,vig:false},layers:[
+    T(D("tp1","Story","90s movie",[L("MAKE THIS","Instrument Serif",150,0,-345,{spacing:-2}),L("DECEMBER","Instrument Serif",205,0,-180,{spacing:-3}),L("FEEL LIKE A","Instrument Serif",112,0,-45,{spacing:-1}),L("90's movie","Great Vibes",250,0,120,{color:"accent",rotate:-5})],{colors:{main:"#FFFFFF",accent:"#E5483A"},shadow:28}),SW/2,SH*.6,1.12)]},
   {id:"t4",name:"Four photos",bg:{type:"color",color:"#17110D",dim:0},fx:{name:"brownie",amount:.9,grain:true,vig:false},layers:[
     cell("b:agave",0,0),cell("b:golden",1,0),cell("b:pier",0,1),cell("b:xmas",1,1),
-    T(D("tp2","Story","Four photos",[L("try this","Instrument Serif",120,0,-95),L("Cosy Season","Instrument Serif",235,0,45,{spacing:-4})],{colors:{main:"#EFE1CB",accent:"#FFFFFF"},shadow:60}),SW/2,SH/2,1)]},
-  {id:"tbw",grp:"xmas",name:"B&W quote",bg:{type:"photo",photo:"b:pier",ph:true,dim:.22},fx:{name:"noir",amount:1,grain:true,vig:true},layers:[
-    T(D("tp3","Story","B&W quote",[L("kinda magic to","Instrument Serif",150,0,-150,{spacing:-3}),L("slow down and","Instrument Serif",150,0,0,{spacing:-3}),L("enjoy december","Instrument Serif",150,0,150,{spacing:-3})],{colors:{main:"#F2C94C",accent:"#FFFFFF"},shadow:25}),SW/2,SH*.47,.95)]},
+    T(D("tp2","Story","Four photos",[L("try this","Instrument Serif",120,0,-95),L("Cosy Season","Instrument Serif",235,0,45,{spacing:-4})],{colors:{main:"#EFE1CB",accent:"#FFFFFF"},shadow:30}),SW/2,SH/2,1)]},
+  {id:"tbw",grp:"xmas",name:"B&W quote",bg:{type:"photo",photo:"b:pier",ph:true,dim:.13},fx:{name:"noir",amount:1,grain:true,vig:false},layers:[
+    T(D("tp3","Story","B&W quote",[L("kinda magic to","Instrument Serif",150,0,-150,{spacing:-3}),L("slow down and","Instrument Serif",150,0,0,{spacing:-3}),L("enjoy december","Instrument Serif",150,0,150,{spacing:-3})],{colors:{main:"#F2C94C",accent:"#FFFFFF"},shadow:12}),SW/2,SH*.47,.95)]},
   {id:"tfilm",name:"Photo dump",bg:{type:"gradient",grad:8,dim:0},fx:{name:"warm",amount:.45,grain:true,vig:false},layers:[
     P("b:coffee1",SW/2,595,755,{frame:"film",aspect:"755:430",lock:true}),P("b:coffee2",SW/2,1085,755,{frame:"film",aspect:"755:430",lock:true}),P("b:coffee3",SW/2,1575,755,{frame:"film",aspect:"755:430",lock:true}),
     T(D("tp4","Story","Photo dump",[L("COFFEE","Archivo Black",170,0,-40,{spacing:8,color:"accent"}),L("PHOTO DUMP","DM Sans",48,0,72,{weight:700,spacing:14})],{colors:{main:"#F6E9D7",accent:"#E9B67F"}}),SW/2,210,.92)]},
-  {id:"tpol",name:"Polaroids",bg:{type:"color",color:"#C9A57A",dim:0},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
+  {id:"tpol",name:"Polaroids",bg:{type:"color",color:"#C9A57A",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     P("b:agave",SW*.35,SH*.4,SW*.5,{frame:"polaroid",aspect:"1:1",rot:-7,shadow:true,cap:"slow sunday"}),P("b:pool",SW*.65,SH*.73,SW*.5,{frame:"polaroid",aspect:"1:1",rot:6,shadow:true,cap:"best day"}),
     T(D("tp5","Story","Polaroids",[L("weekend notes","Caveat",190,0,0,{weight:700})],{colors:{main:"#2A1D14",accent:"#C4452F"}}),SW/2,SH*.17,.95)]},
-  {id:"tmag",name:"Magazine",bg:{type:"photo",photo:"b:golden",ph:true,dim:.1,phy:.7},fx:{name:"warm",amount:.55,grain:false,vig:true},layers:[
-    T(D("tp6","Story","Magazine",[L("WEEKEND","Gloock",200,0,0,{spacing:-3})],{colors:{main:"#FFFFFF",accent:"#F26B50"},shadow:25}),SW/2,SH*.12,.92),
-    T(D("tp7","Story","Magazine line",[L("ISSUE 12  ·  SLOW MORNINGS & GOLDEN HOURS","DM Sans",38,0,0,{weight:700,spacing:6})],{colors:{main:"#FFFFFF",accent:"#F26B50"},shadow:30}),SW/2,SH*.9,.95)]},
+  {id:"tmag",name:"Magazine",bg:{type:"photo",photo:"b:golden",ph:true,dim:.1,phy:.7},fx:{name:"warm",amount:.55,grain:false,vig:false},layers:[
+    T(D("tp6","Story","Magazine",[L("WEEKEND","Gloock",200,0,0,{spacing:-3})],{colors:{main:"#FFFFFF",accent:"#F26B50"},shadow:12}),SW/2,SH*.12,.92),
+    T(D("tp7","Story","Magazine line",[L("ISSUE 12  ·  SLOW MORNINGS & GOLDEN HOURS","DM Sans",38,0,0,{weight:700,spacing:6})],{colors:{main:"#FFFFFF",accent:"#F26B50"},shadow:15}),SW/2,SH*.9,.95)]},
   /* ---------- Everyday: paper notes, post & collage ---------- */
   {id:"gmorning",name:"Good morning",bg:{type:"photo",photo:"b:pier",ph:true,dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     K("gridnote",540,900,.8,{rot:-2}),K("paperclip",330,560,.075,{rot:-10}),
     T(D("tg1","Story","Good morning",[L("GOOD","DM Serif Display",150,0,-80),L("MORNING","DM Serif Display",150,0,60)],{colors:{main:"#22301F",accent:"#22301F"}}),SW/2,840,1),
     T(D("tg1b","Story","Morning line",[L("start your morning","Nothing You Could Do",54,0,-36),L("with a smile","Nothing You Could Do",54,0,34)],{colors:{main:"#333333",accent:"#333333"}}),SW/2,1080,1)]},
-  {id:"gcoffee",name:"Coffee & stories",bg:{type:"color",color:"#1C1A14",dim:0},fx:{name:"warm",amount:.5,grain:true,vig:true},layers:[
+  {id:"gcoffee",name:"Coffee & stories",bg:{type:"color",color:"#1C1A14",dim:0},fx:{name:"warm",amount:.5,grain:true,vig:false},layers:[
     P("b:coffee1",SW/2,320,SW,{aspect:"1080:640",lock:true}),P("b:coffee4",SW/2,960,SW,{aspect:"1080:640",lock:true}),P("b:coffee3",SW/2,1600,SW,{aspect:"1080:640",lock:true}),
-    T(D("tg2","Story","Coffee & stories",[L("coffee","Instrument Serif",250,30,-70,{italic:true}),L("&","Great Vibes",130,-275,62,{color:"accent"}),L("STORIES","Archivo Black",110,90,70)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:40}),SW/2,960,1)]},
+    T(D("tg2","Story","Coffee & stories",[L("coffee","Instrument Serif",250,30,-70,{italic:true}),L("&","Great Vibes",130,-275,62,{color:"accent"}),L("STORIES","Archivo Black",110,90,70)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:20}),SW/2,960,1)]},
   {id:"gstudio",name:"Journal page",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     P("b:sunset",SW/2,300,SW,{aspect:"1080:600",lock:true}),K("star8",900,600,.24,{rot:8,shadow:false}),
     T(D("tg3","Story","Journal title",[PR("INSIDE\nTHE\nSTUDIO","Archivo Black",190,0,0,{width:900,lh:.9,align:"left"})],{colors:{main:"#2A1F1A",accent:"#2A1F1A"}}),SW/2,920,1),
     T(D("tg3b","Story","Journal text",[PR("November 28th. This autumn went by so fast. I've had my head down in a few projects I'm really excited about and can't wait to share soon.\n\nLately I've been thinking about how easy it is to follow what everyone else is doing, instead of just making my own thing.","DM Mono",27,-235,0,{width:430,lh:1.3,align:"left"}),PR("On the life front: a slow December at home, long walks and maybe a trip south in spring.\n\nSo that's where I'm at. A lot of work, a lot of curiosity and a full coffee cup on the desk.","DM Mono",27,235,-62,{width:430,lh:1.3,align:"left"})],{colors:{main:"#2A1F1A",accent:"#2A1F1A"}}),SW/2,1460,1),
     T(D("tg3c","Story","Signature",[L("Q.","Nothing You Could Do",60,0,0)],{colors:{main:"#2A1F1A",accent:"#2A1F1A"}}),640,1700,1),
     T(D("tg3d","Story","Footer",[L("STUDIO NOTES","DM Sans",22,0,0,{weight:700,spacing:10})],{colors:{main:"#2A1F1A",accent:"#2A1F1A"}}),170,1860,1)]},
-  {id:"gstamp",name:"Stamp note",bg:{type:"photo",photo:"b:golden",ph:true,dim:.05},fx:{name:"warm",amount:.3,grain:true,vig:true},layers:[
+  {id:"gstamp",name:"Stamp note",bg:{type:"photo",photo:"b:golden",ph:true,dim:.05},fx:{name:"warm",amount:.3,grain:true,vig:false},layers:[
     K("postback",770,900,.52,{rot:6}),P("b:coffee3",460,1130,600,{frame:"stamp",aspect:"4:5",rot:-3,shadow:true}),
     K("linednote",500,590,.7,{rot:-7,f:{text:"this could be us right now, tasting street food at the market"}}),K("paperclip",780,470,.075,{rot:10}),K("wavemark",560,1500,.5,{ink:"#FFFFFF",rot:-4,shadow:false}),
-    T(D("tg4","Story","Stamp top",[L("TRAVEL NOTES","DM Sans",30,0,0,{weight:700,spacing:24})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:30}),SW/2,170,1)]},
+    T(D("tg4","Story","Stamp top",[L("TRAVEL NOTES","DM Sans",30,0,0,{weight:700,spacing:24})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:15}),SW/2,170,1)]},
   {id:"gpost",name:"Postcard",bg:{type:"photo",photo:"b:sunset",ph:true,dim:0,phy:.88},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     K("pcard",540,600,.88,{rot:-3,f:{title:"Postcard",from:"From the coast",msg:"golden hour every night,\nsalt in our hair,\nno plans at all"}}),
     P("b:pier",590,1220,700,{frame:"stamp",aspect:"4:3",rot:2,shadow:true}),K("handarrow",190,1520,.2,{rot:170,shadow:false}),
-    T(D("tg5","Story","Postcard note",[L("best","Nothing You Could Do",50,0,-30),L("sunset ever","Nothing You Could Do",50,0,30)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:30}),330,1720,1),
-    T(D("tg5b","Story","Postcard note 2",[L("a must","Nothing You Could Do",46,0,-28),L("visit ♡","Nothing You Could Do",46,0,28)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:30}),810,1040,1)]},
+    T(D("tg5","Story","Postcard note",[L("best","Nothing You Could Do",50,0,-30),L("sunset ever","Nothing You Could Do",50,0,30)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:15}),330,1720,1),
+    T(D("tg5b","Story","Postcard note 2",[L("a must","Nothing You Could Do",46,0,-28),L("visit ♡","Nothing You Could Do",46,0,28)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:15}),810,1040,1)]},
   {id:"gcollage",name:"Kraft collage",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     K("boarding",620,330,.8,{rot:-3}),K("kraftfolder",560,980,.84,{rot:-3}),K("mapbit",330,1330,.5,{rot:-6}),K("receipt",280,1560,.34,{rot:3}),
     P("b:sunset",610,920,620,{frame:"polaroid",aspect:"1:1",rot:3,shadow:true}),K("goldseal",250,560,.28),K("tape",930,560,.22,{rot:40,paper:"#E7B9B5",shadow:false}),K("paperclip",320,1760,.07,{rot:-4}),
-    T(D("tg6","Story","Collage title",[L("wander","Kaushan Script",200,-20,-90,{rotate:-8}),L("more","Kaushan Script",200,60,80,{rotate:-8})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:20}),610,860,1)]},
+    T(D("tg6","Story","Collage title",[L("wander","Kaushan Script",200,-20,-90,{rotate:-8}),L("more","Kaushan Script",200,60,80,{rotate:-8})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:10}),610,860,1)]},
   {id:"gmood",name:"Cosy mood",bg:{type:"photo",photo:"b:golden",ph:true,dim:.05,phx:.91,phy:.556},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     P("b:coffee1",600,800,580,{frame:"torn",aspect:"4:3",rot:-1,shadow:true}),P("b:coffee4",400,1280,560,{frame:"torn",aspect:"5:4",rot:1,shadow:true}),P("b:coffee3",870,1300,250,{frame:"torn",aspect:"3:4",rot:3,shadow:true}),
     K("cardnote",300,700,.46,{rot:-3}),K("paperclip",470,560,.06,{rot:6}),K("daisy",120,640,.12),
-    T(D("tm1","Story","Cosy mood top",[L("C","Great Vibes",330,-280,-10),L("OSY","Montserrat",210,90,0,{weight:800,spacing:-2})],{colors:{main:"#F7D15E",accent:"#F7D15E"},shadow:15}),SW/2,330,1),
-    T(D("tm2","Story","Cosy mood bottom",[L("M","Great Vibes",330,-300,-10),L("OOD","Montserrat",210,90,0,{weight:800,spacing:-2})],{colors:{main:"#F7D15E",accent:"#F7D15E"},shadow:15}),SW/2,1640,1)]},
+    T(D("tm1","Story","Cosy mood top",[L("C","Great Vibes",330,-280,-10),L("OSY","Montserrat",210,90,0,{weight:800,spacing:-2})],{colors:{main:"#F7D15E",accent:"#F7D15E"},shadow:8}),SW/2,330,1),
+    T(D("tm2","Story","Cosy mood bottom",[L("M","Great Vibes",330,-300,-10),L("OOD","Montserrat",210,90,0,{weight:800,spacing:-2})],{colors:{main:"#F7D15E",accent:"#F7D15E"},shadow:8}),SW/2,1640,1)]},
   {id:"gview",name:"Enjoy the view",bg:{type:"photo",photo:"b:canvas",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:false},layers:[
     P("b:pier",SW/2,1000,900,{aspect:"900:740"}),
     T(D("tv1","Story","View title",[L("You will","DM Serif Display",200,-130,-110,{spacing:-6}),L("get there.","DM Serif Display",200,90,60,{spacing:-6}),O("line",560,130,160,{color:"main"})],{colors:{main:"#1C1A17",accent:"#1C1A17"}}),SW/2,560,1),
     T(D("tv2","Story","View line",[L("but right now, you are here.","DM Serif Display",78,0,-40,{spacing:-3}),L("enjoy the view.","DM Serif Display",78,0,40,{spacing:-3})],{colors:{main:"#1C1A17",accent:"#1C1A17"}}),SW/2,1500,1),
     K("pill",SW/2,1660,.26,{rot:0})]},
-  {id:"gdare",name:"Dare to dream",bg:{type:"photo",photo:"b:agave",ph:true,dim:.25,phy:.8},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
-    T(D("td1","Story","Dare",[L("DREAMS","Playfair Display",210,0,-80,{weight:400,spacing:2}),L("DON'T","Montserrat",34,-330,50,{weight:400}),L("WORK","Montserrat",34,-330,92,{weight:400}),L("UNLESS","Montserrat",34,-330,134,{weight:400}),L("you dare to","Great Vibes",150,90,100,{rotate:-3})],{colors:{main:"#E6C766",accent:"#E6C766"},shadow:25}),SW/2,880,1),
-    T(D("td2","Story","Dare footer",[L("YOUR STORY  ·  2026","Montserrat",30,0,0,{weight:400,spacing:12})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:30}),SW/2,1820,1)]},
+  {id:"gdare",name:"Dare to dream",bg:{type:"photo",photo:"b:agave",ph:true,dim:.15,phy:.8},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    T(D("td1","Story","Dare",[L("DREAMS","Playfair Display",210,0,-80,{weight:400,spacing:2}),L("DON'T","Montserrat",34,-330,50,{weight:400}),L("WORK","Montserrat",34,-330,92,{weight:400}),L("UNLESS","Montserrat",34,-330,134,{weight:400}),L("you dare to","Great Vibes",150,90,100,{rotate:-3})],{colors:{main:"#E6C766",accent:"#E6C766"},shadow:12}),SW/2,880,1),
+    T(D("td2","Story","Dare footer",[L("YOUR STORY  ·  2026","Montserrat",30,0,0,{weight:400,spacing:12})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:15}),SW/2,1820,1)]},
   {id:"groad",name:"Road trip",bg:{type:"photo",photo:"b:canvas",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:false},layers:[
     ...[0,1,2,3,4].map(i=>P(["b:pier","b:coffee1","b:agave","b:golden","b:coffee3"][i],215,192+i*384,340,{frame:"film",aspect:"340:357",lock:true})),
     T(D("tr1","Story","Road trip",[L("ROAD TRIP","Anton",150,0,0,{spacing:1})],{colors:{main:"#A8211F",accent:"#A8211F"}}),728,700,1),
@@ -479,10 +479,10 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("labelbox",SW/2,545,.6,{f:{text:"Wintersport in the Alps"}}),
     K("snowfall",SW/2,SH/2,1),
     K("labelbox",SW/2,1735,.62,{f:{text:"See you on the slopes"}})]},
-  {id:"slodge",grp:"ski",name:"Meet us at the lodge",place:{name:"Les Carroz",region:"Haute-Savoie",alt:"1140 m"},bg:{type:"photo",photo:"b:peaks",ph:true,dim:0,phy:.5},fx:{name:"alpine",amount:.85,grain:true,vig:true},layers:[
+  {id:"slodge",grp:"ski",name:"Meet us at the lodge",place:{name:"Les Carroz",region:"Haute-Savoie",alt:"1140 m"},bg:{type:"photo",photo:"b:peaks",ph:true,dim:0,phy:.5},fx:{name:"alpine",amount:.85,grain:true,vig:false},layers:[
     K("gondolacab",250,300,.3,{rot:-5}),K("gondolacab",960,230,.22,{rot:4}),
     K("scriptbanner",SW/2,540,.62,{rot:-3,f:{text:"See you up there!"}}),
-    T(D("ws2","Story","Lodge title",[PR("MEET US\nAT THE\nLODGE.","Instrument Serif",190,0,0,{width:900,lh:.86})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:22}),SW/2,960,1),
+    T(D("ws2","Story","Lodge title",[PR("MEET US\nAT THE\nLODGE.","Instrument Serif",190,0,0,{width:900,lh:.86})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:11}),SW/2,960,1),
     P("b:skier",820,1450,400,{frame:"torn",aspect:"3:4",rot:5,shadow:true}),
     K("skiticket",240,1430,.21,{rot:-9}),K("keytag",500,1600,.21,{rot:7,f:{text:"Chalet\nkeys"}}),
     K("snowfall",SW/2,SH/2,1)]},
@@ -502,7 +502,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("ws5","Story","Postcard foot",[L("— 1140 M · HAUTE-SAVOIE —","DM Sans",28,0,0,{weight:700,spacing:10})],{colors:{main:"#23336B",accent:"#23336B"}}),SW/2,1700,1)]},
   {id:"smag",grp:"ski",name:"Snow journal",bg:{type:"color",color:"#F2EEE4",dim:0},fx:{name:"postcard",amount:.7,grain:true,vig:false},layers:[
     P("b:peaks",300,SH/2,600,{aspect:"600:1920",lock:true}),
-    T(D("ws6","Story","Journal title",[PR("Ready for\nfirst tracks?","Instrument Serif",104,0,0,{width:540,lh:.96,align:"left"})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:25}),310,250,1),
+    T(D("ws6","Story","Journal title",[PR("Ready for\nfirst tracks?","Instrument Serif",104,0,0,{width:540,lh:.96,align:"left"})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:12}),310,250,1),
     T(D("ws7","Story","Journal head 1",[L("First chair","Instrument Serif",56,0,0)],{colors:{main:"#1C1C1C",accent:"#1C1C1C"}}),840,150,1),
     P("b:skier",840,410,400,{aspect:"1:1"}),
     T(D("ws8","Story","Journal text 1",[PR("Fresh corduroy, cold air and\nnobody else on the piste.","Instrument Serif",30,0,0,{width:400,lh:1.2})],{colors:{main:"#2A2A2A",accent:"#2A2A2A"}}),840,690,1),
@@ -518,9 +518,9 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     P("b:skisign",SW+40,1150,372,{aspect:"372:610",lock:true}),K("planewin",SW+40,1150,.5,{paper:"#ECEAE5"}),
     P("b:piste",SW/2,1150,372,{aspect:"372:610",lock:true}),K("planewin",SW/2,1150,.5,{paper:"#ECEAE5"}),
     T(D("ws13","Story","Window footer",[L("NEXT STOP: THE SLOPES","DM Sans",30,0,0,{weight:700,spacing:12})],{colors:{main:"#1F4A35",accent:"#1F4A35"}}),SW/2,1700,1)]},
-  {id:"ssip",grp:"ski",name:"Après mood",bg:{type:"photo",photo:"b:peaks",ph:true,dim:0,phy:.5},fx:{name:"alpine",amount:.8,grain:true,vig:true,leak:true},layers:[
+  {id:"ssip",grp:"ski",name:"Après mood",bg:{type:"photo",photo:"b:peaks",ph:true,dim:0,phy:.5},fx:{name:"alpine",amount:.8,grain:true,vig:false,leak:true},layers:[
     P("b:skier",SW/2,1330,640,{frame:"polaroid",aspect:"1:1",rot:-4,shadow:true,cap:"best day ever"}),
-    T(D("ws14","Story","Après title",[L("APRÈS-SKI MOOD","DM Sans",44,0,-250,{weight:700,spacing:12,color:"accent"}),L("SIP THE","Abril Fatface",240,0,-70),L("slopes","Yellowtail",300,60,150,{rotate:-9})],{colors:{main:"#FFFFFF",accent:"#F6B26B"},shadow:24}),SW/2,470,1),
+    T(D("ws14","Story","Après title",[L("APRÈS-SKI MOOD","DM Sans",44,0,-250,{weight:700,spacing:12,color:"accent"}),L("SIP THE","Abril Fatface",240,0,-70),L("slopes","Yellowtail",300,60,150,{rotate:-9})],{colors:{main:"#FFFFFF",accent:"#F6B26B"},shadow:12}),SW/2,470,1),
     K("sunface",900,880,.18,{rot:8}),
     K("feltflag",790,1800,.36,{rot:-8,f:{text:"Après ski"}}),
     K("snowfall",SW/2,SH/2,1)]},
@@ -534,29 +534,29 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("ws18","Story","Masthead",[L("APRÈS-SKI","Bodoni Moda",178,0,0,{weight:700,spacing:-2})],{colors:{main:"#111111",accent:"#111111"}}),SW/2,150,1),
     P("b:skisign",SW/2,1085,1000,{aspect:"1000:1610",lock:true}),
     K("pill",SW/2,1765,.42,{paper:"#F3EEE3",ink:"#23336B",f:{text:"see you up there"}})]},
-  {id:"fwod",grp:"fit",name:"Today's workout",bg:{type:"photo",photo:"b:pool",ph:true,dim:.35,phy:.62},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
-    T(D("ft1","Story","Workout title",[L("TODAY'S","Anton",80,0,-150,{spacing:12,color:"accent"}),L("WORKOUT","Anton",210,0,10,{spacing:3})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:20}),SW/2,340,1),
+  {id:"fwod",grp:"fit",name:"Today's workout",bg:{type:"photo",photo:"b:pool",ph:true,dim:.21,phy:.62},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    T(D("ft1","Story","Workout title",[L("TODAY'S","Anton",80,0,-150,{spacing:12,color:"accent"}),L("WORKOUT","Anton",210,0,10,{spacing:3})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:10}),SW/2,340,1),
     K("receipt",770,1330,.4,{rot:4,f:{top:"Leg day",text:"Squats 4x10\nLunges 3x12\nDeadlift 3x8\nPlank 3x1min",bottom:"No pain, no gain"}}),
     K("flame",230,1560,.15,{rot:-6})]},
-  {id:"frun",grp:"fit",name:"Run recap",bg:{type:"photo",photo:"b:pier",ph:true,dim:.3,phy:.5},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
-    T(D("ft2","Story","Run title",[L("RUN.","Archivo Black",330,0,0,{italic:true,spacing:-10}),L("every. single. day.","Caveat",90,80,150,{rotate:-4,weight:700,color:"accent"})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:20}),SW/2,380,1),
-    T(D("ft3","Story","Run stats",[L("10.2","Archivo Black",88,-340,0),L("KM","DM Sans",30,-340,75,{spacing:14,weight:700,color:"accent"}),L("52:14","Archivo Black",88,0,0),L("TIME","DM Sans",30,0,75,{spacing:14,weight:700,color:"accent"}),L("5'07","Archivo Black",88,340,0),L("PACE / KM","DM Sans",30,340,75,{spacing:14,weight:700,color:"accent"})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:20}),SW/2,1600,1),
+  {id:"frun",grp:"fit",name:"Run recap",bg:{type:"photo",photo:"b:pier",ph:true,dim:.18,phy:.5},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    T(D("ft2","Story","Run title",[L("RUN.","Archivo Black",330,0,0,{italic:true,spacing:-10}),L("every. single. day.","Caveat",90,80,150,{rotate:-4,weight:700,color:"accent"})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:10}),SW/2,380,1),
+    T(D("ft3","Story","Run stats",[L("10.2","Archivo Black",88,-340,0),L("KM","DM Sans",30,-340,75,{spacing:14,weight:700,color:"accent"}),L("52:14","Archivo Black",88,0,0),L("TIME","DM Sans",30,0,75,{spacing:14,weight:700,color:"accent"}),L("5'07","Archivo Black",88,340,0),L("PACE / KM","DM Sans",30,340,75,{spacing:14,weight:700,color:"accent"})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:10}),SW/2,1600,1),
     K("triclub",890,1240,.22,{rot:6,f:{title:"Run club",bottom:"Sunday"}})]},
   {id:"fleg",grp:"fit",name:"Leg day",bg:{type:"color",color:"#D9F24A",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     P("b:agave",SW/2,1030,760,{frame:"border",aspect:"4:5",rot:-3,shadow:true}),
     T(D("ft4","Story","Leg day",[L("Leg","Archivo Black",270,-120,-60,{spacing:-6}),L("day","Great Vibes",250,130,70,{rotate:-8,cutout:10})],{colors:{main:"#111111",accent:"#111111"}}),SW/2,300,1),
     K("dymo",SW/2,1610,.5,{rot:-3,f:{text:"no excuses"}}),
     T(D("ft5","Story","Leg day footer",[L("TRAIN  ·  EAT  ·  SLEEP  ·  REPEAT","DM Sans",32,0,0,{spacing:10,weight:700})],{colors:{main:"#111111",accent:"#111111"}}),SW/2,1830,1)]},
-  {id:"fprog",grp:"fit",name:"Progress",bg:{type:"color",color:"#141414",dim:0},fx:{name:"none",amount:.7,grain:true,vig:true},layers:[
+  {id:"fprog",grp:"fit",name:"Progress",bg:{type:"color",color:"#141414",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     P("b:pier",280,930,500,{aspect:"5:8"}),P("b:agave",800,930,500,{aspect:"5:8"}),
     K("tapestrip",280,520,.32,{rot:-4,f:{text:"Day 1"}}),K("tapestrip",800,520,.32,{rot:3,f:{text:"Day 90"}}),
-    T(D("ft6","Story","Progress",[L("PROGRESS","Anton",190,0,-60,{spacing:4}),L("not perfection","Great Vibes",130,60,75,{rotate:-5,color:"accent"})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:20}),SW/2,1580,1)]},
+    T(D("ft6","Story","Progress",[L("PROGRESS","Anton",190,0,-60,{spacing:4}),L("not perfection","Great Vibes",130,60,75,{rotate:-5,color:"accent"})],{colors:{main:"#FFFFFF",accent:"#D9F24A"},shadow:10}),SW/2,1580,1)]},
   {id:"fsweat",grp:"fit",name:"Sweat now",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"warm",amount:.2,grain:true,vig:false},layers:[
     P("b:pool",SW/2,860,720,{frame:"polaroid",aspect:"4:5",rot:-4,shadow:true}),K("tape",SW/2,345,.3,{rot:-3,shadow:false}),
     T(D("ft7","Story","Sweat now",[L("sweat now,","Caveat",150,-70,-70,{rotate:-4,weight:700}),L("shine later","Caveat",150,90,70,{rotate:-4,weight:700,color:"accent"})],{colors:{main:"#1C1A17",accent:"#E2553A"}}),SW/2,1520,1),
     K("masking",760,1790,.5,{rot:-5,f:{text:"post-workout glow"}})]},
-  {id:"frest",grp:"fit",name:"Rest day",bg:{type:"photo",photo:"b:golden",ph:true,dim:.12,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:true},layers:[
-    T(D("ft8","Story","Rest day",[L("rest","Yellowtail",320,0,-50,{rotate:-6}),L("DAY","DM Sans",64,0,150,{spacing:70,weight:700})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:25}),SW/2,SH/2,1),
+  {id:"frest",grp:"fit",name:"Rest day",bg:{type:"photo",photo:"b:golden",ph:true,dim:.12,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:false},layers:[
+    T(D("ft8","Story","Rest day",[L("rest","Yellowtail",320,0,-50,{rotate:-6}),L("DAY","DM Sans",64,0,150,{spacing:70,weight:700})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:12}),SW/2,SH/2,1),
     K("pill",SW/2,1700,.5,{f:{text:"recovery mode"}})]},
   ].map(t=>Object.assign(t,{layers:t.layers.filter(Boolean)}))}
 /* Christmas templates are seasonal: shown from 15 November to Epiphany (6 January), back by themselves every year (?xmastpl previews them) */
@@ -611,7 +611,7 @@ function render(ctx,W,H,o={}){PHUI=!!o.sel;
     if(L.t==="photo")drawPhoto(ctx,L,k);else if(L.t==="stk")drawStk(ctx,L,k);else drawTitle(ctx,L,k);ctx.restore()}
   // finishing
   if(S.fx.leak){const g=ctx.createRadialGradient(W*.05,H*.08,0,W*.05,H*.08,W*.95);g.addColorStop(0,"rgba(255,140,60,.55)");g.addColorStop(.45,"rgba(255,90,60,.18)");g.addColorStop(1,"rgba(255,90,60,0)");ctx.globalCompositeOperation="screen";ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="source-over"}
-  if(S.fx.vig){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)*.56);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.6)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  if(S.fx.vig){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)*.56);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.32)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   if(S.fx.grain){const p=ctx.createPattern(grain(),"repeat"),sc=Math.max(.6,k*1.6);ctx.save();ctx.globalAlpha=.16;ctx.globalCompositeOperation="overlay";ctx.scale(sc,sc);ctx.fillStyle=p;ctx.fillRect(0,0,W/sc,H/sc);ctx.restore()}
   // editor-only overlays
   if(o.sel&&!ST.editing){const badge=(cx,cy,r)=>{ctx.save();ctx.fillStyle="rgba(20,14,10,.55)";ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();ctx.strokeStyle="#FFF6E6";ctx.lineWidth=r*.12;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(cx-r*.4,cy);ctx.lineTo(cx+r*.4,cy);ctx.moveTo(cx,cy-r*.4);ctx.lineTo(cx,cy+r*.4);ctx.stroke();ctx.restore()};
@@ -634,7 +634,7 @@ function paperEdge(pc,r){r=Math.max(1,Math.round(r));const h=PAPER.get(pc);if(h&
   g.globalCompositeOperation="source-in";g.fillStyle="#FCFAF5";g.fillRect(0,0,c.width,c.height);
   c.r=r;PAPER.set(pc,c);return c}
 function drawPhoto(x,L,k){const B=photoBox(L),Wf=B.W*k,Hf=B.H*k,X=-Wf/2,Y=-Hf/2;
-  if(L.shadow){x.shadowColor="rgba(0,0,0,.42)";x.shadowBlur=34*k;x.shadowOffsetY=14*k}
+  if(L.shadow){x.shadowColor="rgba(0,0,0,.16)";x.shadowBlur=18*k;x.shadowOffsetY=4*k}
   const inner=[X+B.l*k,Y+B.t*k,B.w*k,B.h*k];
   if(L.frame==="polaroid"||L.frame==="border"){x.fillStyle=L.frame==="polaroid"?"#F7F1E6":"#FFFFFF";x.fillRect(X,Y,Wf,Hf)}
   else if(L.frame==="film"){x.fillStyle="#141210";x.fillRect(X,Y,Wf,Hf)}
