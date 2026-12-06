@@ -44,7 +44,7 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 ## Testing tips
 - Headless Chrome via Playwright, serving `public/` by route interception at `http://app.local` (see `scripts/smoke.py`). Skip the splashes with localStorage `typoStudio.onboarded`/`howto` = 1.
 - Hooks in the page: `STORY.open()`, `STORY.tplIds`, `STORY.tplShot(i,w)`, `STORY.stkPreview(kind,w)`, `STORY.sheet(cat)`, `drawExport(design,scale)`, `ensureFonts(d)`.
-- The app opens in Story Builder at launch (2.0). URL flags: `?typo` (start in Typo Templates, used by the smoke test), `?coach` (force the first-time Story Builder guide; skip it with localStorage `typoStudio.storyCoach` = 1), `?tplnews` and `?news` (force the splashes), `?nobuilder`, `?statsthumbs`.
+- The app opens in Story Builder at launch (2.0). URL flags: `?typo` (start in Typo Templates, used by the smoke test), `?coach` (force the first-time Story Builder welcome sheet; skip it with localStorage `typoStudio.storyCoach` = 1), `?tplnews` and `?news` (force the splashes), `?nobuilder`, `?statsthumbs`.
 - Stub the native side in an init script (`window.webkit.messageHandlers.<name>.postMessage`). Swift can't be compiled here, so the first real check of native code is a TestFlight build. Say so when native code changes.
 - Geolocation doesn't work on `http://app.local`; override `window.getPosition` in tests.
 - `npm start` runs the server locally (port 3000). `/api/*` needs the Upstash env vars.

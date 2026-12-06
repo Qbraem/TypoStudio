@@ -272,23 +272,33 @@ html.storyOpen .shell{visibility:hidden}
 
 /* iPad: 20pt layout margin */
 @media (min-aspect-ratio: 1/1) and (min-width: 1024px){.storyEd{--m:20px}}
-/* first-time guide (arrows to the switch, Save, the story and the tools) */
-.sCoach{position:fixed;inset:0;z-index:55;opacity:0;transition:opacity .25s;color:#F6E9D7}
-.sCoachArr path.dim{fill:rgba(14,9,6,.8);stroke:none}
-.sCoach.in{opacity:1}.sCoach.out{opacity:0;pointer-events:none}
-.sCoachArr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#F6E9D7}
-.sCoachArr path.a{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1 0}
-.sCoachTip{position:absolute;left:0;top:0;font:500 14px/1.35 "DM Sans",system-ui,sans-serif;color:rgba(246,233,215,.82)}
-.sCoachTip b{color:#F6E9D7;font-weight:700}
-.sCoachTools{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:14px 16px;border-radius:20px;background:#2a1f18;border:1px solid rgba(246,233,215,.16)}
-.sCoachTools span{display:flex;flex-direction:column;font-size:13px;line-height:1.25}
-.sCoachTools b{font-size:14px}
-.sCoachHead{position:absolute;left:0;top:0;text-align:center}
-.sCoachHead i{display:inline-block;font:700 11px "DM Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;font-style:normal;color:#1b120d;background:#E9C27A;border-radius:999px;padding:5px 11px}
-.sCoachHead h2{margin:10px 0 4px;font:400 34px/1.05 "Instrument Serif",serif;color:#F6E9D7}
-.sCoachHead h2 em{color:#E9C27A}
-.sCoachHead p{margin:0 auto 16px;max-width:300px;font:500 14px/1.4 "DM Sans",sans-serif;color:rgba(246,233,215,.75)}
-.sCoachOk{height:44px;padding:0 28px;border:0;border-radius:999px;background:var(--accent,#F26B50);color:#fff;font:700 16px "DM Sans",sans-serif}
-.sCoachHead p b{color:#F6E9D7}
-.sCoachTip[hidden]{display:none}
-.sCoachHead.compact i,.sCoachHead.compact p{display:none}.sCoachHead.compact h2{margin:0 0 10px;font-size:28px}
+/* welcome sheet, Apple "What's New" style: large title, icon rows, one full-width button. A sheet from the bottom on iPhone, a centred card on Duo open / iPad */
+.sWelcome{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .35s}
+.sWelcome.in{background:rgba(0,0,0,.45)}
+.sWelSheet{width:100%;max-height:calc(100% - var(--sat) - 12px);display:flex;flex-direction:column;background:#1E1712;color:#F6E9D7;border-radius:28px 28px 0 0;
+  font-family:-apple-system,"SF Pro Text","DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.25,1)}
+.sWelcome.in .sWelSheet{transform:none}.sWelcome.out .sWelSheet{transform:translateY(105%);transition-duration:.35s}
+.sWelScroll{overflow:auto;padding:44px 34px 8px calc(34px + var(--sal))}
+.sWelSheet h2{margin:0 0 34px;text-align:center;font:800 34px/1.12 -apple-system,"SF Pro Display","DM Sans",system-ui,sans-serif;letter-spacing:.01em}
+.sWelSheet h2 span{color:var(--accent,#F26B50)}
+.sWelSheet ul{list-style:none;margin:0 auto;padding:0;max-width:420px;display:flex;flex-direction:column;gap:24px}
+.sWelSheet li{display:flex;gap:18px;align-items:flex-start}
+.sWelIc{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--accent,#F26B50)}
+.sWelIc svg{width:34px;height:34px}
+.sWelSheet li b{display:block;font-size:16px;font-weight:600;line-height:1.25;margin-bottom:2px}
+.sWelSheet li p{margin:0;font-size:15px;line-height:1.35;color:rgba(246,233,215,.62)}
+.sWelFoot{padding:16px 24px calc(var(--sab) + 18px);text-align:center}
+.sWelFoot p{margin:0 auto 14px;max-width:320px;font-size:13px;line-height:1.35;color:rgba(246,233,215,.55)}
+.sWelFoot p b{color:rgba(246,233,215,.85);font-weight:600}
+.sWelGo{width:100%;max-width:420px;height:52px;border:0;border-radius:14px;background:var(--accent,#F26B50);color:#fff;font:600 17px -apple-system,"SF Pro Text","DM Sans",system-ui,sans-serif}
+.sWelGo:active{opacity:.8}
+@media (min-aspect-ratio: 1/1), (min-width: 900px){
+  .sWelcome{align-items:center;padding:20px}
+  .sWelSheet{width:min(520px,100%);max-height:calc(100% - 40px);border-radius:28px;transform:translateY(24px) scale(.96);opacity:0;transition:transform .4s cubic-bezier(.2,.9,.25,1),opacity .3s}
+  .sWelcome.in .sWelSheet{opacity:1}.sWelcome.out .sWelSheet{transform:translateY(24px) scale(.96);opacity:0}
+  .sWelScroll{padding:36px 40px 4px}
+  .sWelSheet h2{font-size:30px;margin-bottom:26px}
+  .sWelSheet ul{gap:18px}
+}
+@media (max-height: 700px){.sWelScroll{padding-top:30px}.sWelSheet h2{font-size:30px;margin-bottom:24px}.sWelSheet ul{gap:16px}}
+@media (min-aspect-ratio: 1/1) and (max-height: 620px){.sWelScroll{padding:24px 32px 0}.sWelSheet h2{font-size:24px;margin-bottom:16px}.sWelSheet ul{gap:10px}.sWelSheet li{gap:14px}.sWelIc{width:34px;height:34px}.sWelIc svg{width:26px;height:26px}.sWelSheet li b{font-size:15px}.sWelSheet li p{font-size:13px}.sWelFoot{padding:12px 24px 16px}.sWelFoot p{margin-bottom:10px}.sWelGo{height:46px}}
