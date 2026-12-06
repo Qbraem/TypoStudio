@@ -137,11 +137,14 @@ html.storyOpen .shell{visibility:hidden}
 
 /* Duo open / iPad: canvas left, tools in a side panel on the right */
 @media (min-aspect-ratio: 1/1), (min-width: 900px){
-  .storyEd{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,52%)}
+  /* one 16pt margin (20pt on iPad) around the edges and between the story and the panel; the story column is exactly as wide as the story */
+  .storyEd{--m:16px;display:grid;column-gap:var(--m);padding:calc(var(--sat) + var(--m)) calc(var(--sar) + var(--m)) calc(var(--sab) + var(--m)) calc(var(--sal) + var(--m));
+    grid-template-columns:min(calc((100vh - var(--sat) - var(--sab) - 2 * var(--m)) * .5625),calc(100% - 380px - var(--m))) minmax(0,1fr)}
+  @supports (height:100dvh){.storyEd{grid-template-columns:min(calc((100dvh - var(--sat) - var(--sab) - 2 * var(--m)) * .5625),calc(100% - 380px - var(--m))) minmax(0,1fr)}}
   .storyEd.hidden{display:none}
   .sStageCol{position:relative}
-  .sCanvasWrap{left:calc(16px + var(--sal));right:16px;top:calc(max(var(--sat),10px) + 12px);bottom:calc(var(--sab) + 14px)}
-  .sSide{position:relative;inset:auto;pointer-events:auto;display:flex;flex-direction:column;gap:12px;margin:calc(max(var(--sat),10px) + 10px) calc(12px + var(--sar)) calc(var(--sab) + 12px) 0;padding:14px;border-radius:30px;background:var(--side,#1c1612);border:1px solid rgba(var(--hi),.07);min-height:0}
+  .sCanvasWrap{left:0;right:0;top:0;bottom:0}
+  .sSide{position:relative;inset:auto;pointer-events:auto;display:flex;flex-direction:column;gap:12px;margin:0;padding:14px;border-radius:30px;background:var(--side,#1c1612);border:1px solid rgba(var(--hi),.07);min-height:0}
   .sTop{position:static}
   .sPanel{position:static;flex:1;max-height:none;min-height:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;padding:6px 4px}
   .sDock{position:static;flex:none}
@@ -190,7 +193,7 @@ html.storyOpen .shell{visibility:hidden}
 /* iPhone Duo open: the clock/battery sit in the top-right corner (iOS doesn't always report it) */
 @media (min-aspect-ratio:1/1){
   /* the clock only takes the top-right corner: the panel uses the full height and width, only its button row keeps clear of the clock */
-  html.native .sSide{margin-right:10px}
+  html.native .sSide{margin-right:0}
   html.native .sTop{padding-right:max(58px, calc(var(--sar) - 4px))}
 }
 
@@ -266,3 +269,6 @@ html.storyOpen .shell{visibility:hidden}
 /* Edit tools without shadows (flat glass): toolbars, layer tools, mode switch, undo, Save, delete, panel */
 .storyEd .sGlass,.storyEd .sMini,.storyEd #stDock,.storyEd .sDock,.storyEd .sSeg,.storyEd .sSave,.storyEd .sDel,.storyEd .sPanel,.storyEd #toolNav,.storyEd .sMini button,.storyEd #stDock button,.storyEd .sSeg button{box-shadow:none!important}
 .storyEd .sGlass,.storyEd .sMini{border:1px solid rgba(var(--ink),.1)!important}
+
+/* iPad: 20pt layout margin */
+@media (min-aspect-ratio: 1/1) and (min-width: 1024px){.storyEd{--m:20px}}
