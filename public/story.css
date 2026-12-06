@@ -263,3 +263,6 @@ html.storyOpen .shell{visibility:hidden}
 .sPlace>span{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;opacity:.9}
 .sPlace>span svg{width:18px;height:18px}
 .sPlace .sInp{flex:1;min-width:150px;font-family:inherit;font-size:16px}
+/* Edit tools without shadows (flat glass): toolbars, layer tools, mode switch, undo, Save, delete, panel */
+.storyEd .sGlass,.storyEd .sMini,.storyEd #stDock,.storyEd .sDock,.storyEd .sSeg,.storyEd .sSave,.storyEd .sDel,.storyEd .sPanel,.storyEd #toolNav,.storyEd .sMini button,.storyEd #stDock button,.storyEd .sSeg button{box-shadow:none!important}
+.storyEd .sGlass,.storyEd .sMini{border:1px solid rgba(var(--ink),.1)!important}
