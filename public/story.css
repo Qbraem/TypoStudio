@@ -274,10 +274,12 @@ html.storyOpen .shell{visibility:hidden}
 @media (min-aspect-ratio: 1/1) and (min-width: 1024px){.storyEd{--m:20px}}
 /* wide (Duo open, iPad): same full-screen layout as Typo Templates. Story edge to edge on the left at full height, the panel full height on the right with a hairline, no cards */
 @media (min-aspect-ratio: 1/1), (min-width: 900px){
-  .storyEd{padding:0;column-gap:0;background:#000;
-    grid-template-columns:min(calc(100vh * .5625),calc(100% - 380px)) minmax(0,1fr)}
-  @supports (height:100dvh){.storyEd{grid-template-columns:min(calc(100dvh * .5625),calc(100% - 380px)) minmax(0,1fr)}}
-  .storyEd #stCanvas{border-radius:0;box-shadow:none}
+  /* the whole story stays visible: kept clear of the status bar, the home indicator and the rounded screen corners */
+  .storyEd{--sv:max(var(--sat),12px);--sb:max(var(--sab),12px);padding:0;column-gap:0;background:#000;
+    grid-template-columns:min(calc((100vh - var(--sv) - var(--sb)) * .5625 + 24px + var(--sal)),calc(100% - 380px)) minmax(0,1fr)}
+  @supports (height:100dvh){.storyEd{grid-template-columns:min(calc((100dvh - var(--sv) - var(--sb)) * .5625 + 24px + var(--sal)),calc(100% - 380px)) minmax(0,1fr)}}
+  .storyEd .sCanvasWrap{top:var(--sv);bottom:var(--sb);left:calc(12px + var(--sal));right:12px}
+  .storyEd #stCanvas{border-radius:14px;box-shadow:none}
   .storyEd .sSide{border-radius:0;border:0;border-left:1px solid var(--line);background:var(--panel);gap:10px;
     padding:calc(max(var(--sat),8px) + 4px) calc(12px + var(--sar)) 0 12px}
   /* tools as Typo's bottom tab bar: flush, hairline on top, icon + label in a row, active in accent */
