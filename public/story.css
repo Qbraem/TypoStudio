@@ -9,7 +9,7 @@ html.storyOpen .shell{visibility:hidden}
 .storyEd [hidden]{display:none!important}
 /* stage */
 .sStageCol{position:absolute;inset:0}
-.sCanvasWrap{position:absolute;left:calc(8px + var(--sal));right:calc(8px + var(--sarL));top:calc(max(var(--sat),10px) + 58px);bottom:calc(var(--sab) + 10px);display:flex;align-items:center;justify-content:center}
+.sCanvasWrap{position:absolute;left:calc(8px + var(--sal));right:calc(8px + var(--sarL));top:calc(max(var(--sat),10px) + 58px);bottom:calc(var(--sab) + 86px);display:flex;align-items:center;justify-content:center}
 .sCanvasBox{position:relative;flex:none}
 #stCanvas{display:block;border-radius:18px;touch-action:none;box-shadow:0 0 0 1px rgba(var(--hi),.06),0 20px 60px rgba(0,0,0,.5)}
 .sDel{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%!important;background:#E5484D!important;border:2px solid #fff!important;display:grid;place-items:center;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.35)}

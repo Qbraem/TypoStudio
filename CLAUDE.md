@@ -54,6 +54,7 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 - `npm start` runs the server locally (port 3000). `/api/*` needs the Upstash env vars.
 
 ## Lessons learned
+- Instagram safe zones: Instagram covers the top 250px (profile bar) and bottom 340px (reply bar) of a story. `tplDoc` scales each template's design into that band using `IGFIT` (baked extents). After adding or moving template layers, re-run `STORY.igExtents()` and paste the result into `IGFIT`; `STORY.igAudit()` must return an empty list. Background layers (full-bleed/locked photos, overlays, edge textures, `igbg` pattern text) are exempt.
 - Seeded randomness must never depend on pixel size, or stickers flicker while scaling. Seed from design units (form + x + y).
 - Advent snow pattern: changing the background `x` by 1 gives a new snow layout without a visible shift.
 - `offset.paper` shows cross seams on light, flat sticker backgrounds. Use `paper:false` there.

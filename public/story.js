@@ -481,7 +481,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("tw1","Story","Wish date",[L("24","Newsreader",100,0,-80,{italic:true}),L("—","Newsreader",60,0,0),L("12","Newsreader",100,0,80,{italic:true})],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),118,230,1),
     Object.assign(T(D("tw2","Story","Wish side",[L("merry christmas to us","Great Vibes",104,0,0)],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),975,1470,1),{rot:-90}),T(D("tw3","Story","Wish year",[L("CHRISTMAS 2026","Inter Tight",26,0,0,{weight:800,spacing:14})],{colors:{main:"#D9A9A2",accent:"#D9A9A2"}}),SW/2,1880,1)]},
   {id:"xwall",grp:"xmas",name:"Script wall",bg:{type:"color",color:"#ECEAE6",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    T(D("tl1","Story","Script wall",[L("Christmas","Nanum Brush Script",380,-40,-860,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,250,-655,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-70,-450,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,240,-245,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-60,-40,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,260,165,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-50,370,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,250,575,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-40,780,{rotate:-11,bolder:.012})],{colors:{main:"#8E1A1D",accent:"#8E1A1D"},brush:.85,brushAngle:-11}),SW/2,930,1.08),
+    Object.assign(T(D("tl1","Story","Script wall",[L("Christmas","Nanum Brush Script",380,-40,-860,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,250,-655,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-70,-450,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,240,-245,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-60,-40,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,260,165,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-50,370,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,250,575,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-40,780,{rotate:-11,bolder:.012})],{colors:{main:"#8E1A1D",accent:"#8E1A1D"},brush:.85,brushAngle:-11}),SW/2,930,1.08),{igbg:true}),
     P("b:xmas",375,250,560,{frame:"polaroid",aspect:"4:3",rot:-1.5,shadow:true}),K("tape",250,-10,.27,{rot:-2,shadow:false}),
     P("b:coffee3",850,1060,500,{frame:"polaroid",aspect:"1:1",rot:2.5,shadow:true}),K("tape",860,795,.26,{rot:3,shadow:false}),
     P("b:golden",250,1450,500,{frame:"polaroid",aspect:"1:1",rot:-2,shadow:true}),K("tape",250,1185,.26,{rot:-3,shadow:false}),
@@ -624,8 +624,13 @@ const NY_FREE=["ncheers","nhappy"],nyFree=()=>{const n=new Date();return n>=new 
 const tplPro=id=>!!id&&(String(id).startsWith("my:")||!FREE_TPL.has(id)&&!(nyFree()&&NY_FREE.includes(id)));
 function storyNeedsPro(){return tplPro(S.tpl)||S.layers.some(L=>L.t==="title"&&L.d&&L.d.pro)}
 let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>(t.grp!=="xmas"||xmasTplSeason())&&(t.grp!=="ny"||nyTplSeason())));
-function tplDoc(t){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
-  d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;return d}
+function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
+  d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;if(!raw)igFit(d,t.id);return d}
+/* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
+const IGFIT={"xscrap":[-26,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[760,1572],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,292],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[767,1078],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[609,1173],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[-53,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,2135],"swindow":[271,1713],"ssip":[191,1923],"ssun":[153,1740],"smast":[12,1838],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
+function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10;if(y0>=T&&y1<=Bt)return;
+  const k=Math.min(1,(Bt-T)/(y1-y0)),c0=(y0+y1)/2,c1=k<1?(T+Bt)/2:Math.min(Bt-(y1-y0)/2,Math.max(T+(y1-y0)/2,c0));
+  d.layers.forEach(L=>{if(igSkip(L))return;L.x=SW/2+(L.x-SW/2)*k;L.y=c1+(L.y-c0)*k;if(L.t==="title")L.s*=k;else if(L.w)L.w*=k})}
 function tplKeys(d){return[d.bg.type==="photo"&&d.bg.photo,...d.layers.filter(x=>x.t==="photo").map(x=>x.key)].filter(Boolean)}
 function phSlots(){const out=[];if(S.bg.type==="photo"&&S.bg.ph)out.push("bg");S.layers.forEach(x=>{if(x.t==="photo"&&x.ph&&!x.hidden)out.push(x)});return out}
 function syncSlot(){const b=$s("stSlot");if(!b)return;const n=phSlots().length;b.hidden=true; /* photos are added via the grey + on each slot */if(n)b.querySelector("span").textContent=n===1?"Add your photo":`Add your photos · ${n} to go`}
@@ -711,7 +716,7 @@ function render(ctx,W,H,o={}){PHUI=!!o.sel;
     const X=(B.dx-B.hw)*k-p,Y=(B.dy-B.hh)*k-p,w=B.hw*2*k+2*p,h=B.hh*2*k+2*p;ctx.lineWidth=1.5*(o.dpr||1);ctx.setLineDash([6*(o.dpr||1),5*(o.dpr||1)]);
     ctx.strokeStyle="rgba(0,0,0,.5)";ctx.strokeRect(X+1,Y+1,w,h);ctx.strokeStyle="#fff";ctx.strokeRect(X,Y,w,h);ctx.restore()}}
   if(o.guideX){ctx.save();ctx.strokeStyle="rgba(242,107,80,.95)";ctx.lineWidth=1.5*(o.dpr||1);ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.restore()}
-  if(o.safe){ctx.save();ctx.setLineDash([5*(o.dpr||1),6*(o.dpr||1)]);ctx.strokeStyle="rgba(246,233,215,.42)";ctx.lineWidth=1*(o.dpr||1);[.12,.8].forEach(f=>{ctx.beginPath();ctx.moveTo(0,H*f);ctx.lineTo(W,H*f);ctx.stroke()});ctx.restore()}
+  if(o.safe){ctx.save();ctx.setLineDash([5*(o.dpr||1),6*(o.dpr||1)]);ctx.strokeStyle="rgba(246,233,215,.42)";ctx.lineWidth=1*(o.dpr||1);[IG_T/SH,IG_B/SH].forEach(f=>{ctx.beginPath();ctx.moveTo(0,H*f);ctx.lineTo(W,H*f);ctx.stroke()});ctx.restore()}
   ctx.restore()}
 /* paper cut-out: an even, solid paper-white line around the person (the silhouette grown by r, in the cut-out's own pixels) */
 const PAPER=new WeakMap();
@@ -932,7 +937,12 @@ function grabber(){const ed=$s("storyEd");let d=null;
     if(h<130){ST.sheetH=0;el.style.height="";el.style.maxHeight="";if(ST.editing)finishEdit();else if(ST.picking)stopPick();else setTool(null);hapt();return}
     const snaps=[.4,.65,1].map(f=>Math.round(max()*f));ST.sheetH=snaps.reduce((a,b)=>Math.abs(b-h)<Math.abs(a-h)?b:a);hapt();placeGrab()};
   ed.addEventListener("pointerup",end);ed.addEventListener("pointercancel",end)}
-function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
+/* a re-render rebuilds the panel HTML: keep every sideways list (photos, colours, chips) where it was scrolled to */
+function renderPanel(){const p=$s("stPanel"),key=e=>e.className+"|"+(e.id||""),was=new Map(),tool=ST.tool;
+  if(p)p.querySelectorAll("*").forEach(e=>{if(e.scrollLeft>0){const k=key(e),a=was.get(k)||[];a.push(e.scrollLeft);was.set(k,a)}});
+  renderPanel0();if(!p||!was.size||ST.tool!==tool)return;const seen=new Map();
+  p.querySelectorAll("*").forEach(e=>{const k=key(e);if(!was.has(k))return;const i=seen.get(k)||0;seen.set(k,i+1);const v=was.get(k)[i];if(v)e.scrollLeft=v})}
+function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
   const ed=!!ST.editing;if(wide()&&!ed&&!ST.picking&&!ST.tool)ST.tool=ST.lastTool||"bg";$s("stEdit").dataset.g=toolGrp||"";$s("stEdit").hidden=!ed||(!wide()&&!toolGrp);$s("stEdTip").hidden=!ed||wide()||!!toolGrp;$s("stDockEdit").hidden=!ed;document.querySelector("#storyEd .sDockTools").hidden=ed;$s("stLib").hidden=!ST.picking;syncEmpty();
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
@@ -1155,7 +1165,19 @@ function onPro(){updTop();if(isPro()&&ST.pending&&ST.open){const m=ST.pending;ST
 const stkImgs=()=>Promise.all(Object.values(STK).filter(d=>d.img).map(d=>d.img.decode?d.img.decode().catch(()=>{}):null));
 async function tplShot(i,W=540){const t=sTpls()[i];if(!t)return null;const d=tplDoc(t);await stkImgs();await ensureFonts(STK_FONTS).catch(()=>{});stCache.clear();await Promise.all(tplKeys(d).map(k=>ensureImg(k).catch(()=>{})));await Promise.all(d.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})));
   const H=Math.round(W*SH/SW),cv=document.createElement("canvas");cv.width=W;cv.height=H;const keep=S;try{S=d;render(cv.getContext("2d"),W,H)}finally{S=keep}invalidate();return cv.toDataURL("image/jpeg",.9)}
-window.STORY={coach:()=>coach(),tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
+/* Instagram's profile bar (top) and reply bar (bottom) cover the story there: templates keep their design inside IG_T..IG_B.
+   Backgrounds are exempt: full-bleed and locked layout photos, overlays, edge textures and pattern text (igbg). */
+const IG_T=250,IG_B=1580,IG_EDGE=new Set(["knitband","ripband","glittertorn"]);
+function igSkip(L){if(L.hidden||L.t==="cut"||L.igbg)return true;if(L.t==="stk")return !!(STK[L.kind]&&(STK[L.kind].overlay||IG_EDGE.has(L.kind)));
+  if(L.t==="photo"){if(L.lock)return true;const B=photoBox(L);return B.W>=SW*.9&&B.H>=SH*.45}return false}
+function igYs(L){const B=bounds(L,1),a=(L.rot||0)*Math.PI/180,co=Math.cos(a),si=Math.sin(a),ys=[];for(const[px,py]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const qx=B.dx+px*B.hw,qy=B.dy+py*B.hh;ys.push(L.y+qx*si+qy*co)}return[Math.min(...ys),Math.max(...ys)]}
+async function igPrep(d){await ensureFonts(STK_FONTS).catch(()=>{});await Promise.all(d.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})))}
+/* test hooks: layers that reach into the bars, and each template's design extent (to bake IGFIT) */
+async function igAudit(){const out=[];for(const t of sTpls()){const d=tplDoc(t);await igPrep(d);
+    for(const L of d.layers){if(igSkip(L))continue;let y;try{y=igYs(L)}catch(e){continue}if(y[0]<IG_T-2||y[1]>IG_B+2)out.push({tpl:t.id,t:L.t,what:L.t==="title"?(L.d.layers[0]||{}).text:L.t==="stk"?L.kind:L.key,y0:Math.round(y[0]),y1:Math.round(y[1])})}}return out}
+async function igExtents(){const out={};for(const t of storyTemplates()){const d=tplDoc(t,true);await igPrep(d);let y0=1e9,y1=-1e9;
+    for(const L of d.layers){if(igSkip(L))continue;let y;try{y=igYs(L)}catch(e){continue}y0=Math.min(y0,y[0]);y1=Math.max(y1,y[1])}if(y1>y0)out[t.id]=[Math.round(y0),Math.round(y1)]}return out}
+window.STORY={igAudit,igExtents,coach:()=>coach(),tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
   stkPreview(kind,w){const L=newStk(kind);L.id="pv_"+kind;const t=stkBitmap(L,w);return t&&t.c},
   sheet(cat,bg){return ensureFonts(STK_FONTS).then(()=>{const ks=cat?stkOf(cat):STK_ORDER,cols=4,cw=300,c=document.createElement("canvas");c.width=cols*cw;c.height=Math.ceil(ks.length/cols)*cw;const x=c.getContext("2d");x.fillStyle=bg||"#7a5a40";x.fillRect(0,0,c.width,c.height);
     ks.forEach((k,i)=>{const L=newStk(k),d=STK[k],W=200,H=W*d.r,sc=Math.min(1,240/H);x.save();x.translate((i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw/2-10);x.scale(sc,sc);x.rotate((L.rot||0)*Math.PI/180);if(L.shadow){x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=12;x.shadowOffsetY=5}const t=document.createElement("canvas");t.width=W;t.height=H;d.draw(t.getContext("2d"),W,H,L);x.drawImage(t,-W/2,-H/2);x.restore();x.fillStyle="#fff";x.font="14px sans-serif";x.textAlign="center";x.fillText(d.name,(i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw-8)});return c.toDataURL("image/png")})}};
