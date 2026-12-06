@@ -272,6 +272,23 @@ html.storyOpen .shell{visibility:hidden}
 
 /* iPad: 20pt layout margin */
 @media (min-aspect-ratio: 1/1) and (min-width: 1024px){.storyEd{--m:20px}}
+/* wide (Duo open, iPad): same full-screen layout as Typo Templates. Story edge to edge on the left at full height, the panel full height on the right with a hairline, no cards */
+@media (min-aspect-ratio: 1/1), (min-width: 900px){
+  .storyEd{padding:0;column-gap:0;background:#000;
+    grid-template-columns:min(calc(100vh * .5625),calc(100% - 380px)) minmax(0,1fr)}
+  @supports (height:100dvh){.storyEd{grid-template-columns:min(calc(100dvh * .5625),calc(100% - 380px)) minmax(0,1fr)}}
+  .storyEd #stCanvas{border-radius:0;box-shadow:none}
+  .storyEd .sSide{border-radius:0;border:0;border-left:1px solid var(--line);background:var(--panel);gap:10px;
+    padding:calc(max(var(--sat),8px) + 4px) calc(12px + var(--sar)) 0 12px}
+  /* tools as Typo's bottom tab bar: flush, hairline on top, icon + label in a row, active in accent */
+  .storyEd .sDock.sGlass{height:calc(48px + var(--sab));margin:0 calc(-12px - var(--sar)) 0 -12px;padding:0 var(--sar) var(--sab) 0;border-radius:0;gap:0;
+    background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:0!important;border-top:1px solid var(--line)!important;box-shadow:none}
+  .storyEd .sDock button{flex-direction:row;gap:6px;border-radius:0;font-size:13px!important;letter-spacing:0}
+  .storyEd .sDock button svg{width:20px;height:20px}
+  .storyEd .sDock button.on{background:transparent!important;color:var(--accent)!important}
+  .storyEd .sDone{border-radius:0;flex-basis:88px!important}
+}
+@media (min-aspect-ratio: 1/1), (min-width: 900px){@container sdock (max-width: 600px){.storyEd .sDock button{flex-direction:column;gap:3px;font-size:10.5px!important}}}
 /* welcome sheet, Apple "What's New" style: large title, icon rows, one full-width button. A sheet from the bottom on iPhone, a centred card on Duo open / iPad */
 .sWelcome{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .35s}
 .sWelcome.in{background:rgba(0,0,0,.45)}
