@@ -12,7 +12,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=4">
-<link rel="stylesheet" href="/fonts/fonts.css?v=3">
+<link rel="stylesheet" href="/fonts/fonts.css?v=4">
 <style>
 :root{
   --bg:#120d0a; --panel:#1f1712; --panel2:#2a2019; --line:#3a2c22; --text:#f6ece0; --muted:#b39d89;
@@ -981,6 +981,7 @@ const FONTS = [
   {n:"Courier Prime",g:"Typewriter",w:[400,700]},
   {n:"Permanent Marker",g:"Handwritten",w:[400]},
   {n:"Caveat Brush",g:"Handwritten",w:[400]},
+  {n:"Nanum Brush Script",g:"Handwritten",w:[400]},
 ];
 const FONT_BY = Object.fromEntries(FONTS.map(f=>[f.n,f]));
 const FONT_CSS={}; // family -> promise that resolves when its stylesheet has loaded
@@ -1870,7 +1871,7 @@ function drawLayersRaw(ctx,d,s,Cx,Cy,opts={}){
       const lines=[];txt.split("\n").forEach(par=>{const words=par.split(/ +/).filter(Boolean);if(!words.length){lines.push({w:[],last:true});return}
         let cur=[];words.forEach(w=>{const test=[...cur,w].join(" ");if(cur.length&&ctx.measureText(test).width>W){lines.push({w:cur,last:false});cur=[w]}else cur.push(w)});lines.push({w:cur,last:true})});
       const asc=px*.72,H=(lines.length-1)*lh+px;let y=-H/2+asc;shadowOn();
-      const paint=(t2,x,yy)=>{if(Ly.style==="outline"){ctx.lineWidth=Math.max(1,px*.035);ctx.lineJoin="round";ctx.strokeText(t2,x,yy)}else ctx.fillText(t2,x,yy)};
+      const paint=(t2,x,yy)=>{if(Ly.style==="outline"){ctx.lineWidth=Math.max(1,px*.035);ctx.lineJoin="round";ctx.strokeText(t2,x,yy)}else{if(Ly.bolder){ctx.save();ctx.lineWidth=px*Ly.bolder;ctx.lineJoin="round";ctx.strokeStyle=ctx.fillStyle;ctx.strokeText(t2,x,yy);ctx.restore()}ctx.fillText(t2,x,yy)}};
       lines.forEach(L2=>{const str=L2.w.join(" "),w=ctx.measureText(str).width;
         if(Ly.align==="justify"&&!L2.last&&L2.w.length>1){const ws=L2.w.map(x=>ctx.measureText(x).width),gap=(W-ws.reduce((a,c)=>a+c,0))/(L2.w.length-1);let x=-W/2;L2.w.forEach((wd,k)=>{paint(wd,x,y);x+=ws[k]+gap})}
         else{const x=Ly.align==="left"||Ly.align==="justify"?-W/2:Ly.align==="right"?W/2-w:-w/2;paint(str,x,y)}
@@ -1902,12 +1903,19 @@ function drawLayersRaw(ctx,d,s,Cx,Cy,opts={}){
         each((g,x,y)=>{ctx.strokeText(g,x,y);ctx.fillText(g,x,y)});ctx.restore();
       }
       shadowOn();
-      each((g,x,y)=>{if(multi){ctx.fillStyle=ctx.strokeStyle=multi[gi%multi.length]}if(Ly.style==="outline"){ctx.lineWidth=Math.max(1,px*.035);ctx.lineJoin="round";ctx.strokeText(g,x,y)}else ctx.fillText(g,x,y)});
+      each((g,x,y)=>{if(multi){ctx.fillStyle=ctx.strokeStyle=multi[gi%multi.length]}if(Ly.style==="outline"){ctx.lineWidth=Math.max(1,px*.035);ctx.lineJoin="round";ctx.strokeText(g,x,y)}else{if(Ly.bolder){ctx.save();ctx.lineWidth=px*Ly.bolder;ctx.lineJoin="round";ctx.strokeStyle=ctx.fillStyle;ctx.strokeText(g,x,y);ctx.restore()}ctx.fillText(g,x,y)}});
     }
     boxes.push({l:l/s,r:r/s,t:t/s,b:b/s});
     if(opts.sel===i)selBox={x:Cx+Ly.x*s,y:Cy+Ly.y*s,rot,l,r,t,b};
     ctx.restore();
   });
+  if(d.brush){ // dry brush: erased bristle streaks along the writing direction
+    const rnd=rng32(hashStr((d.id||d.name)+"b")),n=Math.round(d.brush*1400),a0=(d.brushAngle||-10)*Math.PI/180;
+    ctx.save();ctx.globalCompositeOperation="destination-out";ctx.strokeStyle="#000";ctx.lineCap="round";
+    for(let k=0;k<n;k++){const x=Cx+(rnd()*1700-850)*s,y=Cy+(rnd()*1500-750)*s,len=(30+rnd()*170)*s,a=a0+(rnd()-.5)*.12;
+      ctx.globalAlpha=.25+rnd()*.6;ctx.lineWidth=(.35+rnd()*rnd()*2.2)*s;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);ctx.stroke()}
+    ctx.restore();
+  }
   if(d.texture){ // gedrukte / verweerde textuur
     const rnd=rng32(hashStr(d.id||d.name)),n=Math.round(d.texture*90);
     ctx.save();ctx.globalCompositeOperation="destination-out";ctx.fillStyle="#000";
@@ -2861,7 +2869,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=9").then(()=>add("/story.js?v=39")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=9").then(()=>add("/story.js?v=40")).then(storyFirst)}
 </script>
 </body>
 </html>
