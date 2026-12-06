@@ -77,6 +77,8 @@ function flake(x,cx,cy,s,col,lw){x.save();x.strokeStyle=col;x.lineWidth=lw;x.lin
   [1,-1].forEach(k=>{const px=cx+Math.cos(a)*s*.6*k,py=cy+Math.sin(a)*s*.6*k;[.6,-.6].forEach(b=>{x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a+b+(k<0?PI:0))*s*.28,py+Math.sin(a+b+(k<0?PI:0))*s*.28);x.stroke()})})}x.restore()}
 function bars(x,X,Y,W,H,seed,col){const r=rnd(seed);let px=X;x.fillStyle=col;while(px<X+W){const w=(1+Math.floor(r()*3.2))*W/95;if(r()>.42)x.fillRect(px,Y,Math.min(w,X+W-px),H);px+=w+W/95*(1+Math.floor(r()*2))}}
 const seedOf=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%2147483646+1;
+/* photo-real camera body (Quinten's own mockup), with a transparent screen */
+const CAM=new Image();CAM.decoding="async";CAM.src="/img/digicam.webp?v=1";
 const NEW={
 /* ======================= NEW YEAR & PARTY (used by the New Year and Christmas templates) ======================= */
 cutword:{name:"Cut-out word",cat:"travel",r:.3,w:.5,paper:"#FBFAF5",ink:"#151413",f:{text:"cheers to"},big:[],rot:-4,
@@ -90,35 +92,17 @@ cutword:{name:"Cut-out word",cat:"travel",r:.3,w:.5,paper:"#FBFAF5",ink:"#151413
     // printed type: slightly warm black, sat a hair low like a magazine cut-out
     x.fillStyle=L.ink;T(x,String(L.f.text||""),p=>`400 ${p}px "Anton", sans-serif`,H*.78,W/2,H*.56,W*.9);
     x.save();x.globalCompositeOperation="source-atop";for(let k=0;k<900;k++){x.fillStyle="rgba(255,255,255,.08)";x.fillRect(r()*W,r()*H,.3*u,.3*u)}x.restore()}},
-digicam:{name:"Digital camera",cat:"travel",r:.66,w:.56,paper:"#C3C7CC",ink:"#2B2E33",f:{date:"31 12 2026  23:59"},big:[],rot:0,
-  draw(x,W,H,L){const u=W/100,v=H/100,r=rnd(31);
-    // body: brushed aluminium with a rounded edge (light top-left, shade bottom-right)
-    x.save();x.beginPath();RR(x,0,0,W,H,8*u);x.clip();
-    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mix(L.paper,"#FFFFFF",.55));g.addColorStop(.18,mix(L.paper,"#FFFFFF",.2));g.addColorStop(.6,L.paper);g.addColorStop(1,mix(L.paper,"#000000",.3));x.fillStyle=g;x.fillRect(0,0,W,H);
-    for(let k=0;k<H;k+=.35*u){x.fillStyle=`rgba(255,255,255,${.04+r()*.06})`;x.fillRect(0,k,W,.12*u)}                       // brushed lines
-    const edge=x.createLinearGradient(0,0,W,0);edge.addColorStop(0,"rgba(255,255,255,.35)");edge.addColorStop(.05,"rgba(255,255,255,0)");edge.addColorStop(.95,"rgba(0,0,0,0)");edge.addColorStop(1,"rgba(0,0,0,.25)");x.fillStyle=edge;x.fillRect(0,0,W,H);
-    x.restore();x.strokeStyle="rgba(0,0,0,.25)";x.lineWidth=.4*u;x.beginPath();RR(x,.2*u,.2*u,W-.4*u,H-.4*u,7.8*u);x.stroke();
-    // screen bezel (glossy black), then a hole so the photo under the camera shows
-    const sx=5*u,sy=12*v,sw=61*u,sh=76*v;x.beginPath();RR(x,sx-2.4*u,sy-2.4*u,sw+4.8*u,sh+4.8*u,3.4*u);const bz=x.createLinearGradient(0,sy,0,sy+sh);bz.addColorStop(0,"#2A2D31");bz.addColorStop(1,"#0B0C0E");x.fillStyle=bz;x.fill();
-    hole(x,()=>RR(x,sx,sy,sw,sh,1.2*u));
-    // on-screen display: battery, mode, date stamp, focus brackets (drawn over your photo)
-    x.save();x.beginPath();RR(x,sx,sy,sw,sh,1.2*u);x.clip();
-    const gl=x.createLinearGradient(sx,sy,sx+sw*.7,sy+sh);gl.addColorStop(0,"rgba(255,255,255,.22)");gl.addColorStop(.35,"rgba(255,255,255,.04)");gl.addColorStop(.36,"rgba(255,255,255,0)");x.fillStyle=gl;x.fillRect(sx,sy,sw,sh);
-    x.fillStyle="#FFFFFF";x.strokeStyle="#FFFFFF";x.lineWidth=.45*u;x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=.8*u;
-    x.strokeRect(sx+sw-9*u,sy+3*v,6*u,3*v);x.fillRect(sx+sw-3*u,sy+3.9*v,.7*u,1.2*v);x.fillRect(sx+sw-8.3*u,sy+3.7*v,4.6*u,1.6*v);                 // battery
-    x.font=`600 ${2.5*u}px "DM Mono", monospace`;x.textBaseline="top";x.textAlign="left";x.fillText("AUTO  4:3",sx+2.5*u,sy+3*v);
-    x.fillStyle="#FFB347";x.textAlign="right";x.textBaseline="bottom";x.font=`500 ${2.7*u}px "DM Mono", monospace`;x.fillText(String(L.f.date||""),sx+sw-2.5*u,sy+sh-3*v);
-    const fb=(cx,cy,a)=>{x.beginPath();x.moveTo(cx+a*3*u,cy);x.lineTo(cx,cy);x.lineTo(cx,cy+3*u*(cy<sy+sh/2?1:-1));x.stroke()};x.strokeStyle="rgba(255,255,255,.85)";
-    const fx0=sx+sw*.36,fx1=sx+sw*.64,fy0=sy+sh*.34,fy1=sy+sh*.66;fb(fx0,fy0,1);fb(fx1,fy0,-1);fb(fx0,fy1,1);fb(fx1,fy1,-1);x.restore();
-    // controls: mode dial, four buttons, d-pad with OK button, tiny labels
-    const knob=(cx,cy,R,top)=>{x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=1.4*u;x.shadowOffsetY=.6*u;x.beginPath();x.arc(cx,cy,R,0,7);const kg=x.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);kg.addColorStop(0,top||"#FAFBFC");kg.addColorStop(.7,"#B9BEC4");kg.addColorStop(1,"#8E949B");x.fillStyle=kg;x.fill();x.restore();x.strokeStyle="rgba(0,0,0,.25)";x.lineWidth=.35*u;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke()};
-    knob(84*u,23*v,10.5*u);x.fillStyle="#3A3E44";x.font=`700 ${2*u}px "DM Sans", sans-serif`;x.textAlign="center";x.textBaseline="middle";
-    ["P","A","S","M","SCN","♪","◐","▣"].forEach((c,k)=>{const a=-PI/2+k/8*PI*2;x.fillText(c,84*u+Math.cos(a)*7.2*u,23*v+Math.sin(a)*7.2*u)});x.fillStyle="#E5484D";x.beginPath();x.arc(84*u,23*v,1.3*u,0,7);x.fill();
-    [[73*u,46*v],[80*u,46*v],[73*u,55*v],[80*u,55*v]].forEach(([bx,by])=>knob(bx,by,1.6*u,"#6B7077"));
-    knob(84*u,75*v,11.5*u);x.strokeStyle="rgba(0,0,0,.18)";x.lineWidth=.3*u;x.beginPath();x.arc(84*u,75*v,8.5*u,0,7);x.stroke();knob(84*u,75*v,4.6*u,"#EEF0F2");
-    x.fillStyle="#4A4E55";[[0,-1],[0,1],[-1,0],[1,0]].forEach(([a,b])=>{x.beginPath();x.arc(84*u+a*6.6*u,75*v+b*6.6*u,.6*u,0,7);x.fill()});
-    x.fillStyle="#3A3E44";x.font=`700 ${2.3*u}px "DM Sans", sans-serif`;x.fillText("DISP",93*u,46*v);x.fillText("MENU",72*u,93*v);x.fillText("OK",84*u,75*v);
-    x.fillStyle="rgba(0,0,0,.35)";x.fillRect(70*u,4*v,6*u,.8*v);x.fillStyle="#7CD67C";x.beginPath();x.arc(66.5*u,4.4*v,.7*u,0,7);x.fill()}},
+digicam:{name:"Digital camera",cat:"travel",r:909/1400,w:.6,paper:"#C3C7CC",ink:"#FFFFFF",f:{date:"31 12 2026  23:59"},big:[],rot:0,img:CAM,
+  draw(x,W,H,L){if(CAM.complete&&CAM.naturalWidth)x.drawImage(CAM,0,0,W,H);const u=W/100,sx=.0852*W,sy=.1653*H,sw=(.669-.0852)*W,sh=(.8542-.1653)*H;
+    // on-screen display over your photo: glare, battery, mode, focus brackets, date stamp
+    x.save();x.beginPath();RR(x,sx,sy,sw,sh,1*u);x.clip();
+    const gl=x.createLinearGradient(sx,sy,sx+sw*.75,sy+sh);gl.addColorStop(0,"rgba(255,255,255,.18)");gl.addColorStop(.4,"rgba(255,255,255,.03)");gl.addColorStop(.41,"rgba(255,255,255,0)");x.fillStyle=gl;x.fillRect(sx,sy,sw,sh);
+    x.fillStyle=x.strokeStyle="#FFFFFF";x.lineWidth=.35*u;x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=.7*u;
+    x.strokeRect(sx+sw-8.5*u,sy+2.8*u,5.6*u,2.8*u);x.fillRect(sx+sw-2.9*u,sy+3.6*u,.6*u,1.2*u);x.fillRect(sx+sw-7.9*u,sy+3.3*u,4.2*u,1.8*u);
+    x.font=`600 ${2.3*u}px "DM Mono", monospace`;x.textBaseline="top";x.textAlign="left";x.fillText("AUTO  4:3",sx+2.4*u,sy+2.8*u);
+    x.fillStyle="#FFB347";x.textAlign="right";x.textBaseline="bottom";x.font=`500 ${2.5*u}px "DM Mono", monospace`;x.fillText(String(L.f.date||""),sx+sw-2.4*u,sy+sh-2.4*u);
+    const fx0=sx+sw*.37,fx1=sx+sw*.63,fy0=sy+sh*.35,fy1=sy+sh*.65,k=2.6*u;x.strokeStyle="rgba(255,255,255,.85)";
+    x.beginPath();x.moveTo(fx0,fy0+k);x.lineTo(fx0,fy0);x.lineTo(fx0+k,fy0);x.moveTo(fx1-k,fy0);x.lineTo(fx1,fy0);x.lineTo(fx1,fy0+k);x.moveTo(fx0,fy1-k);x.lineTo(fx0,fy1);x.lineTo(fx0+k,fy1);x.moveTo(fx1-k,fy1);x.lineTo(fx1,fy1);x.lineTo(fx1,fy1-k);x.stroke();x.restore()}},
 partystars:{name:"Party stars",overlay:true,cat:"travel",r:1920/1080,w:1,paper:"#B48CF0",ink:"#F2A6D6",f:{},big:[],rot:0,noShadow:true,
   draw(x,W,H,L){const r=rnd(2027),u=W/100,cols=["#B793F5","#F29AC9","#8FE3B5","#F6D36B","#9FD3F7","#E86AA8"];
     for(let i=0;i<17;i++){const cx=r()*W,cy=r()*H,R=(1.8+r()*2.4)*u,c=cols[i%cols.length];x.save();x.translate(cx,cy);x.rotate(r()*PI);

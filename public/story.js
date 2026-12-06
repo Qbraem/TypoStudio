@@ -329,7 +329,7 @@ const STK_ORDER=Object.keys(STK);const stkOf=c=>STK_ORDER.filter(k=>STK[k].cat==
 const STK_FIELDS={left:"Top left",right:"Top right",side:"Side",side2:"Side 2",sub:"Small line",l:"Left letter",r:"Right letter",t1:"Line 1",t2:"Line 2",to:"Address",from:"From",ring:"Ring text",mono:"Monogram",val:"Value",top:"Top line",title:"Title",bottom:"Bottom lines",text:"Text",sign:"Signature",label:"Label",date:"Date",code:"Number",hello:"Greeting",place:"Place",msg:"Message",t1:"Time 1",t2:"Time 2",t3:"Time 3",d1:"Day 1",d2:"Day 2",d3:"Day 3"};
 function newStk(kind){const k=STK[kind];return{id:uidS(),t:"stk",kind,x:SW/2,y:SH*.5,w:SW*k.w,rot:k.rot!=null?k.rot:kind==="tape"?-8:kind==="frame"?0:-3,paper:k.paper,ink:k.ink,f:clone(k.f),shadow:!k.noShadow&&kind!=="postmark"&&kind!=="tape",hidden:false}}
 const stCache=new Map();const STM=.1; // margin around a sticker canvas (room for shadows & postmarks)
-function stkBitmap(L,pxW){stkFonts();const def=STK[L.kind];if(!def)return null;const key=JSON.stringify([L.kind,L.paper,L.ink,L.f])+"|"+Math.round(pxW);let t=stCache.get(L.id);if(t&&t.key===key)return t;if(ST.gesture&&t)return t;
+function stkBitmap(L,pxW){stkFonts();const def=STK[L.kind];if(!def)return null;if(def.img&&!(def.img.complete&&def.img.naturalWidth)){if(!def.img._w){def.img._w=1;def.img.addEventListener("load",()=>{stCache.clear();draw()})}return null}const key=JSON.stringify([L.kind,L.paper,L.ink,L.f])+"|"+Math.round(pxW);let t=stCache.get(L.id);if(t&&t.key===key)return t;if(ST.gesture&&t)return t;
   const W=Math.max(8,Math.round(pxW)),H=Math.round(W*def.r),m=Math.round(W*STM),c=document.createElement("canvas");c.width=W+2*m;c.height=H+2*m;const x=c.getContext("2d");x.translate(m,m);try{def.draw(x,W,H,L)}catch(e){}
   t={key,c,W,H,m};stCache.set(L.id,t);return t}
 function drawStk(x,L,k){const t=stkBitmap(L,L.w*k);if(!t)return;const f=L.w*k/t.W;if(L.shadow){x.shadowColor="rgba(0,0,0,.14)";x.shadowBlur=14*k;x.shadowOffsetY=3*k}
@@ -495,7 +495,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"ncheers",grp:"ny",name:"Cheers to "+NY_Y,bg:{type:"color",color:"#2A1F1D",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     P("b:xmas",SW/2,470,SW,{aspect:"1080:940",lock:true}),
     K("partystars",SW/2,SH/2,1,{shadow:false}),
-    P("b:golden",462,1480,430,{aspect:"430:345",lock:true}),K("digicam",562,1480,.64,{rot:0,shadow:true}),
+    P("b:golden",457,1495,422,{aspect:"422:325",lock:true}),K("digicam",545,1490,.66,{rot:0,shadow:true,f:{date:`31 12 ${NY_Y-1}  23:59`}}),
     K("cutword",310,770,.46,{f:{text:"cheers to"},rot:-6,shadow:true}),K("cutword",300,955,.5,{f:{text:String(NY_Y)},rot:-2,shadow:true}),
     K("cutword",735,1030,.56,{f:{text:"new year's eve"},rot:3,shadow:true}),K("cutword",300,1185,.42,{f:{text:"memories"},rot:-5,shadow:true})]},
   {id:"nposter",grp:"ny",name:"NYE poster",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.32,phy:.8},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
@@ -639,7 +639,7 @@ function buildOwn(){const had=S.layers.length||S.bg.type==="photo";snapS();S=bla
   toast(had?"Empty story · tap ↶ to get yours back":"Add a backdrop, photos and text below")}
 async function applyTpl(i){const t=sTpls()[i];if(!t)return;
   const had=(S.layers.length||S.bg.type==="photo")&&!S.tpl;snapS();S=tplDoc(t);ST.sel=null;invalidate();if(!wide())ST.tool=null;
-  await Promise.all(tplKeys(S).map(k=>ensureImg(k).catch(()=>{})).concat([ensureFonts(STK_FONTS).catch(()=>{})]));await Promise.all(S.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})));
+  await Promise.all(tplKeys(S).map(k=>ensureImg(k).catch(()=>{})).concat([ensureFonts(STK_FONTS).catch(()=>{}),stkImgs()]));await Promise.all(S.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})));
   changed();renderPanel();if(had)toast("Template added · tap ↶ to get your story back");
   const b=$s("stSlot");if(b){b.classList.remove("nudge");void b.offsetWidth;b.classList.add("nudge")}}
 const TPL_PREV=new Map();
@@ -1124,7 +1124,8 @@ function coach(){if($s("stCoach"))return;
 function close(){stopEdit();stopPick();hide();persist();hapt()}
 function onPro(){updTop();if(isPro()&&ST.pending&&ST.open){const m=ST.pending;ST.pending=null;setTimeout(()=>exportStory(m),450)}}
 
-async function tplShot(i,W=540){const t=sTpls()[i];if(!t)return null;const d=tplDoc(t);await ensureFonts(STK_FONTS).catch(()=>{});stCache.clear();await Promise.all(tplKeys(d).map(k=>ensureImg(k).catch(()=>{})));await Promise.all(d.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})));
+const stkImgs=()=>Promise.all(Object.values(STK).filter(d=>d.img).map(d=>d.img.decode?d.img.decode().catch(()=>{}):null));
+async function tplShot(i,W=540){const t=sTpls()[i];if(!t)return null;const d=tplDoc(t);await stkImgs();await ensureFonts(STK_FONTS).catch(()=>{});stCache.clear();await Promise.all(tplKeys(d).map(k=>ensureImg(k).catch(()=>{})));await Promise.all(d.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})));
   const H=Math.round(W*SH/SW),cv=document.createElement("canvas");cv.width=W;cv.height=H;const keep=S;try{S=d;render(cv.getContext("2d"),W,H)}finally{S=keep}invalidate();return cv.toDataURL("image/jpeg",.9)}
 window.STORY={coach:()=>coach(),tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
   stkPreview(kind,w){const L=newStk(kind);L.id="pv_"+kind;const t=stkBitmap(L,w);return t&&t.c},
