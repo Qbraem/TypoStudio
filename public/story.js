@@ -677,8 +677,8 @@ function placeChrome(cw,ch,dpr){const L=selL(),del=$s("stDel"),mini=$s("stMini")
   // floating mini toolbar: just above the dock (iPhone / cover screen) or at the top of the canvas (Duo open)
   renderMini(L);const panelOpen=!!ST.tool&&!wide();mini.hidden=ST.gesture||panelOpen;if(mini.hidden)return;
   const mh=mini.offsetHeight||46,mw=mini.offsetWidth||220,box=$s("stCanvasBox").getBoundingClientRect();
-  let my=wide()?8:10;if(!wide()){const d=$s("stDock").getBoundingClientRect();my=Math.min(ch-mh-10,d.top-box.top-mh-12)}
-  mini.style.top=my+"px";mini.style.left=(wide()?cw-mw-8:clamp((cw-mw)/2,6,cw-mw-6))+"px"}
+  let my=10;if(!wide()){const d=$s("stDock").getBoundingClientRect();my=Math.min(ch-mh-10,d.top-box.top-mh-12)}
+  mini.style.top=my+"px";mini.style.left=clamp((cw-mw)/2,6,cw-mw-6)+"px"}
 
 /* ---------- lines inside a title (while editing it) ---------- */
 function toDesign(L,px,py){const a=-(L.rot||0)*Math.PI/180,dx=px-L.x,dy=py-L.y,u=L.s*SW/FRAME;return{x:(dx*Math.cos(a)-dy*Math.sin(a))/u,y:(dx*Math.sin(a)+dy*Math.cos(a))/u}}
@@ -737,8 +737,6 @@ function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:
   cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
   cv.addEventListener("wheel",e=>{const L=selL();if(!L){if(!bgSource())return;e.preventDefault();S.bg.z=clamp((S.bg.z||1)*Math.exp(-e.deltaY*.0015),1,5);draw();clearTimeout(ST.wt);ST.wt=setTimeout(()=>{clampBg();changed()},300);return}e.preventDefault();const f=Math.exp(-e.deltaY*.0015);if(L.t!=="title")L.w=clamp(L.w*f,SW*.08,SW*2.2);else L.s=clamp(L.s*f,.12,3.2);draw();clearTimeout(ST.wt);ST.wt=setTimeout(()=>changed(),300)},{passive:false})}
 
-const RAIL_IC={typo:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 8 6l5 12M5 14h6M15 18v-5a3 3 0 0 1 6 0v5M21 15.5c-1-.6-3-.7-4 .2"/></svg>',
-  story:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9 8h6M9 11.5h4"/></svg>'};
 /* ---------- UI ---------- */
 function build(){if($s("storyEd"))return;
   const el=document.createElement("div");el.className="storyEd hidden";el.id="storyEd";el.setAttribute("role","dialog");el.setAttribute("aria-label","Story editor");
@@ -747,12 +745,11 @@ function build(){if($s("storyEd"))return;
     <button class="sDel" id="stDel" hidden aria-label="Delete layer"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
     <div class="sMini" id="stMini" hidden role="toolbar" aria-label="Layer tools"></div>
     <button class="sSlotBtn" id="stSlot" hidden>${svg("plus",2.4)}<span>Add your photo</span></button>
-    <div class="sRail" id="stRail" hidden><div class="sRailCap" id="stRailTop"></div></div>
     <button class="sEmpty" id="stEmpty" hidden><span class="sEmptyIc">${svg("photo",1.7)}</span><b>Add your photo</b><small>It fills your whole story, just like in Instagram</small></button>
   </div></div></div>
   <div class="sSide">
     <header class="sTop">
-      <div class="sSeg sGlass" role="tablist" aria-label="Mode"><button role="tab" aria-selected="false" id="stToSticker" aria-label="Typo Templates">${RAIL_IC.typo}<span class="lg">Typo Templates</span><span class="sm">Typo</span></button><button role="tab" aria-selected="true" class="on" aria-label="Story Builder">${RAIL_IC.story}<span class="lg">Story Builder</span><span class="sm">Story</span></button></div>
+      <div class="sSeg sGlass" role="tablist" aria-label="Mode"><button role="tab" aria-selected="false" id="stToSticker"><span class="lg">Typo Templates</span><span class="sm">Typo</span></button><button role="tab" aria-selected="true" class="on"><span class="lg">Story Builder</span><span class="sm">Story</span></button></div>
       <span class="sFlex"></span>
       <button class="sBtn sGlass" id="stUndo" aria-label="Undo" disabled>${svg("undo",2.1)}</button>
       <button class="sSave" id="stSave" aria-label="Save story">${svg("down",2.2)}<span class="sSaveL">Save</span><i class="sLock" id="stLock">${svg("lock",2.6)}</i></button>
@@ -779,15 +776,8 @@ function build(){if($s("storyEd"))return;
   $s("stPanel").addEventListener("click",panelClick);$s("stPanel").addEventListener("input",panelInput);$s("stPanel").addEventListener("change",panelChange);
   gestures();grabber();
   if(window.ResizeObserver)new ResizeObserver(()=>draw()).observe($s("stCanvasWrap"));
-  $s("stRail").addEventListener("pointerdown",e=>e.stopPropagation());
-  placeRail();
-  WIDE.addEventListener&&WIDE.addEventListener("change",()=>{placeRail();if(ST.open){if(wide()&&!ST.tool)ST.tool="bg";renderPanel();draw()}});
+  WIDE.addEventListener&&WIDE.addEventListener("change",()=>{if(ST.open){if(wide()&&!ST.tool)ST.tool="bg";renderPanel();draw()}});
 }
-/* Duo open / iPad: the mode switch, undo and tools float in a slim rail on the story's left edge (like Apple's Duo apps).
-   iPhone: they go back to the top row and the dock at the bottom. */
-function placeRail(){const rail=$s("stRail"),top=$s("stRailTop"),seg=document.querySelector("#storyEd .sSeg"),undo=$s("stUndo"),dock=$s("stDock"),hd=document.querySelector("#storyEd .sTop"),side=document.querySelector("#storyEd .sSide");if(!rail||!seg)return;
-  if(wide()){top.append(seg,undo);rail.append(dock);rail.hidden=false}
-  else{hd.prepend(seg);hd.insertBefore(undo,$s("stSave"));side.append(dock);rail.hidden=true}}
 const wide=()=>WIDE.matches;
 function updTop(){if(!$s("stUndo"))return;$s("stUndo").disabled=ST.editing?!hist.length:!ST.hist.length;$s("stLock").hidden=canUse()}
 function syncEmpty(){syncSlot();const e=$s("stEmpty");if(e)e.hidden=!!bgSource()||S.layers.some(L=>L.t==="photo")||S.bg.type!=="gradient"||!!ST.editing}
