@@ -482,10 +482,10 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     Object.assign(T(D("tw2","Story","Wish side",[L("merry christmas to us","Great Vibes",104,0,0)],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),975,1470,1),{rot:-90}),T(D("tw3","Story","Wish year",[L("CHRISTMAS 2026","Inter Tight",26,0,0,{weight:800,spacing:14})],{colors:{main:"#D9A9A2",accent:"#D9A9A2"}}),SW/2,1880,1)]},
   {id:"xwall",grp:"xmas",name:"Script wall",bg:{type:"color",color:"#ECEAE6",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     T(D("tl1","Story","Script wall",[L("Christmas","Nanum Brush Script",380,-40,-860,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,250,-655,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-70,-450,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,240,-245,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-60,-40,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,260,165,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-50,370,{rotate:-11,bolder:.012}),L("merry","Nanum Brush Script",380,250,575,{rotate:-11,bolder:.012}),L("Christmas","Nanum Brush Script",380,-40,780,{rotate:-11,bolder:.012})],{colors:{main:"#8E1A1D",accent:"#8E1A1D"},brush:.85,brushAngle:-11}),SW/2,930,1.08),
-    P("b:xmas",360,225,490,{frame:"polaroid",aspect:"4:3",rot:-1.5,shadow:true}),K("tape",250,-8,.25,{rot:-2,shadow:false}),
-    P("b:coffee3",875,1060,430,{frame:"polaroid",aspect:"1:1",rot:2.5,shadow:true}),K("tape",885,835,.24,{rot:3,shadow:false}),
-    P("b:golden",225,1470,430,{frame:"polaroid",aspect:"1:1",rot:-2,shadow:true}),K("tape",225,1245,.24,{rot:-3,shadow:false}),
-    K("darknote",700,1740,.6,{rot:0})]},
+    P("b:xmas",375,250,560,{frame:"polaroid",aspect:"4:3",rot:-1.5,shadow:true}),K("tape",250,-10,.27,{rot:-2,shadow:false}),
+    P("b:coffee3",850,1060,500,{frame:"polaroid",aspect:"1:1",rot:2.5,shadow:true}),K("tape",860,795,.26,{rot:3,shadow:false}),
+    P("b:golden",250,1450,500,{frame:"polaroid",aspect:"1:1",rot:-2,shadow:true}),K("tape",250,1185,.26,{rot:-3,shadow:false}),
+    K("darknote",745,1760,.56,{rot:1})]},
   {id:"xstrip",grp:"xmas",name:"Our December",bg:{type:"color",color:"#A7432C",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     T(D("ts1","Story","Strip label",[L("HOME FOR CHRISTMAS","Inter Tight",30,0,0,{weight:800,spacing:14})],{colors:{main:"#F6E7D8",accent:"#F6E7D8"}}),300,250,1),T(D("ts1b","Story","Strip year",[L("No. 24","Newsreader",46,0,0,{italic:true})],{colors:{main:"#F6E7D8",accent:"#F6E7D8"}}),930,250,1),
     P("b:xmas",190,760,340,{aspect:"340:560",lock:true}),P("b:coffee3",540,760,340,{aspect:"340:560",lock:true}),P("b:golden",890,760,340,{aspect:"340:560",lock:true}),
