@@ -656,7 +656,7 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
 @media not all and (min-aspect-ratio: 1/1){@media (max-width:899px){.top .brand{display:none}}}
 @media (max-width:430px){#saveImgBtn .saveL{display:none}#saveImgBtn.iconbtn.pri{padding:0;width:44px}.top{gap:6px}}
 </style>
-<link rel="stylesheet" href="/story.css?v=27">
+<link rel="stylesheet" href="/story.css?v=29">
 </head>
 <body>
 <div class="shell">
@@ -882,11 +882,11 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
       <h2 id="pwTitle"><span class="pwBrand">Studio <i>Typo</i></span> <span class="proPill static"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8.5l4.5 3.5L12 5l4.5 7L21 8.5 19 18H5z"/><rect x="5" y="19.2" width="14" height="2" rx="1"/></svg>PRO</span></h2>
       <p class="pwSub">Typography that makes your stories stand out.</p>
       <ul class="pwFeat">
-        <li><span class="ck"></span><div><b>Full Story editor</b><small>Your photos, blur, frames &amp; effects – saved as one finished story</small></div></li>
+        <li><span class="ck"></span><div><b>Every Story template</b><small>40+ templates for Christmas, Wintersport, Workout and every day, saved as one finished story</small></div></li>
         <li><span class="ck"></span><div><b><span id="pwCount">100+</span> designs</b><small>Every category, including Holidays and every new seasonal collection</small></div></li>
         <li><span class="ck"></span><div><b>Make every design yours</b><small>Change any text, font and colour – save your own versions</small></div></li>
         <li><span class="ck"></span><div><b>Premium details</b><small>Travel &amp; holiday icons, print texture and knock-out effects</small></div></li>
-        <li><span class="ck"></span><div><b>New designs every month</b><small>Fresh trends and seasonal drops, included</small></div></li>
+        <li><span class="ck"></span><div><b>Early access to new templates</b><small>New Story templates and designs reach Pro first, with fresh drops every month</small></div></li>
       </ul></div>
       <div class="pwBuy"><div class="plans">
         <button class="plan on" data-plan="yearly"><span class="ribbon">BEST VALUE</span><span class="pl">Yearly</span><span class="pp"><b id="pwYearly">€12.99</b> / year</span><span class="ps">7 days free · just <span id="pwPerMonth">€1.08</span> a month</span><span class="radio"></span></button>
@@ -2608,12 +2608,12 @@ function proLabel(){return `<span class="proTag" aria-label="Pro" title="Pro">${
 function proRow(label){return `<button class="lockRow" data-pw="feature"><span>${label}</span>${proLabel()}</button>`}
 
 let pwPlan="yearly";
-const PW_REASON={save:"This design is part of Studio Typo Pro",feature:"This feature is part of Studio Typo Pro",orn:"This ornament is part of Studio Typo Pro"};
+const PW_REASON={story:"This story template is part of Studio Typo Pro",save:"This design is part of Studio Typo Pro",feature:"This feature is part of Studio Typo Pro",orn:"This ornament is part of Studio Typo Pro"};
 function openPaywall(reason){track("paywall");
   const total=SEEDS.length,freeN=FREE_IDS.size;
   $("pwReason").textContent=PW_REASON[reason]||"";$("pwReason").classList.toggle("hidden",!PW_REASON[reason]);
   $("pwCount").textContent=`${Math.floor(total/10)*10}+`;
-  $("pwFreeInfo").textContent=`Free: ${freeN} designs and the full editor. Pro: everything.`;
+  $("pwFreeInfo").textContent=`Free: ${freeN} designs, the full editor, Build your own and 8 Story templates. Pro: everything.`;
   renderPlans();$("paywall").classList.remove("hidden");$("paywall").scrollTop=0;renderPwHero();
 }
 function closePaywall(){$("paywall").classList.add("hidden")}
@@ -2846,7 +2846,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=7").then(()=>add("/story.js?v=34")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=7").then(()=>add("/story.js?v=36")).then(storyFirst)}
 </script>
 </body>
 </html>

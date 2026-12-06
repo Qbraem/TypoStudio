@@ -561,6 +561,10 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   ].map(t=>Object.assign(t,{layers:t.layers.filter(Boolean)}))}
 /* Christmas templates are seasonal: shown from 15 November to Epiphany (6 January), back by themselves every year (?xmastpl previews them) */
 const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](xmastpl|advent=all)/.test(location.search)||(m===10&&d>=15)||m===11||(m===0&&d<=6)};
+/* Free: "Build your own" plus 2 templates per collection. Every other template is Pro: try it freely, saving asks for Pro. */
+const FREE_TPL=new Set(["xscrap","xbright","sdisc","ssip","fwod","frun","t4","gmorning"]);
+const tplPro=id=>!!id&&!FREE_TPL.has(id);
+function storyNeedsPro(){return tplPro(S.tpl)||S.layers.some(L=>L.t==="title"&&L.d&&L.d.pro)}
 let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>t.grp!=="xmas"||xmasTplSeason()));
 function tplDoc(t){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
   d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;return d}
@@ -572,6 +576,9 @@ function slotFill(target){const slots=phSlots();const t=target||slots[0];if(!t)r
   pick.then(async f=>{if(!f)return;let k;try{k=await importFile(f)}catch(e){toast("Couldn't open that photo");return}snapS();
     if(t==="bg"){Object.assign(S.bg,{photo:k,ph:false,z:1,ox:0,oy:0})}else{t.key=k;t.ph=false;t.px=0;t.py=0}
     invalidate();changed();renderPanel();hapt("MEDIUM");const left=phSlots().length;if(left)toast(left===1?"One more photo to go":`${left} more photos to go`)})}
+/* Build your own: an empty story to add a backdrop, photos, text and stickers to */
+function buildOwn(){const had=S.layers.length||S.bg.type==="photo";snapS();S=blank();ST.sel=null;invalidate();if(!wide())ST.tool=null;changed();renderPanel();hapt();
+  toast(had?"Empty story · tap ↶ to get yours back":"Add a backdrop, photos and text below")}
 async function applyTpl(i){const t=sTpls()[i];if(!t)return;
   const had=(S.layers.length||S.bg.type==="photo")&&!S.tpl;snapS();S=tplDoc(t);ST.sel=null;invalidate();if(!wide())ST.tool=null;
   await Promise.all(tplKeys(S).map(k=>ensureImg(k).catch(()=>{})).concat([ensureFonts(STK_FONTS).catch(()=>{})]));await Promise.all(S.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})));
@@ -795,7 +802,7 @@ function build(){if($s("storyEd"))return;
   WIDE.addEventListener&&WIDE.addEventListener("change",()=>{if(ST.open){if(wide()&&!ST.tool)ST.tool="bg";renderPanel();draw()}});
 }
 const wide=()=>WIDE.matches;
-function updTop(){if(!$s("stUndo"))return;$s("stUndo").disabled=ST.editing?!hist.length:!ST.hist.length;$s("stLock").hidden=canUse()}
+function updTop(){if(!$s("stUndo"))return;$s("stUndo").disabled=ST.editing?!hist.length:!ST.hist.length;$s("stLock").hidden=canUse()||!storyNeedsPro()}
 function syncEmpty(){syncSlot();const e=$s("stEmpty");if(e)e.hidden=!!bgSource()||S.layers.some(L=>L.t==="photo")||S.bg.type!=="gradient"||!!ST.editing}
 function setTool(t){ST.tool=t;setTimeout(syncSlot);if(t)ST.lastTool=t;renderPanel();draw()}
 function renderMini(L){const m=$s("stMini");const key=L.id+L.t+(L.shadow?1:0)+(L.glow?1:0)+(L.paper?1:0)+(L.kind||"")+(ST.reframe===L.id?"r":"")+(L.ph?"p":"");if(m.dataset.k===key)return;m.dataset.k=key;
@@ -847,7 +854,7 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${placeRow()}${[["xmas","Christmas"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas><span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${placeRow()}<button class="sOwn${!S.tpl&&!S.layers.length?" on":""}" data-own="1"><span class="sOwnIc">${svg("plus",1.8)}</span><span><b>Build your own</b><small>Start from an empty story and add anything</small></span></button>${[["xmas","Christmas"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
     p.innerHTML=h;if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}tplThumbs();return}
@@ -925,6 +932,7 @@ function fxPreviews(key){const o=key&&IMG.get(key);document.querySelectorAll("#s
   else{const g=x.createLinearGradient(0,0,96,128);g.addColorStop(0,"#E9B77C");g.addColorStop(1,"#3B2416");x.fillStyle=g;x.fillRect(0,0,96,128);const m=fxMatrix(c.dataset.fxprev,.85);if(m)applyMatrix(c,m)}})}
 
 async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b)return;const L=selL(),d=b.dataset;hapt();
+  if(d.own)return buildOwn();
   if(d.tpl!=null)return applyTpl(+d.tpl);
   if(d.bgt){snapS();S.bg.type=d.bgt;if(d.bgt==="photo"&&!bgSource()){if(firstPhoto())S.bg.photo="copy";else{renderPanel();changed();return addBgPhoto()}}changed();renderPanel();return}
   if(d.bgp){snapS();S.bg.photo=d.bgp;S.bg.ph=false;S.bg.z=1;S.bg.ox=0;S.bg.oy=0;if(d.bgp!=="copy")await ensureImg(d.bgp).catch(()=>toast("Couldn't load that photo"));changed();renderPanel();return}
@@ -1009,7 +1017,7 @@ async function renderExport(){await Promise.all(S.layers.filter(L=>L.t==="title"
   const c=document.createElement("canvas");c.width=SW;c.height=SH;ttCache.clear();render(c.getContext("2d"),SW,SH,{});ttCache.clear();
   return new Promise(r=>c.toBlob(b=>r(b),"image/jpeg",.93))}
 async function exportStory(mode){
-  if(!canUse()){ST.pending=mode;openPaywall("story");return}
+  if(!canUse()&&storyNeedsPro()){ST.pending=mode;openPaywall(tplPro(S.tpl)?"story":"save");return}
   const btn=$s("stSave");if(btn.classList.contains("busy"))return;btn.classList.add("busy");
   try{const blob=await renderExport();if(!blob)throw new Error("render");const name=`studio-typo-story-${Date.now().toString(36)}.jpg`;
     if(NATIVE&&NP.Filesystem){const w=await NP.Filesystem.writeFile({path:name,data:await blobToBase64(blob),directory:"CACHE"});

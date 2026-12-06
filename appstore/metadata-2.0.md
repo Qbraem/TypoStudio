@@ -27,6 +27,7 @@ Meet the Story Builder
 Studio Typo now makes your whole Story, not just the title. Tap Story at the top, pick a template and add your photos.
 
 - 40+ Story templates: Christmas, Wintersport, Workout and everyday moments
+- Build your own: start from an empty story
 - Your photo fits every frame: drag to position, pinch to zoom
 - Cut-out stickers: keep only the person in your photo and stand in front of the text
 - Templates that name a place fill in your own, typed or from your location
@@ -44,6 +45,7 @@ Studio Typo is a Story maker with beautiful typography. Pick a Story template, a
 
 NEW: THE STORY BUILDER
 - 40+ Story templates for Christmas, Wintersport, Workout and everyday moments
+- Build your own: start from an empty story and add photos, text and stickers
 - Add your photos: every frame lets you drag to position and pinch to zoom
 - Cut-out stickers: keep only the person in your photo and place yourself in front of the text
 - Templates that name a place fill in yours, typed in or from your location
@@ -70,7 +72,7 @@ MADE FOR IPHONE DUO
 Designed for both screens of iPhone Duo, and for iPhone and iPad, with Apple's Liquid Glass design.
 
 STUDIO TYPO PRO
-Start for free with a selection of designs and the full editor. Unlock every design, every Story template, all seasonal collections, premium icons and effects with Studio Typo Pro: yearly (with a 7-day free trial) or once for life.
+Start for free with a selection of designs, the full editor, Build your own and two Story templates in every collection. Unlock every design, every Story template, all seasonal collections, premium icons and effects with Studio Typo Pro, and get new templates first: yearly (with a 7-day free trial) or once for life.
 
 Payment is charged to your Apple ID. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel in Settings > Apple ID > Subscriptions.
 

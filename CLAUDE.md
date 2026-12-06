@@ -12,7 +12,7 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 - Never call the stickers "hand-painted" / "handgeschilderd".
 - Stats page: `https://studio-typo.onrender.com/stats?key=…`. The key is the Render env var `STATS_KEY`. Never put it in the repo or in anything public.
 - UI: keep the current look (text sizes, button sizes, animations). He chose this over Apple's HIG minimums. Use Apple's design principles for new work, but ask before changing existing UI.
-- No "made with" label on exports. Saving a Story Builder story is Pro.
+- No "made with" label on exports. Story Builder: "Build your own" and 2 templates per collection (`FREE_TPL` in `story.js`) save for free; every other template, and any Pro typo design on the story, needs Pro to save.
 - Capacitor and all plugins are pinned to 8.x in `package.json`. Do not bump them: Capacitor 9 breaks the build because of RevenueCat and media.
 
 ## Layout

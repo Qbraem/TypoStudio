@@ -302,3 +302,12 @@ html.storyOpen .shell{visibility:hidden}
 }
 @media (max-height: 700px){.sWelScroll{padding-top:30px}.sWelSheet h2{font-size:30px;margin-bottom:24px}.sWelSheet ul{gap:16px}}
 @media (min-aspect-ratio: 1/1) and (max-height: 620px){.sWelScroll{padding:24px 32px 0}.sWelSheet h2{font-size:24px;margin-bottom:16px}.sWelSheet ul{gap:10px}.sWelSheet li{gap:14px}.sWelIc{width:34px;height:34px}.sWelIc svg{width:26px;height:26px}.sWelSheet li b{font-size:15px}.sWelSheet li p{font-size:13px}.sWelFoot{padding:12px 24px 16px}.sWelFoot p{margin-bottom:10px}.sWelGo{height:46px}}
+/* Templates list: Build your own tile and the Pro lock */
+.sTpl{position:relative}
+.sTplLock{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;background:#E9C46A;color:#2a1d12;display:grid;place-items:center;pointer-events:none}
+.sTplLock svg{width:13px;height:13px}
+.sOwn{display:flex;align-items:center;gap:14px;width:100%;margin:2px 0 14px;padding:12px 14px;border-radius:16px!important;border:1.5px dashed rgba(var(--ink),.3)!important;background:rgba(var(--ink),.04)!important;color:var(--text);text-align:left}
+.sOwn.on{border-style:solid!important;border-color:var(--accent)!important}
+.sOwnIc{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff}
+.sOwnIc svg{width:22px;height:22px}
+.sOwn b{display:block;font-size:15px;font-weight:700}.sOwn small{display:block;font-size:12.5px;color:rgba(var(--ink),.6);margin-top:1px}
