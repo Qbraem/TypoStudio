@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Studio Typo</title>
-<meta name="theme-color" content="#17110d" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#F5EFE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17110d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Studio Typo">
@@ -23,13 +23,7 @@
   --sat:env(safe-area-inset-top); --sab:env(safe-area-inset-bottom); --sal:env(safe-area-inset-left); --sar:env(safe-area-inset-right); --sarL:var(--sar);
   --app-h:100dvh;
 }
-/* Light mode follows the iPhone setting (Settings > Display & Brightness) */
-@media (prefers-color-scheme: light){:root{
-  --bg:#F5EFE6; --panel:#FFFCF7; --panel2:#EEE5D8; --line:#E2D5C4; --text:#2A1C12; --muted:#86705E;
-  --ink:42,28,18; --glass:255,251,245; --hi:42,28,18;
-  --edbg:#FFFFFF;
-  --glassA:.88; --side:#FFFCF7; --panelA:.9;
-  color-scheme:light}}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"DM Sans",-apple-system,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -662,20 +656,7 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
 @media not all and (min-aspect-ratio: 1/1){@media (max-width:899px){.top .brand{display:none}}}
 @media (max-width:430px){#saveImgBtn .saveL{display:none}#saveImgBtn.iconbtn.pri{padding:0;width:44px}.top{gap:6px}}
 </style>
-<link rel="stylesheet" href="/story.css?v=21">
-<style>
-/* Light mode: component overrides (after all other rules) */
-@media (prefers-color-scheme: light){
-  html .modeSeg{background:rgba(255,252,247,.92);border-color:rgba(42,28,18,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
-  html.native .modeSeg{background:rgba(255,252,247,.7);border-color:rgba(42,28,18,.12)}
-  html .modeSeg button{color:rgba(42,28,18,.62)}
-  html .modeSeg button.on{color:var(--bg)}
-  html .tabs::before{background:none}
-  html .tabs button.on,html #toolNav button.on{background:rgba(42,28,18,.08);box-shadow:none}
-  html #toolNav .back::after{background:rgba(42,28,18,.14)}
-  @media (max-aspect-ratio: 1/1){html .tabs{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.5)),rgba(255,251,245,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 28px rgba(42,28,18,.16),0 2px 6px rgba(42,28,18,.08)}}
-}
-</style>
+<link rel="stylesheet" href="/story.css?v=22">
 </head>
 <body>
 <div class="shell">
