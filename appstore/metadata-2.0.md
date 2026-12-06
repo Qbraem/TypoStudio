@@ -96,6 +96,17 @@ Voorstel voor de volgorde, met een korte kop per beeld:
 
 iPad 13" en iPhone Duo: de bestaande sets mogen blijven, of vervangen worden door nieuwe opnames.
 
+### Nieuwe 2.0-set (map `screenshots-2.0`)
+iPhone 6.9" (1320 x 2868), iPad 13" (2752 x 2064) en iPhone Duo binnenscherm (2853 x 2007), elk 8 beelden, weinig kerst zodat ze na de feestdagen blijven kloppen:
+1. Your Story, ready in seconds
+2. Story templates for every moment
+3. Your photos in every frame
+4. Snow days & winter trips
+5. Film looks in one tap
+6. Something for every season (collage van templates)
+7. 250+ typography stickers
+8. Go Pro, make it yours
+
 ## 4. App Privacy
 
 Niets nieuws te melden:
