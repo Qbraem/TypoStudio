@@ -474,35 +474,35 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   /* ---------- Workout ---------- */
   /* ---------- Christmas, more: polaroid wishes, script wall, film strip ---------- */
   {id:"xwish",grp:"xmas",name:"Three wishes",bg:{type:"color",color:"#561A1F",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    P("b:xmas",SW/2,390,500,{frame:"polaroid",aspect:"5:4",rot:0,shadow:true,cap:"more cocoa"}),
-    P("b:coffee1",SW/2,965,500,{frame:"polaroid",aspect:"5:4",rot:0,shadow:true,cap:"more laughter"}),
-    P("b:golden",SW/2,1540,500,{frame:"polaroid",aspect:"5:4",rot:0,shadow:true,cap:"more memories"}),
+    P("b:xmas",SW/2-6,390,500,{frame:"polaroid",aspect:"5:4",rot:-2,shadow:true,cap:"more cocoa"}),
+    P("b:coffee1",SW/2+8,965,500,{frame:"polaroid",aspect:"5:4",rot:1.5,shadow:true,cap:"more laughter"}),
+    P("b:golden",SW/2-4,1540,500,{frame:"polaroid",aspect:"5:4",rot:-1,shadow:true,cap:"more memories"}),
     K("glitstar",800,610,.16,{rot:12,shadow:false}),K("glitstar",270,1190,.17,{rot:-8,shadow:false}),K("glitstar",800,1775,.16,{rot:20,shadow:false}),
-    T(D("tw1","Story","Wish date",[L("24","Nothing You Could Do",76,0,-80),L("-","Nothing You Could Do",76,0,0),L("12","Nothing You Could Do",76,0,80)],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),120,220,1),
-    Object.assign(T(D("tw2","Story","Wish side",[L("merry christmas to us","Great Vibes",92,0,0)],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),985,1540,1),{rot:-90})]},
+    T(D("tw1","Story","Wish date",[L("24","Instrument Serif",96,0,-78,{italic:true}),L("—","Instrument Serif",60,0,0),L("12","Instrument Serif",96,0,78,{italic:true})],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),118,230,1),
+    Object.assign(T(D("tw2","Story","Wish side",[L("merry christmas to us","Great Vibes",104,0,0)],{colors:{main:"#F3E6CF",accent:"#F3E6CF"}}),975,1470,1),{rot:-90}),T(D("tw3","Story","Wish year",[L("CHRISTMAS 2026","DM Sans",26,0,0,{weight:700,spacing:16})],{colors:{main:"#D9A9A2",accent:"#D9A9A2"}}),SW/2,1880,1)]},
   {id:"xwall",grp:"xmas",name:"Script wall",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    T(D("tl1","Story","Script wall",[L("merry Christmas","Kaushan Script",250,40,-560,{rotate:-8}),L("merry Christmas","Kaushan Script",250,-20,-200,{rotate:-8}),L("merry Christmas","Kaushan Script",250,30,160,{rotate:-8}),L("merry Christmas","Kaushan Script",250,-30,520,{rotate:-8})],{colors:{main:"#9E1B22",accent:"#9E1B22"}}),SW/2,880,1.05),
+    T(D("tl1","Story","Script wall",[L("merry","Kaushan Script",270,180,-700,{rotate:-9}),L("Christmas","Kaushan Script",270,-40,-460,{rotate:-9}),L("merry","Kaushan Script",270,240,-190,{rotate:-9}),L("Christmas","Kaushan Script",270,-80,60,{rotate:-9}),L("merry","Kaushan Script",270,220,330,{rotate:-9}),L("Christmas","Kaushan Script",270,-60,580,{rotate:-9})],{colors:{main:"#9C1A20",accent:"#9C1A20"}}),SW/2,860,1.05),
     P("b:xmas",330,360,400,{frame:"polaroid",aspect:"4:3",rot:-3,shadow:true}),K("tape",330,170,.24,{rot:-3,shadow:false}),
     P("b:coffee3",760,1020,380,{frame:"polaroid",aspect:"1:1",rot:4,shadow:true}),K("tape",760,815,.22,{rot:5,shadow:false}),
     P("b:golden",300,1420,380,{frame:"polaroid",aspect:"1:1",rot:-5,shadow:true}),K("tape",300,1215,.22,{rot:-6,shadow:false}),
     K("darknote",700,1690,.56,{rot:0})]},
   {id:"xstrip",grp:"xmas",name:"Our December",bg:{type:"color",color:"#A7432C",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    T(D("ts1","Story","Strip label",[L("OUR CHRISTMAS","DM Sans",36,0,0,{weight:500,spacing:14})],{colors:{main:"#F6E7D8",accent:"#F6E7D8"}}),250,250,1),
+    T(D("ts1","Story","Strip label",[L("HOME FOR CHRISTMAS","DM Sans",30,0,0,{weight:700,spacing:18})],{colors:{main:"#F6E7D8",accent:"#F6E7D8"}}),300,250,1),T(D("ts1b","Story","Strip year",[L("No. 24","Instrument Serif",44,0,0,{italic:true})],{colors:{main:"#F6E7D8",accent:"#F6E7D8"}}),930,250,1),
     P("b:xmas",190,760,340,{aspect:"340:560",lock:true}),P("b:coffee3",540,760,340,{aspect:"340:560",lock:true}),P("b:golden",890,760,340,{aspect:"340:560",lock:true}),
-    T(D("ts2","Story","Our December",[L("Our December","Sacramento",180,0,0)],{colors:{main:"#FBEFE2",accent:"#FBEFE2"}}),540,1120,1),
-    T(D("ts3","Story","Strip text",[L("TWENTY-FOUR DAYS OF","DM Sans",40,0,-60,{weight:500,spacing:10}),L("COCOA, LIGHTS AND THE","DM Sans",40,0,0,{weight:500,spacing:10}),L("PEOPLE WE LOVE","DM Sans",40,0,60,{weight:500,spacing:10})],{colors:{main:"#F6E7D8",accent:"#F6E7D8"}}),660,1480,1)]},
+    T(D("ts2","Story","Our December",[L("Our December","Sacramento",200,0,0)],{colors:{main:"#FBEFE2",accent:"#FBEFE2"}}),520,1130,1),
+    T(D("ts3","Story","Strip text",[L("TWENTY-FOUR DAYS OF","DM Sans",38,0,-64,{weight:500,spacing:12}),L("COCOA, LIGHTS AND THE","DM Sans",38,0,0,{weight:500,spacing:12}),L("PEOPLE WE LOVE","DM Sans",38,0,64,{weight:500,spacing:12})],{colors:{main:"#F6E7D8",accent:"#F6E7D8"}}),680,1500,1)]},
   /* ---------- New Year (Pro preview; two go free on 2 January) ---------- */
   {id:"ncheers",grp:"ny",name:"Cheers to "+NY_Y,bg:{type:"color",color:"#2A1F1D",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     P("b:xmas",SW/2,470,SW,{aspect:"1080:940",lock:true}),
     K("partystars",SW/2,SH/2,1,{shadow:false}),
     P("b:golden",462,1480,430,{aspect:"430:345",lock:true}),K("digicam",562,1480,.64,{rot:0,shadow:true}),
-    K("cutword",300,760,.46,{f:{text:"cheers to"},rot:-5,shadow:true}),K("cutword",300,935,.5,{f:{text:String(NY_Y)},rot:-2,shadow:true}),
-    K("cutword",720,1020,.58,{f:{text:"new year's eve"},rot:3,shadow:true}),K("cutword",290,1160,.44,{f:{text:"memories"},rot:-4,shadow:true})]},
+    K("cutword",310,770,.46,{f:{text:"cheers to"},rot:-6,shadow:true}),K("cutword",300,955,.5,{f:{text:String(NY_Y)},rot:-2,shadow:true}),
+    K("cutword",735,1030,.56,{f:{text:"new year's eve"},rot:3,shadow:true}),K("cutword",300,1185,.42,{f:{text:"memories"},rot:-5,shadow:true})]},
   {id:"nposter",grp:"ny",name:"NYE poster",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.32,phy:.8},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    T(D("np1","Story","NYE poster",[L("NEW","Anton",400,-170,-420),L("YEAR'S","Anton",400,0,-20),L("EVE","Anton",400,200,380)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),SW/2,760,1),
-    T(D("np2","Story","NYE date",[L("31.12","Anton",120,0,0)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),820,470,1),
-    T(D("np3","Story","NYE corner",[L("HAPPY","Anton",62,0,-60),L("NEW","Anton",62,0,0),L(String(NY_Y),"Anton",62,0,60)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),900,200,1),
-    T(D("np4","Story","NYE footer",[L("OUR PLACE  ·  FROM 9 PM  ·  BRING SPARKLES","DM Sans",30,0,0,{weight:700,spacing:6})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),SW/2,1830,1)]},
+    T(D("np1","Story","NYE poster",[L("NEW","Anton",410,-222,-380,{spacing:-6}),L("YEAR'S","Anton",410,0,-10,{spacing:-6}),L("EVE","Anton",410,225,360,{spacing:-6})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),SW/2,760,1),
+    T(D("np2","Story","NYE date",[L("31.12","Anton",128,0,0,{spacing:-2})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),840,470,1),
+    T(D("np3","Story","NYE corner",[L("HAPPY","DM Sans",40,0,-48,{weight:700,spacing:6}),L("NEW YEAR","DM Sans",40,0,0,{weight:700,spacing:6}),L(String(NY_Y),"DM Sans",40,0,48,{weight:700,spacing:6})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),860,200,1),
+    T(D("np4","Story","NYE footer",[L("OUR PLACE","DM Sans",28,-330,0,{weight:700,spacing:8}),L("FROM 9 PM","DM Sans",28,0,0,{weight:700,spacing:8}),L("BRING SPARKLES","DM Sans",28,310,0,{weight:700,spacing:8})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),SW/2,1840,1)]},
   {id:"nglitter",grp:"ny",name:"Glitter party",bg:{type:"color",color:"#0E0C0D",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     K("glitterdust",SW/2,SH/2,1,{shadow:false}),
     P("b:xmas",660,460,500,{frame:"border",aspect:"4:5",rot:0,shadow:true}),
@@ -512,13 +512,13 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("ng1","Story","Glitter party",[L("PARTY AT","DM Mono",62,0,-40,{weight:500}),L("OUR PLACE","DM Mono",62,0,40,{weight:500})],{colors:{main:"#F4F1EC",accent:"#F4F1EC"}}),200,420,1),
     T(D("ng2","Story","Glitter date",[L("DECEMBER 31.","DM Mono",52,0,0,{weight:500})],{colors:{main:"#F4F1EC",accent:"#F4F1EC"}}),210,1370,1)]},
   {id:"nhappy",grp:"ny",name:"Happy New Year",bg:{type:"color",color:"#F3EFE7",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    T(D("nh1","Story","Happy New Year",[L("HAPPY","Anton",500,0,-430),L("NEW YEAR","Anton",300,0,420)],{colors:{main:"#C9532E",accent:"#C9532E"}}),SW/2,960,1),
-    T(D("nh2","Story","Happy small",[L("HAPPY NEW YEAR","DM Mono",44,0,0,{weight:500,spacing:4})],{colors:{main:"#C9532E",accent:"#C9532E"}}),370,200,1),
+    T(D("nh1","Story","Happy New Year",[L("HAPPY","Bebas Neue",640,0,-420,{spacing:-6}),L("NEW YEAR","Bebas Neue",400,0,430,{spacing:-4})],{colors:{main:"#C9532E",accent:"#C9532E"}}),SW/2,960,1),
+    T(D("nh2","Story","Happy small",[L("HAPPY NEW YEAR","DM Mono",40,0,0,{weight:500,spacing:6})],{colors:{main:"#C9532E",accent:"#C9532E"}}),380,190,1),
     T(D("nh3","Story","Happy small 2",[L("HAPPY NEW YEAR","DM Mono",44,0,0,{weight:500,spacing:4})],{colors:{main:"#C9532E",accent:"#C9532E"}}),710,1780,1),
     K("asterisk",110,250,.13,{paper:"#C9532E",rot:8,shadow:false}),K("asterisk",960,1650,.13,{paper:"#C9532E",rot:-6,shadow:false}),
     P("b:xmas",SW/2,990,470,{frame:"polaroid",aspect:"1:1",rot:-9,shadow:true,rim:"#4A1714"})]},
   {id:"ngreen",grp:"ny",name:"Happy "+NY_Y,bg:{type:"color",color:"#2F4A37",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    T(D("ngr1","Story","Happy green",[L("Happy "+NY_Y,"Gloock",150,0,-85),L("New Year","Gloock",150,0,85)],{colors:{main:"#F4EFE6",accent:"#F4EFE6"}}),SW/2,290,1),
+    T(D("ngr1","Story","Happy green",[L("Happy","Instrument Serif",170,-255,-80,{italic:true}),L(String(NY_Y),"Gloock",200,215,-80),L("New Year","Gloock",150,0,95)],{colors:{main:"#F4EFE6",accent:"#E2C27A"}}),SW/2,290,1),
     P("b:xmas",SW/2,880,700,{frame:"polaroid",aspect:"4:3",rot:0,shadow:true}),K("pearlpin",270,555,.07,{paper:"#D8B25A"}),K("pearlpin",810,555,.07,{paper:"#D8B25A"}),
     P("b:golden",250,1330,330,{frame:"polaroid",aspect:"1:1",rot:-5,shadow:true}),K("pearlpin",250,1140,.06,{paper:"#D8B25A"}),
     P("b:coffee1",820,1310,330,{frame:"polaroid",aspect:"1:1",rot:5,shadow:true}),K("pearlpin",820,1120,.06,{paper:"#D8B25A"}),
@@ -701,7 +701,7 @@ function paperEdge(pc,r){r=Math.max(1,Math.round(r));const h=PAPER.get(pc);if(h&
 function drawPhoto(x,L,k){const B=photoBox(L),Wf=B.W*k,Hf=B.H*k,X=-Wf/2,Y=-Hf/2;
   if(L.shadow){x.shadowColor="rgba(0,0,0,.16)";x.shadowBlur=18*k;x.shadowOffsetY=4*k}
   const inner=[X+B.l*k,Y+B.t*k,B.w*k,B.h*k];
-  if(L.frame==="polaroid"||L.frame==="border"){x.fillStyle=L.frame==="polaroid"?(L.rim||"#F7F1E6"):"#FFFFFF";x.fillRect(X,Y,Wf,Hf)}
+  if(L.frame==="polaroid"||L.frame==="border"){x.fillStyle=L.frame==="polaroid"?(L.rim||"#F7F1E6"):"#FFFFFF";x.fillRect(X,Y,Wf,Hf);x.save();x.shadowColor="transparent";const pg=x.createLinearGradient(X,Y,X+Wf,Y+Hf);pg.addColorStop(0,"rgba(255,255,255,.10)");pg.addColorStop(1,"rgba(0,0,0,.07)");x.fillStyle=pg;x.fillRect(X,Y,Wf,Hf);x.restore()}
   else if(L.frame==="film"){x.fillStyle="#141210";x.fillRect(X,Y,Wf,Hf)}
   else if(L.frame==="torn"){const sd=hashS(L.id);x.fillStyle="#E9E5DC";x.beginPath();tornP(x,X,Y,Wf,Hf,sd,B.w*k*.022);x.fill();x.shadowColor="transparent";x.fillStyle="#FBFAF6";x.beginPath();tornP(x,X+B.w*k*.006,Y+B.w*k*.006,Wf-B.w*k*.012,Hf-B.w*k*.012,sd+7,B.w*k*.02);x.fill()}
   else if(L.frame==="color"){x.fillStyle=L.rim||"#F2B940";x.beginPath();rrect(x,X,Y,Wf,Hf,B.w*k*.06);x.fill()}
