@@ -621,7 +621,7 @@ const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /
 const FREE_TPL=new Set(["xscrap","xbright","sdisc","ssip","fwod","frun","t4","gmorning"]);
 /* New Year: a Pro preview in December; two of them go free on 2 January */
 const NY_FREE=["ncheers","nhappy"],nyFree=()=>{const n=new Date();return n>=new Date(NY_Y,0,2)&&n<new Date(NY_Y,1,1)};
-const tplPro=id=>!!id&&!FREE_TPL.has(id)&&!(nyFree()&&NY_FREE.includes(id));
+const tplPro=id=>!!id&&(String(id).startsWith("my:")||!FREE_TPL.has(id)&&!(nyFree()&&NY_FREE.includes(id)));
 function storyNeedsPro(){return tplPro(S.tpl)||S.layers.some(L=>L.t==="title"&&L.d&&L.d.pro)}
 let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>(t.grp!=="xmas"||xmasTplSeason())&&(t.grp!=="ny"||nyTplSeason())));
 function tplDoc(t){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
@@ -635,6 +635,31 @@ function slotFill(target){const slots=phSlots();const t=target||slots[0];if(!t)r
     if(t==="bg"){Object.assign(S.bg,{photo:k,ph:false,z:1,ox:0,oy:0})}else{t.key=k;t.ph=false;t.px=0;t.py=0}
     invalidate();changed();renderPanel();hapt("MEDIUM");const left=phSlots().length;if(left)toast(left===1?"One more photo to go":`${left} more photos to go`)})}
 /* Build your own: an empty story to add a backdrop, photos, text and stickers to */
+/* ---------- My templates (Pro): save your story's layout and reuse it ---------- */
+let MYTPL=null;
+async function myTpls(){if(MYTPL)return MYTPL;try{MYTPL=JSON.parse(await DB.get("mytpl")||"[]")}catch(e){MYTPL=[]}return MYTPL}
+function myTplHtml(){const list=MYTPL||[];if(!MYTPL)myTpls().then(()=>{if(ST.tool==="tpl")renderPanel()});
+  const empty=!S.layers.length&&S.bg.type!=="photo";
+  return `<button class="sMySave"${empty?" disabled":""} data-mysave="1">${svg("plus",2)}<span>Save this story as a template</span>${canUse()?"":`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`}</button>`+
+    (list.length?`<div class="sTplGrp">My templates</div><div class="sTpls">${list.map(t=>`<div class="sTpl sMy${S.tpl==="my:"+t.id?" on":""}"><button class="sMyPick" data-my="${t.id}" aria-label="${t.name.replace(/"/g,"&quot;")}"><img src="${t.thumb}" alt=""></button><button class="sMyDel" data-mydel="${t.id}" aria-label="Delete template">&times;</button><span>${t.name.replace(/</g,"&lt;")}</span></div>`).join("")}</div>`:"")}
+async function storyThumb(){const blob=await renderExport();if(!blob)return"";const bm=await createImageBitmap(blob);const c=document.createElement("canvas");c.width=216;c.height=384;c.getContext("2d").drawImage(bm,0,0,216,384);return c.toDataURL("image/jpeg",.8)}
+async function saveMyTpl(){if(!canUse()){openPaywall("mytpl");return}
+  const list=await myTpls();if(list.length>=40){toast("You have 40 templates · delete one first");return}
+  const d=JSON.parse(JSON.stringify(S));
+  // your photos become photo slots again (the layout stays, the photos are yours to swap)
+  d.layers.forEach(L=>{if(L.t==="photo"&&!L.cutout&&!L.lock&&!String(L.key).startsWith("b:")){L.ph=true;L.slot=true}if(L.t==="photo"&&L.lock&&!String(L.key).startsWith("b:"))L.ph=true});
+  if(d.bg.type==="photo"&&d.bg.photo&&!String(d.bg.photo).startsWith("b:")&&d.bg.photo!=="copy")d.bg.ph=true;
+  const tl=S.layers.find(L=>L.t==="title"&&L.d&&L.d.layers&&L.d.layers[0]&&L.d.layers[0].text);let name=tl?String(tl.d.layers[0].text).replace(/\s+/g," ").trim():"";
+  if(!name||name.length<2)name="My story";if(name.length>22)name=name.slice(0,21)+"…";
+  let thumb="";try{thumb=await storyThumb()}catch(e){}
+  const t={id:uidS(),name,doc:d,thumb,at:Date.now()};list.unshift(t);await DB.set("mytpl",JSON.stringify(list)).catch(()=>{});
+  S.tpl="my:"+t.id;changed();if(typeof track==="function")track("mytpl_save");hapt("MEDIUM");toast("Saved to My templates");renderPanel()}
+async function applyMyTpl(id){const list=await myTpls(),t=list.find(x=>x.id===id);if(!t)return;
+  const had=(S.layers.length||S.bg.type==="photo")&&!S.tpl;snapS();const d=JSON.parse(JSON.stringify(t.doc));d.layers.forEach(L=>L.id=uidS());d.tpl="my:"+id;
+  S=Object.assign(blank(),d);S.bg=Object.assign(blank().bg,d.bg);S.fx=Object.assign(blank().fx,d.fx);ST.sel=null;invalidate();if(!wide())ST.tool=null;
+  await Promise.all(tplKeys(S).map(k=>ensureImg(k).catch(()=>{})).concat([ensureFonts(STK_FONTS).catch(()=>{}),stkImgs()]));await Promise.all(S.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})));
+  changed();renderPanel();if(had)toast("Template added · tap ↶ to get your story back")}
+async function delMyTpl(id){const list=await myTpls();const i=list.findIndex(x=>x.id===id);if(i<0)return;list.splice(i,1);await DB.set("mytpl",JSON.stringify(list)).catch(()=>{});hapt();renderPanel()}
 function buildOwn(){const had=S.layers.length||S.bg.type==="photo";snapS();S=blank();ST.sel=null;invalidate();if(!wide())ST.tool=null;changed();renderPanel();hapt();
   toast(had?"Empty story · tap ↶ to get yours back":"Add a backdrop, photos and text below")}
 async function applyTpl(i){const t=sTpls()[i];if(!t)return;
@@ -912,7 +937,7 @@ function renderPanel(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${placeRow()}<button class="sOwn${!S.tpl&&!S.layers.length?" on":""}" data-own="1"><span class="sOwnIc">${svg("plus",1.8)}</span><span><b>Build your own</b><small>Start from an empty story and add anything</small></span></button>${[["xmas","Christmas"],["ny","New Year"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${placeRow()}<button class="sOwn${!S.tpl&&!S.layers.length?" on":""}" data-own="1"><span class="sOwnIc">${svg("plus",1.8)}</span><span><b>Build your own</b><small>Start from an empty story and add anything</small></span></button>${myTplHtml()}${[["xmas","Christmas"],["ny","New Year"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
     p.innerHTML=h;if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}tplThumbs();return}
@@ -991,6 +1016,9 @@ function fxPreviews(key){const o=key&&IMG.get(key);document.querySelectorAll("#s
 
 async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b)return;const L=selL(),d=b.dataset;hapt();
   if(d.own)return buildOwn();
+  if(d.mysave)return saveMyTpl();
+  if(d.mydel){const t=b;if(!t.classList.contains("sure")){t.classList.add("sure");t.textContent="Delete";setTimeout(()=>{if(t.isConnected){t.classList.remove("sure");t.innerHTML="&times;"}},2600);return}return delMyTpl(d.mydel)}
+  if(d.my)return applyMyTpl(d.my);
   if(d.tpl!=null)return applyTpl(+d.tpl);
   if(d.bgt){snapS();S.bg.type=d.bgt;if(d.bgt==="photo"&&!bgSource()){if(firstPhoto())S.bg.photo="copy";else{renderPanel();changed();return addBgPhoto()}}changed();renderPanel();return}
   if(d.bgp){snapS();S.bg.photo=d.bgp;S.bg.ph=false;S.bg.z=1;S.bg.ox=0;S.bg.oy=0;if(d.bgp!=="copy")await ensureImg(d.bgp).catch(()=>toast("Couldn't load that photo"));changed();renderPanel();return}

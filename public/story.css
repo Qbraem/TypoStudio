@@ -311,3 +311,13 @@ html.storyOpen .shell{visibility:hidden}
 .sOwnIc{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff}
 .sOwnIc svg{width:22px;height:22px}
 .sOwn b{display:block;font-size:15px;font-weight:700}.sOwn small{display:block;font-size:12.5px;color:rgba(var(--ink),.6);margin-top:1px}
+/* My templates */
+.sMySave{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:-4px 0 14px;padding:11px 14px;border-radius:16px!important;border:1px solid rgba(var(--ink),.14)!important;background:rgba(var(--ink),.06)!important;color:var(--text);font-weight:600;font-size:14.5px;text-align:left}
+.sMySave svg{width:18px;height:18px;color:var(--accent)}.sMySave:disabled{opacity:.45}.sMySave .sTplLock{top:50%;right:12px;transform:translateY(-50%)}
+.sMy{display:flex;flex-direction:column;align-items:stretch}
+.sMyPick{padding:0!important;border:0!important;background:none!important;border-radius:14px!important;overflow:hidden}
+.sMyPick img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:#241a14}
+.sMy.on .sMyPick img{outline:2.5px solid var(--accent);outline-offset:-2.5px}
+.sMyDel{position:absolute;top:6px;left:6px;min-width:26px;height:26px;padding:0 8px!important;border-radius:13px!important;background:rgba(20,14,10,.72)!important;color:#fff!important;font-size:17px;line-height:1;border:0!important}
+.sMyDel.sure{background:#E5484D!important;font-size:12px;font-weight:700}
+.sMy>span{text-align:center}
