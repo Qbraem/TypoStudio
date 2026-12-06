@@ -72,7 +72,7 @@ async function loadDoc(){
   try{const j=await DB.get("doc");if(j){const d=JSON.parse(j);if(d&&d.v===1&&Array.isArray(d.layers)){S=Object.assign(blank(),d);S.bg=Object.assign(blank().bg,d.bg);S.fx=Object.assign(blank().fx,d.fx)}}}catch(e){}
   const keys=new Set(S.layers.filter(L=>L.t==="photo"||L.t==="cut").map(L=>L.key));if(S.bg.type==="photo"&&S.bg.photo&&S.bg.photo!=="copy")keys.add(S.bg.photo);
   await Promise.all([...keys].map(k=>ensureImg(k).catch(()=>{})));
-  if(!S.layers.some(L=>L.t==="title"))S.layers.push(newTitle(cur));
+  if(!S.tpl&&S.layers.length&&!S.layers.some(L=>L.t==="title"))S.layers.push(newTitle(cur));   // own stories get your current typo; an empty start gets the welcome story (open)
 }
 function imgFromUrl(url){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url})}
 async function ensureImg(key){
@@ -611,6 +611,18 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"frest",grp:"fit",name:"Rest day",bg:{type:"photo",photo:"b:golden",ph:true,dim:.12,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:false},layers:[
     T(D("ft8","Story","Rest day",[L("rest","Yellowtail",320,0,-50,{rotate:-6}),L("DAY","DM Sans",64,0,150,{spacing:70,weight:700})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:12}),SW/2,SH/2,1),
     K("pill",SW/2,1700,.5,{f:{text:"recovery mode"}})]},
+  /* first-run story: shown instead of an empty canvas; not in the templates list */
+  {id:"welcome",hidden:true,name:"Welcome",bg:{type:"color",color:"#F1EADC",dim:0},fx:{name:"postcard",amount:.4,grain:true,vig:false},layers:[
+    T(D("wl1","Story","Welcome kicker",[L("HOW IT WORKS","DM Sans",34,0,0,{weight:700,spacing:60})],{colors:{main:"#8A6F55",accent:"#8A6F55"}}),SW/2,330,1),
+    T(D("wl2","Story","Welcome title",[L("Your story","DM Serif Display",170,0,-40),L("starts here","Caveat",130,60,95,{rotate:-4,weight:700,color:"accent"})],{colors:{main:"#1C1714",accent:"#E2553A"}}),SW/2,490,1),
+    P("b:golden",SW/2+10,1015,500,{frame:"polaroid",aspect:"4:5",rot:3,shadow:true}),
+    K("tape",SW/2+20,700,.26,{rot:-4,shadow:false}),
+    K("masking",300,770,.46,{rot:-7,f:{text:"1 · pick a template"}}),
+    K("pill",805,905,.42,{rot:5,paper:"#2B2420",ink:"#F1EADC",f:{text:"2 · tap + for photos"}}),
+    K("dymo",310,1215,.52,{rot:-3,f:{text:"3 · TEXT & STICKERS"}}),
+    K("labelbox",760,1335,.5,{rot:4,f:{text:"4 · Filters & effects"}}),
+    K("papertag",470,1478,.62,{rot:-2,f:{text:"5 · save to your Story",sub:"THEN SHARE IT"}}),
+    K("star5",175,965,1,{w:58,paper:"#E2553A",ink:"#E2553A"}),K("star5",930,640,1,{w:44,paper:"#D9B45A",ink:"#D9B45A"}),K("star5",880,1110,1,{w:36,paper:"#D9B45A",ink:"#D9B45A"})]},
   ].map(t=>Object.assign(t,{layers:t.layers.filter(Boolean)}))}
 /* Christmas templates are seasonal: shown from 15 November to Epiphany (6 January), back by themselves every year (?xmastpl previews them) */
 /* New Year: shown from 1 December to 31 January; the year is the coming one in Nov/Dec */
@@ -621,13 +633,13 @@ const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /
 const FREE_TPL=new Set(["xscrap","xbright","sdisc","ssip","fwod","frun","t4","gmorning"]);
 /* New Year: a Pro preview in December; two of them go free on 2 January */
 const NY_FREE=["ncheers","nhappy"],nyFree=()=>{const n=new Date();return n>=new Date(NY_Y,0,2)&&n<new Date(NY_Y,1,1)};
-const tplPro=id=>!!id&&(String(id).startsWith("my:")||!FREE_TPL.has(id)&&!(nyFree()&&NY_FREE.includes(id)));
+const tplPro=id=>!!id&&id!=="welcome"&&(String(id).startsWith("my:")||!FREE_TPL.has(id)&&!(nyFree()&&NY_FREE.includes(id)));
 function storyNeedsPro(){return tplPro(S.tpl)||S.layers.some(L=>L.t==="title"&&L.d&&L.d.pro)}
-let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>(t.grp!=="xmas"||xmasTplSeason())&&(t.grp!=="ny"||nyTplSeason())));
+let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.grp!=="xmas"||xmasTplSeason())&&(t.grp!=="ny"||nyTplSeason())));
 function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
   d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;if(!raw)igFit(d,t.id);return d}
 /* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
-const IGFIT={"xscrap":[-26,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[760,1572],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,292],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[767,1078],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[609,1173],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[-53,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,2135],"swindow":[271,1713],"ssip":[191,1923],"ssun":[153,1740],"smast":[12,1838],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
+const IGFIT={"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1923],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[311,1557]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
 function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10;if(y0>=T&&y1<=Bt)return;
   const k=Math.min(1,(Bt-T)/(y1-y0)),c0=(y0+y1)/2,c1=k<1?(T+Bt)/2:Math.min(Bt-(y1-y0)/2,Math.max(T+(y1-y0)/2,c0));
   d.layers.forEach(L=>{if(igSkip(L))return;L.x=SW/2+(L.x-SW/2)*k;L.y=c1+(L.y-c0)*k;if(L.t==="title")L.s*=k;else if(L.w)L.w*=k})}
@@ -950,7 +962,8 @@ function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return
   if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${placeRow()}<button class="sOwn${!S.tpl&&!S.layers.length?" on":""}" data-own="1"><span class="sOwnIc">${svg("plus",1.8)}</span><span><b>Build your own</b><small>Start from an empty story and add anything</small></span></button>${myTplHtml()}${[["xmas","Christmas"],["ny","New Year"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
-    p.innerHTML=h;if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}tplThumbs();return}
+    p.innerHTML=h;if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
+    const keep=p.scrollTop,back=()=>{if(ST.tool==="tpl"&&Math.abs(p.scrollTop-keep)>2)p.scrollTop=keep};requestAnimationFrame(back);setTimeout(back,120);tplThumbs();return}
   if(t==="bg"){const b=S.bg;h+=`<div class="sHead"><b>Background</b><div class="sChips">${chip("Photo",b.type==="photo",'data-bgt="photo"')}${chip("Colour",b.type==="color",'data-bgt="color"')}${chip("Gradient",b.type==="gradient",'data-bgt="gradient"')}</div></div>`;
     if(b.type==="photo"){const fp=firstPhoto();let th="";
       if(fp)th+=`<button class="sThumb${b.photo==="copy"?" on":""}" data-bgp="copy" aria-label="Blurred copy of your photo"><img src="${thumbOf(fp.key)}" alt=""><i>Blur copy</i></button>`;
@@ -1134,7 +1147,9 @@ function saved(blob,title){const u=URL.createObjectURL(blob);const w=document.cr
 /* ---------- open / close ---------- */
 function show(){const el=$s("storyEd");el.classList.remove("hidden");ST.open=true;document.documentElement.classList.add("storyOpen");if(typeof syncGlass==="function")syncGlass();updTop();syncEmpty();renderPanel();draw()}
 function hide(){const el=$s("storyEd");if(el)el.classList.add("hidden");ST.open=false;document.documentElement.classList.remove("storyOpen");if(typeof syncGlass==="function")syncGlass()}
-async function open(){if(typeof track==="function")track("story");build();await loadDoc();ST.sel=null;ST.sheetH=0;ST.tool="tpl";ST.lastTool="tpl";show();
+async function welcomeDoc(){const t=storyTemplates().find(x=>x.id==="welcome");if(!t)return;S=tplDoc(t);ST.sel=null;invalidate();
+  await Promise.all(tplKeys(S).map(k=>ensureImg(k).catch(()=>{})).concat([ensureFonts(STK_FONTS).catch(()=>{}),stkImgs()]));await Promise.all(S.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})));changed()}
+async function open(){if(typeof track==="function")track("story");build();await loadDoc();if(!S.layers.length&&S.bg.type!=="photo"&&!S.tpl)await welcomeDoc();ST.sel=null;ST.sheetH=0;ST.tool="tpl";ST.lastTool="tpl";show();
   coachMaybe()}
 /* First-time guide: arrows to the mode switch, Save, the story itself and the tools. Once, and never on top of another popup. */
 const COACH_KEY="typoStudio.storyCoach";
@@ -1168,8 +1183,10 @@ async function tplShot(i,W=540){const t=sTpls()[i];if(!t)return null;const d=tpl
 /* Instagram's profile bar (top) and reply bar (bottom) cover the story there: templates keep their design inside IG_T..IG_B.
    Backgrounds are exempt: full-bleed and locked layout photos, overlays, edge textures and pattern text (igbg). */
 const IG_T=250,IG_B=1580,IG_EDGE=new Set(["knitband","ripband","glittertorn"]);
-function igSkip(L){if(L.hidden||L.t==="cut"||L.igbg)return true;if(L.t==="stk")return !!(STK[L.kind]&&(STK[L.kind].overlay||IG_EDGE.has(L.kind)));
-  if(L.t==="photo"){if(L.lock)return true;const B=photoBox(L);return B.W>=SW*.9&&B.H>=SH*.45}return false}
+function igSkip(L){if(L.hidden||L.t==="cut"||L.igbg)return true;if(L.t==="stk"&&STK[L.kind]&&(STK[L.kind].overlay||IG_EDGE.has(L.kind)))return true;
+  if(L.t==="photo"){const B=photoBox(L);if(L.y-B.H/2<=6||L.y+B.H/2>=SH-6)return true}   // photo bleeding off the top/bottom = background
+  if(L.t==="stk"){try{const y=igYs(L);if(y[0]<-4||y[1]>SH+4)return true}catch(e){}}        // tape/garland hanging off the edge
+  return false}
 function igYs(L){const B=bounds(L,1),a=(L.rot||0)*Math.PI/180,co=Math.cos(a),si=Math.sin(a),ys=[];for(const[px,py]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const qx=B.dx+px*B.hw,qy=B.dy+py*B.hh;ys.push(L.y+qx*si+qy*co)}return[Math.min(...ys),Math.max(...ys)]}
 async function igPrep(d){await ensureFonts(STK_FONTS).catch(()=>{});await Promise.all(d.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})))}
 /* test hooks: layers that reach into the bars, and each template's design extent (to bake IGFIT) */
