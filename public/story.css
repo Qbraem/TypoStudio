@@ -276,8 +276,7 @@ html.storyOpen .shell{visibility:hidden}
 @media (min-aspect-ratio: 1/1), (min-width: 900px){
   /* the whole story stays visible: kept clear of the status bar, the home indicator and the rounded screen corners */
   .storyEd{--sv:max(var(--sat),12px);--sb:max(var(--sab),12px);padding:0;column-gap:0;background:#000;
-    grid-template-columns:min(calc((100vh - var(--sv) - var(--sb)) * .5625 + 24px + var(--sal)),calc(100% - 380px)) minmax(0,1fr)}
-  @supports (height:100dvh){.storyEd{grid-template-columns:min(calc((100dvh - var(--sv) - var(--sb)) * .5625 + 24px + var(--sal)),calc(100% - 380px)) minmax(0,1fr)}}
+    grid-template-columns:minmax(0,1fr) clamp(300px,44vw,440px)}   /* same panel width as Typo Templates; the story centres in the rest */
   .storyEd .sCanvasWrap{top:var(--sv);bottom:var(--sb);left:calc(12px + var(--sal));right:12px}
   .storyEd #stCanvas{border-radius:14px;box-shadow:none}
   .storyEd .sSide{border-radius:0;border:0;border-left:1px solid var(--line);background:var(--panel);gap:10px;
@@ -290,6 +289,8 @@ html.storyOpen .shell{visibility:hidden}
   .storyEd .sDock button.on{background:transparent!important;color:var(--accent)!important}
   .storyEd .sDone{border-radius:0;flex-basis:88px!important}
 }
+/* Duo open: 50/50 like Typo */
+@media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 3/2) and (max-width: 1000px) and (min-height: 561px){.storyEd{grid-template-columns:50% 50%}}
 @media (min-aspect-ratio: 1/1), (min-width: 900px){@container sdock (max-width: 600px){.storyEd .sDock button{flex-direction:column;gap:3px;font-size:10.5px!important}}}
 /* welcome sheet, Apple "What's New" style: large title, icon rows, one full-width button. A sheet from the bottom on iPhone, a centred card on Duo open / iPad */
 .sWelcome{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .35s}
