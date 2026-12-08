@@ -1368,7 +1368,7 @@ function adventDay(n=new Date()){if(adventPreview())return 24;const m=n.getMonth
 function adventSeason(n=new Date()){const m=n.getMonth(),d=n.getDate();return adventPreview()||(m===10&&d>=20)||m===11||(m===0&&d<=6)}
 function adventOpen(d){return d.day<=adventDay()}
 function setAdvent(j){const src=JSON.stringify(j);if(src===ADVENT_SRC)return;const l=adventOk(j);if(!l.length)return;ADVENT=l;ADVENT_SRC=src;l.forEach(d=>THUMB.delete(d.id));
-  try{localStorage.setItem("typoStudio.advent",src)}catch(e){}if(activeCat==="Advent")renderLibrary()}
+  try{localStorage.setItem("typoStudio.advent",src)}catch(e){}if(activeCat==="Advent")renderLibrary();if(window.STORY&&STORY.refreshTpl)STORY.refreshTpl()}
 function loadAdvent(){if(!adventSeason())return Promise.resolve();const get=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject());
   const remote=NATIVE||location.protocol.startsWith("http")?get(API_BASE+"/api/advent"):Promise.reject();
   return remote.then(setAdvent).catch(()=>ADVENT.length?0:get("advent.json").then(setAdvent)).catch(()=>{})}
@@ -2870,7 +2870,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=10").then(()=>add("/story.js?v=50")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=10").then(()=>add("/story.js?v=51")).then(storyFirst)}
 </script>
 </body>
 </html>
