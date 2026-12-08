@@ -2632,7 +2632,7 @@ function proLabel(){return `<span class="proTag" aria-label="Pro" title="Pro">${
 function proRow(label){return `<button class="lockRow" data-pw="feature"><span>${label}</span>${proLabel()}</button>`}
 
 let pwPlan="yearly";
-const PW_REASON={mytpl:"Saving your own templates is part of Studio Typo Pro",story:"This story template is part of Studio Typo Pro",save:"This design is part of Studio Typo Pro",feature:"This feature is part of Studio Typo Pro",orn:"This ornament is part of Studio Typo Pro"};
+const PW_REASON={photos:"Adding your photos to this template is part of Studio Typo Pro",mytpl:"Saving your own templates is part of Studio Typo Pro",story:"This story template is part of Studio Typo Pro",save:"This design is part of Studio Typo Pro",feature:"This feature is part of Studio Typo Pro",orn:"This ornament is part of Studio Typo Pro"};
 function openPaywall(reason){track("paywall");
   const total=SEEDS.length,freeN=FREE_IDS.size;
   $("pwReason").textContent=PW_REASON[reason]||"";$("pwReason").classList.toggle("hidden",!PW_REASON[reason]);
@@ -2870,7 +2870,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=10").then(()=>add("/story.js?v=51")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=10").then(()=>add("/story.js?v=52")).then(storyFirst)}
 </script>
 </body>
 </html>

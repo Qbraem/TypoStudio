@@ -198,7 +198,7 @@ async function visionCut(o){if(!nativeCut())return null;const f=Math.min(1,1800/
   if(x1<0)return null;x.putImageData(im,0,0);const pad=Math.round(Math.max(c.width,c.height)*.015);x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(c.width-1,x1+pad);y1=Math.min(c.height-1,y1+pad);
   const t=document.createElement("canvas");t.width=x1-x0+1;t.height=y1-y0+1;t.getContext("2d").drawImage(c,-x0,-y0);
   const key="u"+uidS();IMG.set(key,{src:t,w:t.width,h:t.height});t.toBlob(b=>{if(b)DB.set("img:"+key,b).catch(()=>{})},"image/png");return key}
-async function addCutout(){if(ST.cutting)return;const f=await pickFile();if(!f)return;let k;try{k=await importFile(f)}catch(e){toast("Couldn't open that photo");return}
+async function addCutout(){if(ST.cutting||photoGate())return;const f=await pickFile();if(!f)return;let k;try{k=await importFile(f)}catch(e){toast("Couldn't open that photo");return}
   ST.cutting=true;renderPanel();const ck=await visionCut(IMG.get(k));ST.cutting=false;
   if(!ck){renderPanel();toast("No person found in this photo");return}
   snapS();const o=IMG.get(ck),L=newPhoto(ck);Object.assign(L,{frame:"none",aspect:"orig",rot:0,shadow:true,cutout:true,x:SW/2,w:Math.min(SW*.8,SH*.55*o.w/o.h)});L.y=SH-L.w*o.h/o.w/2-40;
@@ -654,7 +654,9 @@ function tplKeys(d){return[d.bg.type==="photo"&&d.bg.photo,...d.layers.filter(x=
 function phSlots(){const out=[];if(S.bg.type==="photo"&&S.bg.ph)out.push("bg");S.layers.forEach(x=>{if(x.t==="photo"&&x.ph&&!x.hidden)out.push(x)});return out}
 function syncSlot(){const b=$s("stSlot");if(!b)return;const n=phSlots().length;b.hidden=true; /* photos are added via the grey + on each slot */if(n)b.querySelector("span").textContent=n===1?"Add your photo":`Add your photos · ${n} to go`}
 /* opens the photo picker straight from the tap (iOS needs the tap), then puts the photo in the first open slot or the one you tapped */
-function slotFill(target){const slots=phSlots();const t=target||slots[0];if(!t)return;const pick=pickFile();
+/* Pro templates: without Pro you can look and try the layout, but your own photos need Pro (no photos in, nothing worth a screenshot) */
+function photoGate(){if(canUse()||!tplPro(S.tpl))return false;hapt("LIGHT");openPaywall("photos");return true}
+function slotFill(target){if(photoGate())return;const slots=phSlots();const t=target||slots[0];if(!t)return;const pick=pickFile();
   pick.then(async f=>{if(!f)return;let k;try{k=await importFile(f)}catch(e){toast("Couldn't open that photo");return}snapS();
     if(t==="bg"){Object.assign(S.bg,{photo:k,ph:false,z:1,ox:0,oy:0})}else{t.key=k;t.ph=false;t.px=0;t.py=0}
     invalidate();changed();renderPanel();hapt("MEDIUM");const left=phSlots().length;if(left)toast(left===1?"One more photo to go":`${left} more photos to go`)})}
@@ -982,7 +984,7 @@ function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to try it with your photos</span></div>${placeRow()}${[["xmas","Christmas"],["ny","New Year"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["xmas","Christmas"],["ny","New Year"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
     p.innerHTML=h;if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
@@ -1067,7 +1069,7 @@ async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b
   if(d.my)return applyMyTpl(d.my);
   if(d.tpl!=null)return applyTpl(+d.tpl);
   if(d.bgt){snapS();S.bg.type=d.bgt;if(d.bgt==="photo"&&!bgSource()){if(firstPhoto())S.bg.photo="copy";else{renderPanel();changed();return addBgPhoto()}}changed();renderPanel();return}
-  if(d.bgp){snapS();S.bg.photo=d.bgp;S.bg.ph=false;S.bg.z=1;S.bg.ox=0;S.bg.oy=0;if(d.bgp!=="copy")await ensureImg(d.bgp).catch(()=>toast("Couldn't load that photo"));changed();renderPanel();return}
+  if(d.bgp){if(!String(d.bgp).startsWith("b:")&&photoGate())return;snapS();S.bg.photo=d.bgp;S.bg.ph=false;S.bg.z=1;S.bg.ox=0;S.bg.oy=0;if(d.bgp!=="copy")await ensureImg(d.bgp).catch(()=>toast("Couldn't load that photo"));changed();renderPanel();return}
   if(d.col){snapS();S.bg.color=d.col;changed();renderPanel();return}
   if(d.grad!=null){snapS();S.bg.grad=+d.grad;changed();renderPanel();return}
   if(d.frame&&L){snapS();L.frame=d.frame;$s("stMini").dataset.k="";changed();renderPanel();return}
@@ -1090,7 +1092,7 @@ async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b
     case"cutSel":return L&&cutSelected(L);
     case"placeLoc":return placeFromLocation();
     case"bgUpload":return addBgPhoto();
-    case"replace":{if(!L)return;const f=await pickFile();if(!f)return;const k=await importFile(f);if(L.cutout){ST.cutting=true;renderPanel();const ck=await visionCut(IMG.get(k));ST.cutting=false;if(!ck){renderPanel();toast("No person found in this photo");return}snapS();L.key=ck;invalidate();changed();renderPanel();return}snapS();L.key=k;L.ph=false;L.px=0;L.py=0;invalidate();changed();renderPanel();return}
+    case"replace":{if(!L||photoGate())return;const f=await pickFile();if(!f)return;const k=await importFile(f);if(L.cutout){ST.cutting=true;renderPanel();const ck=await visionCut(IMG.get(k));ST.cutting=false;if(!ck){renderPanel();toast("No person found in this photo");return}snapS();L.key=ck;invalidate();changed();renderPanel();return}snapS();L.key=k;L.ph=false;L.px=0;L.py=0;invalidate();changed();renderPanel();return}
     case"del":{if(!L)return;snapS();S.layers=S.layers.filter(x=>x!==L);ST.sel=null;changed();renderPanel();return}
     case"shadow":{if(!L)return;snapS();L.shadow=!L.shadow;$s("stMini").dataset.k="";changed();renderPanel();return}
     case"paper":{if(!L)return;snapS();L.paper=!L.paper;$s("stMini").dataset.k="";changed();renderPanel();return}
@@ -1113,9 +1115,9 @@ function panelInput(e){const t=e.target,k=t.dataset.k;if(!k)return;if(!inpSnap)i
 function panelChange(e){const k=e.target.dataset.k;if(!k)return;commitInput();if(k==="paper"||k==="ink"||k==="rim"||k==="color")renderPanel()}
 function commitInput(){clearTimeout(inpT);if(inpSnap){ST.hist.push(inpSnap);if(ST.hist.length>60)ST.hist.shift();ST.fut=[];inpSnap=null;changed()}}
 
-async function addBgPhoto(){const f=await pickFile();if(!f)return;let k;try{k=await importFile(f)}catch(e){toast("Couldn't open that photo");return}
+async function addBgPhoto(){if(photoGate())return;const f=await pickFile();if(!f)return;let k;try{k=await importFile(f)}catch(e){toast("Couldn't open that photo");return}
   snapS();Object.assign(S.bg,{type:"photo",photo:k,ph:false,blur:0,dim:0,z:1,ox:0,oy:0});invalidate();changed();renderPanel();hapt("MEDIUM")}
-async function addPhoto(){const f=await pickFile();if(!f)return;let k;try{k=await importFile(f)}catch(e){toast("Couldn't open that photo");return}
+async function addPhoto(){if(photoGate())return;const f=await pickFile();if(!f)return;let k;try{k=await importFile(f)}catch(e){toast("Couldn't open that photo");return}
   snapS();const L=newPhoto(k);
   // photo stickers go under the titles
   S.layers.push(L);
