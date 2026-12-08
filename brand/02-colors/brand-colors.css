@@ -1,0 +1,13 @@
+:root{
+  --st-espresso:#120D0A;
+  --st-roast:#1F1712;
+  --st-mocha:#2A2019;
+  --st-line:#3A2C22;
+  --st-cream:#F6ECE0;
+  --st-latte:#B39D89;
+  --st-coral:#F26B50;
+  --st-honey:#E9B77C;
+  --st-coral-on-light:#C9573C;
+  --st-font:'DM Sans',system-ui,sans-serif;
+  --st-font-accent:'Yellowtail',cursive;
+}

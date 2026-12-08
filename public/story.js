@@ -495,7 +495,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"ncheers",grp:"ny",name:"Cheers to "+NY_Y,bg:{type:"color",color:"#2A1F1D",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     P("b:xmas",SW/2,470,SW,{aspect:"1080:940",lock:true}),
     K("partystars",SW/2,SH/2,1,{shadow:false}),
-    P("b:golden",457,1495,422,{aspect:"422:325",lock:true}),K("digicam",545,1490,.66,{rot:0,shadow:true,f:{date:`31 12 ${NY_Y-1}  23:59`}}),
+    P("b:golden",457,1495,422,{aspect:"422:325",lock:true,cam:true}),K("digicam",545,1490,.66,{rot:0,shadow:true,f:{date:`31 12 ${NY_Y-1}  23:59`}}),
     K("cutword",310,770,.46,{f:{text:"cheers to"},rot:-6,shadow:true}),K("cutword",300,955,.5,{f:{text:String(NY_Y)},rot:-2,shadow:true}),
     K("cutword",735,1030,.56,{f:{text:"new year's eve"},rot:3,shadow:true}),K("cutword",300,1185,.42,{f:{text:"memories"},rot:-5,shadow:true})]},
   {id:"nposter",grp:"ny",name:"NYE poster",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.32,phy:.8},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
@@ -706,7 +706,12 @@ let PHUI=false;const BGB={y:.83}; // where the + for an empty background sits
 /* empty photo slot in the editor: greyed sample + a clear white + */
 function phLook(x,X,Y,w,h){x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();x.globalCompositeOperation="saturation";x.fillStyle="#808080";x.fillRect(X,Y,w,h);x.globalCompositeOperation="source-over";x.fillStyle="rgba(214,214,214,.5)";x.fillRect(X,Y,w,h);x.restore()}
 function phBadge(x,cx,cy,r){x.save();x.shadowColor="rgba(0,0,0,.3)";x.shadowBlur=r*.35;x.shadowOffsetY=r*.08;x.fillStyle="rgba(255,255,255,.96)";x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.shadowColor="transparent";x.strokeStyle="#3A3A3A";x.lineWidth=r*.13;x.lineCap="round";x.beginPath();x.moveTo(cx-r*.42,cy);x.lineTo(cx+r*.42,cy);x.moveTo(cx,cy-r*.42);x.lineTo(cx,cy+r*.42);x.stroke();x.restore()}
-function render(ctx,W,H,o={}){PHUI=!!o.sel;
+/* a photo with cam:true lives in the screen of the digital camera above it: follows its position, size and turn */
+const CAM_SCR=[.0852,.669,.1653,.8542];
+function camSync(d){d.layers.forEach((L,i)=>{if(L.t!=="photo"||!(L.cam||(d.tpl==="ncheers"&&(d.layers[i+1]||{}).kind==="digicam")))return;const C=d.layers.slice(i+1).find(x=>x.t==="stk"&&x.kind==="digicam");if(!C||!STK.digicam)return;
+  const W=C.w,H=W*STK.digicam.r,[l,r,t,b]=CAM_SCR,sw=(r-l)*W,sh=(b-t)*H,ox=(l+r)/2*W-W/2,oy=(t+b)/2*H-H/2,a=(C.rot||0)*Math.PI/180;
+  L.x=C.x+ox*Math.cos(a)-oy*Math.sin(a);L.y=C.y+ox*Math.sin(a)+oy*Math.cos(a);L.rot=C.rot||0;L.w=sw+6;L.aspect=Math.round(sw+6)+":"+Math.round(sh+6);L.lock=true;L.frame="none"})}
+function render(ctx,W,H,o={}){PHUI=!!o.sel;camSync(o.doc||S);
   const k=W/SW,b=S.bg;ctx.save();ctx.clearRect(0,0,W,H);
   // background
   const bc=b.type==="photo"?drawBgPhoto(ctx,W,H):false;
@@ -1199,7 +1204,7 @@ async function igExtents(){const out={};for(const t of storyTemplates()){const d
 /* test hooks for store screenshots: a template with its sample photos shown as real photos, panel state, selection */
 async function shotTpl(id){await applyTpl(sTpls().findIndex(t=>t.id===id));S.layers.forEach(L=>{if(L.t==="photo")L.ph=false});if(S.bg)S.bg.ph=false;ST.sel=null;invalidate();draw()}
 function shotState(tool,selPhoto){ST.tool=tool||null;if(tool)ST.lastTool=tool;ST.sel=selPhoto?(S.layers.find(L=>L.t==="photo")||{}).id||null:null;renderPanel();show()}
-window.STORY={shotTpl,shotState,igAudit,igExtents,coach:()=>coach(),tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
+window.STORY={get doc(){return S},redraw(){invalidate();draw()},shotTpl,shotState,igAudit,igExtents,coach:()=>coach(),tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
   stkPreview(kind,w){const L=newStk(kind);L.id="pv_"+kind;const t=stkBitmap(L,w);return t&&t.c},
   sheet(cat,bg){return ensureFonts(STK_FONTS).then(()=>{const ks=cat?stkOf(cat):STK_ORDER,cols=4,cw=300,c=document.createElement("canvas");c.width=cols*cw;c.height=Math.ceil(ks.length/cols)*cw;const x=c.getContext("2d");x.fillStyle=bg||"#7a5a40";x.fillRect(0,0,c.width,c.height);
     ks.forEach((k,i)=>{const L=newStk(k),d=STK[k],W=200,H=W*d.r,sc=Math.min(1,240/H);x.save();x.translate((i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw/2-10);x.scale(sc,sc);x.rotate((L.rot||0)*Math.PI/180);if(L.shadow){x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=12;x.shadowOffsetY=5}const t=document.createElement("canvas");t.width=W;t.height=H;d.draw(t.getContext("2d"),W,H,L);x.drawImage(t,-W/2,-H/2);x.restore();x.fillStyle="#fff";x.font="14px sans-serif";x.textAlign="center";x.fillText(d.name,(i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw-8)});return c.toDataURL("image/png")})}};

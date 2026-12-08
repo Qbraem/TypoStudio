@@ -1,0 +1,63 @@
+{
+  "brand": "Studio Typo",
+  "colors": {
+    "espresso": {
+      "hex": "#120D0A",
+      "rgb": "18,13,10",
+      "use": "Main background. Every promo starts dark."
+    },
+    "roast": {
+      "hex": "#1F1712",
+      "rgb": "31,23,18",
+      "use": "Panels, cards, secondary surfaces"
+    },
+    "mocha": {
+      "hex": "#2A2019",
+      "rgb": "42,32,25",
+      "use": "Buttons, chips, raised surfaces"
+    },
+    "line": {
+      "hex": "#3A2C22",
+      "rgb": "58,44,34",
+      "use": "Hairlines and borders"
+    },
+    "cream": {
+      "hex": "#F6ECE0",
+      "rgb": "246,236,224",
+      "use": "Text on dark. Also light paper backgrounds"
+    },
+    "latte": {
+      "hex": "#B39D89",
+      "rgb": "179,157,137",
+      "use": "Secondary text, captions"
+    },
+    "coral": {
+      "hex": "#F26B50",
+      "rgb": "242,107,80",
+      "use": "Primary accent: Save button, calls to action, highlights"
+    },
+    "honey": {
+      "hex": "#E9B77C",
+      "rgb": "233,183,124",
+      "use": "The script \u201cTypo\u201d in the logo, Pro, warm accents"
+    },
+    "coral-on-light": {
+      "hex": "#C9573C",
+      "use": "Typo in the wordmark on light backgrounds"
+    }
+  },
+  "fonts": {
+    "brand": "DM Sans (400/500/700)",
+    "logo-accent": "Yellowtail (only the word Typo)",
+    "product-display": [
+      "DM Serif Display",
+      "Fraunces"
+    ]
+  },
+  "radius": "6% of width for cards; app icon uses Apple's mask",
+  "story-safe-zone": {
+    "size": "1080x1920",
+    "keep-clear-top": 250,
+    "keep-clear-bottom": 340
+  }
+}
