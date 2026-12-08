@@ -7,8 +7,8 @@ Thank you for reviewing Studio Typo 2.0.
 Studio Typo makes social stories with typography. Version 2.0 adds the Story Builder: users pick a Story template, add their own photos, edit the text and save the whole 1080 x 1920 story image, or share it to other apps.
 
 HOW TO TEST THE STORY BUILDER (new)
-1. Tap "Story" in the switch at the top of the screen (a short intro also explains this at first launch).
-2. Templates opens at the bottom. Pick any template, for example in the Wintersport group.
+1. The app opens in the Story Builder with a short "How it works" story. (The "Typo | Story" switch at the top changes mode.)
+2. Templates opens at the bottom. Pick any template; the free ones include "Today's sticker" and "Scrapbook" in Christmas, and two in every other collection.
 3. Tap a photo frame to add a photo from the library. Drag to position the photo in its frame, and pinch to zoom.
 4. Tap a text to edit it.
 5. Optional: Photos > "Cut-out sticker" picks a photo and keeps only the person (Apple Vision, on device, iOS 17+), placed in front of the text.
@@ -19,7 +19,8 @@ TYPOGRAPHY TEMPLATES (unchanged)
 Tap "Typo" at the top, pick a design in the Library, tap "Edit" to change text, font and colour, and "Save" to export a transparent PNG.
 
 IN-APP PURCHASES (Studio Typo Pro)
-- Saving a Story Builder story and the designs marked with a lock are Pro. Tapping one, or the crown button, opens the paywall.
+- Free: "Start empty" (at the end of the Templates list), two Story templates per collection, and "Today's sticker" (the advent sticker of the day) during December.
+- Pro: all other Story templates (saving them and adding your own photos to them), "My templates" (save a story as a template), and the typography designs marked with a lock. Tapping one, or the crown button, opens the paywall. A sandbox purchase unlocks everything.
 - Products: "studiotypo_pro_yearly" (auto-renewable yearly subscription, 7-day free trial) and "studiotypo_pro_lifetime" (non-consumable, one-time).
 - "Restore Purchases", Terms of Use and Privacy Policy links are at the bottom of the paywall.
 - The Advent Calendar stickers are free for everyone.

@@ -24,10 +24,12 @@ New in 2.0: the Story Builder. Pick a template, add your photos and post a compl
 ```
 Meet the Story Builder
 
-Studio Typo now makes your whole Story, not just the title. Tap Story at the top, pick a template and add your photos.
+Studio Typo now makes your whole Story, not just the title. The app opens in the Story Builder: pick a template and add your photos.
 
 - 40+ Story templates: Christmas, Wintersport, Workout and everyday moments
 - Build your own: start from an empty story
+- Today's sticker: share the advent sticker of the day as a free Story
+- Save your own stories as templates (Pro)
 - Your photo fits every frame: drag to position, pinch to zoom
 - Cut-out stickers: keep only the person in your photo and stand in front of the text
 - Templates that name a place fill in your own, typed or from your location
@@ -73,7 +75,7 @@ MADE FOR IPHONE DUO
 Designed for both screens of iPhone Duo, and for iPhone and iPad, with Apple's Liquid Glass design.
 
 STUDIO TYPO PRO
-Start for free with a selection of designs, the full editor, Build your own and two Story templates in every collection. Unlock every design, every Story template, all seasonal collections, premium icons and effects with Studio Typo Pro, save your own templates and get new templates first: yearly (with a 7-day free trial) or once for life.
+Start for free with a selection of designs, the full editor, Build your own, two Story templates in every collection and the daily advent Story. Unlock every design, every Story template, all seasonal collections, premium icons and effects with Studio Typo Pro, save your own templates and get new templates first: yearly (with a 7-day free trial) or once for life.
 
 Payment is charged to your Apple ID. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel in Settings > Apple ID > Subscriptions.
 
@@ -115,11 +117,13 @@ Niets nieuws te melden:
 
 ## 5. Checklist vóór "Submit for Review"
 
-1. Pro staat al dicht op main (`BETA_UNLOCK_ALL=false`). Test in TestFlight een sandbox-aankoop: jaar, levenslang en Restore.
-2. Kies de laatste 2.0-build bij versie 2.0.
-3. Pas naam, subtitle, keywords en marketing-URL aan (App-informatie).
-4. Plak promotional text, What's New en description.
-5. Upload de nieuwe iPhone 6.9"-screenshots.
-6. Plak de review notes (`review-notes-2.0.md`).
-7. Kies hoe je wilt releasen: manueel, zodat je zelf het moment kiest, of automatisch.
-8. Submit for Review.
+1. Build: de 2.0-build van commit bf7bb6e (Xcode Cloud geslaagd op 8 dec 2026, 17:30). Pro staat dicht (`BETA_UNLOCK_ALL=false`).
+2. Kies die build bij versie 2.0 (de hoogste buildnummer in TestFlight).
+3. App-informatie: naam, subtitle, keywords en marketing-URL (sectie 1).
+4. Versie 2.0: promotional text, What's New en description (sectie 2).
+5. Screenshots uit `screenshots-2.0` (of de zip): iPhone 6.9" (verplicht), iPad 13" en iPhone Duo, elk 8 beelden in volgorde 01 tot 08.
+6. App Review Information: review notes uit `review-notes-2.0.md`, geen login nodig.
+7. In-App Purchases: niets nieuws, de bestaande Pro Yearly en Pro Lifetime blijven gekoppeld.
+8. App Privacy: niets te wijzigen (sectie 4).
+9. Release: manueel (je kiest zelf het moment) of automatisch na goedkeuring.
+10. Submit for Review.
