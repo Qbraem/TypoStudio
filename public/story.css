@@ -225,7 +225,9 @@ html.storyOpen .shell{visibility:hidden}
 
 /* narrow side panel (iPhone Duo open is ~760pt wide): short mode labels, icon-only Save, compact dock labels */
 .sSide{container-type:inline-size;container-name:sside}
-.sSeg .sm,.sDock .sm{display:none}
+.sDock .sm{display:none}
+/* mode switch: always the short labels "Typo | Story", same as Typo Templates */
+.sSeg .lg{display:none}.sSeg .sm{display:inline}
 /* Duo open: the clock sits top-right, so the header has less room */
 @media (min-aspect-ratio: 1/1){@container sside (max-width: 520px){
   html.native .sSeg .lg{display:none}html.native .sSeg .sm{display:inline}

@@ -1,6 +1,6 @@
 // Typo Studio service worker: app werkt ook offline
-const VERSION = "typo-v144";
-const SHELL = ["/", "/stickers.js?v=10", "/story.js?v=49", "/story.css?v=35", "/img/digicam.webp?v=1", "/fonts/fonts.css?v=4", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png",
+const VERSION = "typo-v145";
+const SHELL = ["/", "/stickers.js?v=10", "/story.js?v=50", "/story.css?v=36", "/img/digicam.webp?v=1", "/fonts/fonts.css?v=4", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png",
   "/img/bg-sunset.jpg", "/img/bg-pier.jpg", "/img/th-sunset.jpg", "/img/th-pier.jpg", "/img/bg-xmas.jpg", "/img/th-xmas.jpg", "/img/bg-pool.jpg", "/img/th-pool.jpg", "/img/bg-golden.jpg", "/img/th-golden.jpg", "/img/bg-agave.jpg", "/img/th-agave.jpg"];
 
 self.addEventListener("install", e => {
