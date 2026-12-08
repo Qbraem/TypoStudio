@@ -351,7 +351,14 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   const T=(d,x,y,s)=>({t:"title",d,x,y,s,rot:0}),P=(key,x,y,w,o={})=>Object.assign({t:"photo",key,x,y,w,rot:0,frame:"none",aspect:"orig",shadow:false,cap:"",ph:true},o);
   const O=window.O,K=(kind,x,y,w,o={})=>{if(!STK[kind])return null;const k=newStk(kind);Object.assign(k,{x,y,w:SW*w},o);if(o.f)k.f=Object.assign(clone(STK[kind].f),o.f);return k},PR=window.P;
   const cw=(SW-8)/2,ch=(SH-8)/2,cell=(key,c,r)=>P(key,cw/2+c*(cw+8),ch/2+r*(ch+8),cw,{aspect:`${Math.round(cw)}:${Math.round(ch)}`,lock:true});
+  /* today's advent sticker (free for everyone): only while the advent calendar runs and today's design is loaded */
+  const advD=(()=>{try{if(typeof ADVENT==="undefined"||typeof adventDay!=="function")return null;const n=adventDay();return n?ADVENT.find(d=>d.day===n)||null:null}catch(e){return null}})();
   return[
+  ...(advD?[{id:"xadvent",grp:"xmas",name:"Today's sticker",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.32},fx:{name:"warm",amount:.3,grain:true,vig:true},layers:[
+    T(D("xa1","Story","Advent day",[L(`ADVENT CALENDAR · DAY ${advD.day}`,"DM Sans",38,0,0,{weight:700,spacing:12,color:"accent"})],{colors:{main:"#FFFFFF",accent:"#F3D9A4"}}),SW/2,330,1),
+    K("glitstar",215,560,.11,{rot:-12}),K("glitstar",880,1180,.08,{rot:14}),K("star5",905,520,1,{w:46,paper:"#F3D9A4",ink:"#F3D9A4"}),
+    Object.assign(T(JSON.parse(JSON.stringify(advD)),SW/2,870,.98),{adv:advD.day}),
+    T(D("xa2","Story","Advent note",[L("a new sticker every day until Christmas","Caveat",62,0,0,{weight:700})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:8}),SW/2,1440,1)]}]:[]),
   /* ---------- Christmas: nostalgic paper, film & post ---------- */
   {id:"xscrap",grp:"xmas",name:"Scrapbook",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:false},layers:[
     K("bookpage",230,1095,.5,{rot:-7}),K("bookpage",850,1110,.46,{rot:6}),K("bookpage",470,1700,.72,{rot:-2}),
@@ -630,7 +637,7 @@ const NY_Y=(n=>n.getMonth()>=10?n.getFullYear()+1:n.getFullYear())(new Date());
 const nyTplSeason=(n=new Date())=>/[?&](nytpl|advent=all)/.test(location.search)||n.getMonth()===11||n.getMonth()===0;
 const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](xmastpl|advent=all)/.test(location.search)||(m===10&&d>=15)||m===11||(m===0&&d<=6)};
 /* Free: "Build your own" plus 2 templates per collection. Every other template is Pro: try it freely, saving asks for Pro. */
-const FREE_TPL=new Set(["xscrap","xbright","sdisc","ssip","fwod","frun","t4","gmorning"]);
+const FREE_TPL=new Set(["xadvent","xscrap","xbright","sdisc","ssip","fwod","frun","t4","gmorning"]);
 /* New Year: a Pro preview in December; two of them go free on 2 January */
 const NY_FREE=["ncheers","nhappy"],nyFree=()=>{const n=new Date();return n>=new Date(NY_Y,0,2)&&n<new Date(NY_Y,1,1)};
 const tplPro=id=>!!id&&id!=="welcome"&&(String(id).startsWith("my:")||!FREE_TPL.has(id)&&!(nyFree()&&NY_FREE.includes(id)));
