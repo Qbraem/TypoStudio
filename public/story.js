@@ -567,15 +567,15 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"swindow",grp:"ski",name:"Window seat",bg:{type:"color",color:"#ECEAE5",dim:0},fx:{name:"alpine",amount:.6,grain:true,vig:false},layers:[
     K("knitband",SW/2,54,1),K("knitband",SW/2,SH-54,1),
     T(D("ws12","Story","Window title",[L("THE","DM Sans",40,0,-130,{weight:700,spacing:18}),L("Mountains","Pinyon Script",190,0,0,{color:"accent"}),L("ARE CALLING","DM Sans",40,0,130,{weight:700,spacing:18})],{colors:{main:"#1F4A35",accent:"#1F4A35"}}),SW/2,420,1),
-    P("b:peaks",-40,1150,372,{aspect:"372:610",lock:true}),K("planewin",-40,1150,.5,{paper:"#ECEAE5"}),
-    P("b:skisign",SW+40,1150,372,{aspect:"372:610",lock:true}),K("planewin",SW+40,1150,.5,{paper:"#ECEAE5"}),
-    P("b:piste",SW/2,1150,372,{aspect:"372:610",lock:true}),K("planewin",SW/2,1150,.5,{paper:"#ECEAE5"}),
+    P("b:peaks",-40,1150,372,{aspect:"372:610",lock:true,clip:"pill"}),K("planewin",-40,1150,.5,{paper:"#ECEAE5"}),
+    P("b:skisign",SW+40,1150,372,{aspect:"372:610",lock:true,clip:"pill"}),K("planewin",SW+40,1150,.5,{paper:"#ECEAE5"}),
+    P("b:piste",SW/2,1150,372,{aspect:"372:610",lock:true,clip:"pill"}),K("planewin",SW/2,1150,.5,{paper:"#ECEAE5"}),
     T(D("ws13","Story","Window footer",[L("NEXT STOP: THE SLOPES","DM Sans",30,0,0,{weight:700,spacing:12})],{colors:{main:"#1F4A35",accent:"#1F4A35"}}),SW/2,1700,1)]},
   {id:"ssip",grp:"ski",name:"Après mood",bg:{type:"photo",photo:"b:peaks",ph:true,dim:0,phy:.5},fx:{name:"alpine",amount:.8,grain:true,vig:false,leak:true},layers:[
     P("b:skier",SW/2,1330,640,{frame:"polaroid",aspect:"1:1",rot:-4,shadow:true,cap:"best day ever"}),
     T(D("ws14","Story","Après title",[L("APRÈS-SKI MOOD","DM Sans",44,0,-250,{weight:700,spacing:12,color:"accent"}),L("SIP THE","Abril Fatface",240,0,-70),L("slopes","Yellowtail",300,60,150,{rotate:-9})],{colors:{main:"#FFFFFF",accent:"#F6B26B"},shadow:12}),SW/2,470,1),
     K("sunface",900,880,.18,{rot:8}),
-    K("feltflag",790,1800,.36,{rot:-8,f:{text:"Après ski"}}),
+    K("feltflag",880,1720,.36,{rot:-12,f:{text:"Après ski"}}),
     K("snowfall",SW/2,SH/2,1)]},
   {id:"ssun",grp:"ski",name:"Chase the sun",place:{name:"Les Carroz",region:"Haute-Savoie",alt:"1140 m"},bg:{type:"color",color:"#F3EAD8",dim:0},fx:{name:"postcard",amount:.85,grain:true,vig:false},layers:[
     P("b:piste",290,SH/2,580,{aspect:"580:1920",lock:true}),
@@ -639,7 +639,7 @@ let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.
 function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
   d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;if(!raw)igFit(d,t.id);return d}
 /* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
-const IGFIT={"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1923],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[311,1557]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
+const IGFIT={"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[311,1557]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
 function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10;if(y0>=T&&y1<=Bt)return;
   const k=Math.min(1,(Bt-T)/(y1-y0)),c0=(y0+y1)/2,c1=k<1?(T+Bt)/2:Math.min(Bt-(y1-y0)/2,Math.max(T+(y1-y0)/2,c0));
   d.layers.forEach(L=>{if(igSkip(L))return;L.x=SW/2+(L.x-SW/2)*k;L.y=c1+(L.y-c0)*k;if(L.t==="title")L.s*=k;else if(L.w)L.w*=k})}
@@ -702,7 +702,16 @@ let grainTile=null;
 function grain(){if(grainTile)return grainTile;const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),d=x.createImageData(256,256);
   for(let i=0;i<d.data.length;i+=4){const v=128+(Math.random()-.5)*190;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);return grainTile=c}
 function rrect(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
-let PHUI=false;const BGB={y:.83}; // where the + for an empty background sits
+let PHUI=false;const BGB={y:.83};
+/* the + for an empty backdrop goes where no title, photo or sticker sits (so it never covers the design) */
+let BGSP={k:"",y:[.5,.5]};
+function bgPhSpot(){const k=S.layers.map(L=>L.hidden?"":L.id+(L.x|0)+","+(L.y|0)+","+(L.w|0)+","+(L.s||0)).join("|")+(S.bg.phy||"");if(BGSP.k===k)return BGSP.y;
+  const boxes=[];S.layers.forEach(L=>{if(L.hidden||L.t==="cut"||(L.t==="stk"&&STK[L.kind]&&STK[L.kind].overlay))return;let B;try{B=bounds(L,1)}catch(e){return}
+    const a=(L.rot||0)*Math.PI/180,c=Math.abs(Math.cos(a)),si=Math.abs(Math.sin(a)),hw=B.hw*c+B.hh*si,hh=B.hw*si+B.hh*c,cx=L.x+B.dx,cy=L.y+B.dy;if(hw*2>SW*.9&&hh*2>SH*.8)return;boxes.push([cx-hw,cy-hh,cx+hw,cy+hh])});
+  const ys=[S.bg.phy||BGB.y,.5,.42,.58,.34,.66,.74,.27,.8,.2,.88,.14].filter((v,i,a)=>a.indexOf(v)===i),cand=[];[.5,.28,.72].forEach(fx=>ys.forEach(fy=>cand.push([fx,fy])));let best=cand[0],bo=1e18;
+  for(const[fx,fy]of cand){const x=SW*fx,y=SH*fy,r=[x-190,y-95,x+190,y+165];let o=0;boxes.forEach(b=>{const w=Math.min(r[2],b[2])-Math.max(r[0],b[0]),h=Math.min(r[3],b[3])-Math.max(r[1],b[1]);if(w>0&&h>0)o+=w*h});
+    if(r[0]<20||r[2]>SW-20)o+=1e5;if(o<bo){bo=o;best=[fx,fy]}if(o===0)break}
+  BGSP={k,y:best};return best} // where the + for an empty background sits
 /* empty photo slot in the editor: greyed sample + a clear white + */
 function phLook(x,X,Y,w,h){x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();x.globalCompositeOperation="saturation";x.fillStyle="#808080";x.fillRect(X,Y,w,h);x.globalCompositeOperation="source-over";x.fillStyle="rgba(214,214,214,.5)";x.fillRect(X,Y,w,h);x.restore()}
 function phBadge(x,cx,cy,r){x.save();x.shadowColor="rgba(0,0,0,.3)";x.shadowBlur=r*.35;x.shadowOffsetY=r*.08;x.fillStyle="rgba(255,255,255,.96)";x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.shadowColor="transparent";x.strokeStyle="#3A3A3A";x.lineWidth=r*.13;x.lineCap="round";x.beginPath();x.moveTo(cx-r*.42,cy);x.lineTo(cx+r*.42,cy);x.moveTo(cx,cy-r*.42);x.lineTo(cx,cy+r*.42);x.stroke();x.restore()}
@@ -719,7 +728,7 @@ function render(ctx,W,H,o={}){PHUI=!!o.sel;camSync(o.doc||S);
   else if(b.type==="color"){ctx.fillStyle=b.color;ctx.fillRect(0,0,W,H)}
   else{const g=GRADS[b.grad]||GRADS[0],lg=ctx.createLinearGradient(0,0,W*.35,H);lg.addColorStop(0,g[0]);lg.addColorStop(1,g[1]);ctx.fillStyle=lg;ctx.fillRect(0,0,W,H)}
   if(b.dim>0&&(bc||b.type!=="color")){ctx.fillStyle=`rgba(0,0,0,${b.dim})`;ctx.fillRect(0,0,W,H)}
-  if(PHUI&&bc&&b.ph&&!ST.editing){phLook(ctx,0,0,W,H);const r=Math.min(W,H)*.075;ctx.save();ctx.font=`600 ${r*.42}px system-ui,-apple-system,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="rgba(255,255,255,.95)";ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=r*.3;if(!b.phx)ctx.fillText("Tap + for your photo",W/2,H*(S.bg.phy||BGB.y)+r*1.65);ctx.restore();phBadge(ctx,W*(b.phx||.5),H*(S.bg.phy||BGB.y),b.phx?r*.75:r)}
+  if(PHUI&&bc&&b.ph&&!ST.editing){phLook(ctx,0,0,W,H);const r=Math.min(W,H)*.075;ctx.save();ctx.font=`600 ${r*.42}px system-ui,-apple-system,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="rgba(255,255,255,.95)";ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=r*.3;const sp=b.phx?null:bgPhSpot(),px=b.phx||sp[0],py=b.phx?(S.bg.phy||BGB.y):sp[1];if(!b.phx)ctx.fillText("Tap + for your photo",W*px,H*py+r*1.65);ctx.restore();phBadge(ctx,W*px,H*py,b.phx?r*.75:r)}
   // layers
   for(const L of S.layers){if(L.hidden)continue;if(L.t==="cut"){drawCut(ctx,L,W,H);continue}ctx.save();ctx.translate(L.x*k,L.y*k);ctx.rotate((L.rot||0)*Math.PI/180);
     if(L.t==="photo")drawPhoto(ctx,L,k);else if(L.t==="stk")drawStk(ctx,L,k);else drawTitle(ctx,L,k);ctx.restore()}
@@ -763,9 +772,9 @@ function drawPhoto(x,L,k){const B=photoBox(L),Wf=B.W*k,Hf=B.H*k,X=-Wf/2,Y=-Hf/2;
     if(L.lock&&S.bg.dim>0&&pc){x.fillStyle=`rgba(0,0,0,${S.bg.dim})`;x.fillRect(...inner)}if(PHUI&&L.ph){phLook(x,...inner);phBadge(x,inner[0]+inner[2]/2,inner[1]+inner[3]/2,Math.max(14,Math.min(inner[2],inner[3])*.13))}x.restore();return}
   if(L.frame==="rounded"){x.save();rrect(x,...inner,B.w*k*.06);if(L.shadow){x.fillStyle="#000";x.fill()}x.shadowColor="transparent";x.clip();if(pc)x.drawImage(pc,...inner);x.restore()}
   else{if(L.cutout&&L.paper&&pc){const f=pc.width/inner[2],r=Math.max(3,B.w*k*.018),e=paperEdge(pc,r*f);x.drawImage(e,inner[0]-r,inner[1]-r,inner[2]+2*r,inner[3]+2*r)}
-    else if(L.frame==="none"&&L.shadow&&pc){x.drawImage(pc,...inner)}x.shadowColor="transparent";if(pc)x.drawImage(pc,...inner);else{x.fillStyle="#3a2a1f";x.fillRect(...inner)}}
+    else if(L.frame==="none"&&L.shadow&&pc){x.drawImage(pc,...inner)}x.shadowColor="transparent";if(L.clip==="pill"){x.save();x.beginPath();rrect(x,...inner,Math.min(inner[2],inner[3])/2);x.clip()}if(pc)x.drawImage(pc,...inner);else{x.fillStyle="#3a2a1f";x.fillRect(...inner)}if(L.clip==="pill")x.restore()}
   x.shadowColor="transparent";
-  if(PHUI&&L.ph&&L.frame!=="oval"){phLook(x,...inner);phBadge(x,inner[0]+inner[2]/2,inner[1]+inner[3]/2,Math.max(14,Math.min(inner[2],inner[3])*.13))}
+  if(PHUI&&L.ph&&L.frame!=="oval"){x.save();if(L.clip==="pill"){x.beginPath();rrect(x,...inner,Math.min(inner[2],inner[3])/2);x.clip()}phLook(x,...inner);x.restore();phBadge(x,inner[0]+inner[2]/2,inner[1]+inner[3]/2,Math.max(14,Math.min(inner[2],inner[3])*.13))}
   if(L.lock&&S.bg.dim>0&&pc){x.fillStyle=`rgba(0,0,0,${S.bg.dim})`;x.fillRect(...inner)}
   if(L.frame==="film"){x.fillStyle="#E9DCC6";const n=Math.max(4,Math.round(B.H/90)),hw=B.l*k*.42,hh=hw*.72;for(let i=0;i<n;i++){const yy=Y+(i+.5)*Hf/n-hh/2;rrect(x,X+B.l*k*.29,yy,hw,hh,hh*.25);x.fill();rrect(x,X+Wf-B.r*k*.29-hw,yy,hw,hh,hh*.25);x.fill()}}
   if(L.frame==="polaroid"&&L.cap){x.fillStyle=L.capc||"#3a2a1f";x.textAlign="center";x.textBaseline="middle";const fs=B.w*k*.085;x.font=`${fs}px Yellowtail, cursive`;x.fillText(L.cap,0,Y+Hf-B.b*k*.5,B.w*k*.92)}}
@@ -859,7 +868,7 @@ function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:
       if(g.L.t!=="title")g.L.w=clamp(g.w0*f,SW*.08,SW*2.2);else g.L.s=clamp(g.s0*f,.12,3.2);
       let r=g.r0+(t.a-g.a0)*180/Math.PI;r=((r+180)%360+360)%360-180;for(const s of[0,90,-90,180,-180])if(Math.abs(r-s)<4)r=s;g.L.rot=r;
       g.L.x=g.ox+(t.cx-g.cx);g.L.y=g.oy+(t.cy-g.cy);draw()}});
-  const end=e=>{pts.delete(e.pointerId);if(ST.focusText){ST.focusText=false;focusWords()}if(pts.size===0&&g&&g.L&&g.L.ph&&!g.moved&&(g.mode==="pan"||g.mode==="drag")){const L=g.L;g=null;slotFill(L);return}if(pts.size===0&&g&&g.mode==="bg"&&!g.moved&&S.bg.ph&&S.bg.type==="photo"&&Math.hypot(g.sx-SW*(S.bg.phx||.5),g.sy-SH*(S.bg.phy||BGB.y))<SW*.16){g=null;slotFill("bg");return}if(pts.size===0&&g&&g.mode==="line"){if(g.moved){renderTool(true);updTop()}g=null;draw();return}if(pts.size===0){if(g&&g.moved){if(g.mode==="bg"||g.mode==="bgpinch")clampBg();ST.hist.push(g.snap);if(ST.hist.length>60)ST.hist.shift();ST.fut=[];ST.gesture=false;guide=false;changed();
+  const end=e=>{pts.delete(e.pointerId);if(ST.focusText){ST.focusText=false;focusWords()}if(pts.size===0&&g&&g.L&&g.L.ph&&!g.moved&&(g.mode==="pan"||g.mode==="drag")){const L=g.L;g=null;slotFill(L);return}if(pts.size===0&&g&&g.mode==="bg"&&!g.moved&&S.bg.ph&&S.bg.type==="photo"&&(sp=>Math.hypot(g.sx-SW*sp[0],g.sy-SH*sp[1])<SW*.16)(S.bg.phx?[S.bg.phx,S.bg.phy||BGB.y]:bgPhSpot())){g=null;slotFill("bg");return}if(pts.size===0&&g&&g.mode==="line"){if(g.moved){renderTool(true);updTop()}g=null;draw();return}if(pts.size===0){if(g&&g.moved){if(g.mode==="bg"||g.mode==="bgpinch")clampBg();ST.hist.push(g.snap);if(ST.hist.length>60)ST.hist.shift();ST.fut=[];ST.gesture=false;guide=false;changed();
       if(ST.tool)renderPanel()}g=null;ST.gesture=false;guide=false;draw()}
     else if(pts.size===1&&g&&g.mode==="bgpinch"){const [u]=[...pts.values()];g={mode:"bg",sx:u.x,sy:u.y,ox:S.bg.ox,oy:S.bg.oy,snap:g.snap,moved:true}}
     else if(pts.size===1&&g&&g.mode==="pzoom"){const [u]=[...pts.values()];g={mode:"pan",L:g.L,sx:u.x,sy:u.y,px0:g.L.px||0,py0:g.L.py||0,snap:g.snap,moved:true}}
