@@ -79,7 +79,7 @@ T = {
   path='nl/', lang='nl', other='en', other_label='English',
   title='Studio Typo · Story maker: Story-templates en typografie voor Instagram',
   desc='Maak je volledige Instagram Story in een paar tikken: 40+ Story-templates voor je foto\'s, zelf bouwen, en 250+ typografie-stickers. Gratis voor iPhone, iPad en iPhone Duo.',
-  h1='Prachtige <em>Stories</em>, klaar in een paar tellen',
+  h1='Prachtige <em>Stories</em>, klaar in 1, 2, 3',
   lead='Nieuw in Studio Typo 2.0: de Story Builder. Kies een template, voeg je foto\'s toe en post een volledige Story. Of bouw er zelf een vanaf nul.',
   meta='Gratis · iPhone, iPad, iPhone Duo en Mac',
   badge_small='Download in de', badge_big='App Store',
