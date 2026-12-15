@@ -62,3 +62,9 @@ footer a{color:var(--muted)}
  .two{grid-template-columns:1fr;gap:10px}
  .split{grid-template-columns:1fr}
 }
+
+.duo{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center}
+.duo img{width:100%;height:auto;border-radius:16px;display:block}
+@media (max-width:760px){.duo{grid-template-columns:1fr}}
+.inside{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.inside figure{margin:0}.inside img{width:100%;height:auto;display:block}.inside figcaption{font-size:14px;color:var(--muted);margin-top:4px;text-align:center}
+@media (max-width:760px){.inside{grid-template-columns:1fr}}
