@@ -33,7 +33,7 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 - RevenueCat: entitlement `pro`, offering `default`. In TestFlight betas Pro stays open; it only closes in the build for App Store submission.
 
 ## Branches and versions
-- `main` is the next version (currently 2.0, `MARKETING_VERSION` in `ios/App/App.xcodeproj/project.pbxproj`).
+- `main` is the next version (currently 2.0.1, `MARKETING_VERSION` in `ios/App/App.xcodeproj/project.pbxproj`).
 - A fix for the live version goes on its own `release/x.y` branch, built on the live version (not on main). Xcode Cloud builds those branches too.
 
 ## After changing web files
