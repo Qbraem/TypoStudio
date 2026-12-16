@@ -33,7 +33,7 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 - RevenueCat: entitlement `pro`, offering `default`. In TestFlight betas Pro stays open; it only closes in the build for App Store submission.
 
 ## Branches and versions
-- `main` is the next version (currently 2.0.1, `MARKETING_VERSION` in `ios/App/App.xcodeproj/project.pbxproj`).
+- `main` is the next version (currently 2.1, `MARKETING_VERSION` in `ios/App/App.xcodeproj/project.pbxproj`).
 - A fix for the live version goes on its own `release/x.y` branch, built on the live version (not on main). Xcode Cloud builds those branches too.
 
 ## After changing web files
@@ -41,7 +41,7 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 2. `node --check public/story.js && node --check public/stickers.js`
 3. `python3 scripts/smoke.py`: renders every story template and every typo, opens every Story Builder panel, and exits 1 on any error. It needs Python Playwright and Chrome (`CHROME=` to point at another binary).
 
-## Drops (new designs without an app update, from 2.0.1 / ENGINE 3)
+## Drops (new designs without an app update, from 2.1 / ENGINE 3)
 - `public/drops.json` is served by `/api/drops` (no-cache, CORS). The app caches it in localStorage `typoStudio.drops`; the bundled copy is only the fallback. Edit it and commit with `[ci skip]`: Render deploys, apps pick it up on next launch.
 - Shape: `{engine, updated, fonts:[], typos:[], templates:[]}`. Every item may have `engine` (skipped if > the app's `ENGINE`), `from`/`until` (YYYY-MM-DD).
 - `typos`: a normal design object (`id`, `cat`, `name`, `layers`, `colors`) + `free:true` for free (default Pro). New `cat` values just appear as a category. Easiest: build it in the page with `D/L/C`, `JSON.stringify` it (see how the first drop was made: `dr-today`, `dr-coffeeclub`).

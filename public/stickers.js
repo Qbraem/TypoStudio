@@ -1,6 +1,6 @@
 /* Studio Typo – Story Builder sticker pack (categories). Original designs, drawn on canvas.
    Every sticker: {name,cat,r (h/w),w (share of story width),paper,ink,f (editable text),big,draw(x,W,H,L)} */
-/* 2.0: only Winter, Urban and Travel & paper were shown; 2.0.1 adds Love (Valentine). The other packs stay (hidden) so saved stories keep working */
+/* 2.0: only Winter, Urban and Travel & paper were shown; 2.1 adds Love (Valentine). The other packs stay (hidden) so saved stories keep working */
 window.STK_CATS=[["winter","Winter"],["love","Love"],["urban","Urban"],["travel","Travel & paper"]];
 window.STK_PACK_FONTS=[["Playfair Display",400],["Pinyon Script",400],["Nothing You Could Do",400],["DM Mono",400],["Italiana",400],["Instrument Serif",400],["DM Serif Display",400],["Great Vibes",400],["Gochi Hand",400],["Sansita Swashed",800],["Archivo Black",400],["Pacifico",400],["Yellowtail",400],["Satisfy",400],["Kaushan Script",400],["Shrikhand",400],["Fraunces",900],["Young Serif",400],["Rye",400],["Abril Fatface",400],["Bowlby One",400],["Fredoka",700],["Luckiest Guy",400],["Gochi Hand",400],["Sansita Swashed",800],["Sacramento",400],["Lilita One",400],["Anton",400],["Bagel Fat One",400],["Cherry Bomb One",400],["Caveat",700],["Gloock",400]];
 window.STK_PACK=function(h){

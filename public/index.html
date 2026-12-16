@@ -1357,7 +1357,7 @@ function seasonHidden(d){if(d.custom)return false;if(d.cat==="Thanksgiving")retu
 function allDesigns(){return [...custom,...DROPS.typos.filter(d=>!seasonHidden(d)),...SEEDS.filter(d=>!seasonHidden(d)),...ADVENT.filter(adventOpen)]}
 /* Advent calendar: 24 Christmas stickers, one unwraps per day. The list comes from the server (/api/advent), so designs can be
    added or changed without an app update; the copy bundled with the app is the fallback. engine = drawing features a design needs. */
-const ENGINE=3; // 3 (2.0.1): drops feed, {year} and {dmy} tokens
+const ENGINE=3; // 3 (2.1): drops feed, {year} and {dmy} tokens
 const FEAT_BUILDER=!/[?&]nobuilder/.test(location.search); // 2.0: Story Builder on (the website is password protected)
 document.documentElement.classList.toggle("noBuilder",!FEAT_BUILDER);
 let ADVENT=[],ADVENT_SRC="";
