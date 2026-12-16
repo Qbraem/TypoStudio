@@ -656,7 +656,7 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
 @media not all and (min-aspect-ratio: 1/1){@media (max-width:899px){.top .brand{display:none}}}
 @media (max-width:430px){#saveImgBtn .saveL{display:none}#saveImgBtn.iconbtn.pri{padding:0;width:44px}.top{gap:6px}}
 </style>
-<link rel="stylesheet" href="/story.css?v=36">
+<link rel="stylesheet" href="/story.css?v=37">
 </head>
 <body>
 <div class="shell">
@@ -1354,10 +1354,10 @@ function thanksgivingDate(y){const f=new Date(y,10,1);return new Date(y,10,1+((1
 function thanksgivingVisible(now=new Date()){const y=now.getFullYear(),end=thanksgivingDate(y);end.setDate(end.getDate()+3);return now>=new Date(y,9,1)&&now<end}
 function blackFridayWindow(now=new Date()){const bf=thanksgivingDate(now.getFullYear());bf.setDate(bf.getDate()+1);const a=new Date(bf);a.setDate(a.getDate()-7);const b=new Date(bf);b.setDate(b.getDate()+4);return{bf,on:now>=a&&now<b}}
 function seasonHidden(d){if(d.custom)return false;if(d.cat==="Thanksgiving")return !thanksgivingVisible();if(d.cat==="Black Friday")return !blackFridayWindow().on;return false}
-function allDesigns(){return [...custom,...SEEDS.filter(d=>!seasonHidden(d)),...ADVENT.filter(adventOpen)]}
+function allDesigns(){return [...custom,...DROPS.typos.filter(d=>!seasonHidden(d)),...SEEDS.filter(d=>!seasonHidden(d)),...ADVENT.filter(adventOpen)]}
 /* Advent calendar: 24 Christmas stickers, one unwraps per day. The list comes from the server (/api/advent), so designs can be
    added or changed without an app update; the copy bundled with the app is the fallback. engine = drawing features a design needs. */
-const ENGINE=2;
+const ENGINE=3; // 3 (2.0.1): drops feed, {year} and {dmy} tokens
 const FEAT_BUILDER=!/[?&]nobuilder/.test(location.search); // 2.0: Story Builder on (the website is password protected)
 document.documentElement.classList.toggle("noBuilder",!FEAT_BUILDER);
 let ADVENT=[],ADVENT_SRC="";
@@ -1372,8 +1372,28 @@ function setAdvent(j){const src=JSON.stringify(j);if(src===ADVENT_SRC)return;con
 function loadAdvent(){if(!adventSeason())return Promise.resolve();const get=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject());
   const remote=NATIVE||location.protocol.startsWith("http")?get(API_BASE+"/api/advent"):Promise.reject();
   return remote.then(setAdvent).catch(()=>ADVENT.length?0:get("advent.json").then(setAdvent)).catch(()=>{})}
-function allCats(){return [...new Set([...customCats,...custom.map(d=>d.cat),...SEED_CATS])]}
-function isCustomCat(c){return !SEED_CATS.includes(c)}
+/* Drops: new typography designs, Story templates and fonts from the server (/api/drops, file public/drops.json), so new designs
+   reach the app without an update. Only data: layouts, text and colours, plus font and photo files. A drop needs the drawing
+   features of its engine; templates whose stickers this version doesn't know are skipped. Optional from/until dates (YYYY-MM-DD). */
+let DROPS={typos:[],templates:[],fonts:[]},DROPS_SRC="";
+const dropAbs=u=>/^https?:/.test(u)?u:(API_BASE||"")+u;
+function dropLive(x,n=new Date()){const day=n.toISOString().slice(0,10);return x&&(x.engine||1)<=ENGINE&&(!x.from||x.from<=day)&&(!x.until||x.until>=day)}
+function dropsOk(j){if(!j||typeof j!=="object")return null;const A=a=>Array.isArray(a)?a:[];
+  return{typos:A(j.typos).filter(d=>d&&d.id&&d.cat&&Array.isArray(d.layers)&&dropLive(d)).map(d=>Object.assign(d,{seed:true,drop:true,pro:!d.free,colors:d.colors||{main:"#FFFFFF",accent:"#E9B77C"}})),
+    templates:A(j.templates).filter(t=>t&&t.id&&Array.isArray(t.layers)&&dropLive(t)),fonts:A(j.fonts).filter(f=>f&&f.family&&f.url)}}
+function dropFonts(){DROPS.fonts.forEach(f=>{if(FONT_CSS[f.family])return;if(!window.FontFace){return}
+  const ff=new FontFace(f.family,`url(${dropAbs(f.url)})`,{weight:String(f.weight||400),style:f.style||"normal"});
+  FONT_CSS[f.family]=ff.load().then(x=>{document.fonts.add(x);fontCache.clear()}).catch(()=>{});
+  if(!FONT_BY[f.family]){const o={n:f.family,g:f.g||"Display",w:[f.weight||400]};FONTS.push(o);FONT_BY[f.family]=o}})}
+function setDrops(j,local){const src=JSON.stringify(j);if(src===DROPS_SRC)return;const d=dropsOk(j);if(!d)return;DROPS=d;DROPS_SRC=src;dropFonts();
+  if(!local){d.typos.forEach(x=>THUMB.delete(x.id));try{localStorage.setItem("typoStudio.drops",src)}catch(e){}renderLibrary();if(window.STORY&&STORY.refreshTpl)STORY.refreshTpl()}}
+try{const j=localStorage.getItem("typoStudio.drops");if(j)setDrops(JSON.parse(j),true)}catch(e){}
+function loadDrops(){const get=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject());
+  const remote=NATIVE||location.protocol.startsWith("http")?get(API_BASE+"/api/drops"):Promise.reject();
+  return remote.then(j=>setDrops(j)).catch(()=>DROPS_SRC?0:get("drops.json").then(j=>setDrops(j))).catch(()=>{})}
+function dropCats(){return DROPS.typos.map(d=>d.cat)}
+function allCats(){return [...new Set([...customCats,...custom.map(d=>d.cat),...SEED_CATS,...dropCats()])]}
+function isCustomCat(c){return !SEED_CATS.includes(c)&&!dropCats().includes(c)}
 function layer(){return cur.layers[sel]}
 
 /* ---------------- iPhone: hoogte & toetsenbord ---------------- */
@@ -2432,10 +2452,10 @@ function liveVals(){const n=new Date(),F=liveUnit()==="F",cv=(c,d)=>(c==null?(F?
     hi:cv(LIVE.hi,Math.round(base+3)),lo:cv(LIVE.lo,Math.round(base-5)),feels:cv(LIVE.feels,Math.round(base-1)),hum:(LIVE.hum==null?68:Math.round(LIVE.hum))+"%",
     wind:LIVE.wind==null?(F?"8 mph":"12 km/h"):(F?Math.round(LIVE.wind*.621)+" mph":Math.round(LIVE.wind)+" km/h"),
     dow:["MON","TUE","WED","THU","FRI","SAT","SUN"].map((d,i)=>(i+1)%7===n.getDay()?"TODAY":d).join("   "),
-    xmas:String(sleepsTo(11,25)),ny:String(sleepsTo(0,1))}}
+    xmas:String(sleepsTo(11,25)),ny:String(sleepsTo(0,1)),year:String(n.getFullYear()),dmy:`${String(n.getDate()).padStart(2,"0")} ${n.toLocaleDateString("en-GB",{month:"short"}).slice(0,3).toUpperCase()} ${n.getFullYear()}`}}
 /* nights until a date (Christmas = 25 Dec, New Year = 1 Jan); counts down to 1, then 0 on the day itself */
 function sleepsTo(m,d,n=new Date()){const t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());let t=new Date(n.getFullYear(),m,d);if(t<t0)t=new Date(n.getFullYear()+1,m,d);return Math.round((t-t0)/864e5)}
-function liveText(t){if(!t||t.indexOf("{")<0)return t;const v=liveVals();return t.replace(/\{(day|date|time|temp|city|cond|country|hi|lo|feels|hum|wind|dow|xmas|ny)\}/gi,(m,k)=>v[k.toLowerCase()])}
+function liveText(t){if(!t||t.indexOf("{")<0)return t;const v=liveVals();return t.replace(/\{(day|date|time|temp|city|cond|country|hi|lo|feels|hum|wind|dow|xmas|ny|year|dmy)\}/gi,(m,k)=>v[k.toLowerCase()])}
 function isLive(d){return !!(d&&d.layers.some(Ly=>Ly.shape==="wx"||LIVE_RE.test(Ly.text||"")))}
 function needsPlace(d){return !!(d&&d.layers.some(Ly=>Ly.shape==="wx"||/\{(temp|city|cond|country|hi|lo|feels|hum|wind)\}/i.test(Ly.text||"")))}
 async function getPosition(){
@@ -2862,7 +2882,7 @@ $("nwRemind").onclick=toggleRemind;
 (function autoRemind(){if(!REMIND_OK||!adventSeason()||adventDay()>=24)return;let asked=false;try{asked=localStorage.getItem("typoStudio.remindAsked")==="1"}catch(e){}
   if(!asked){try{localStorage.setItem("typoStudio.remindAsked","1");localStorage.setItem("typoStudio.remind","1")}catch(e){}setTimeout(()=>{remindSync(true);track("remind_auto")},1200);return}
   if(remindOn())setTimeout(()=>remindSync(true),2500)})();$("nwLater").onclick=$("nwClose").onclick=()=>closeNews(false);$("news").addEventListener("click",e=>{if(e.target.id==="news")closeNews(false)});
-initNative();loadLocal();updateProUI();loadTrending();dailyPing();loadAdvent().then(newsMaybe);
+initNative();loadLocal();updateProUI();loadTrending();dailyPing();loadAdvent().then(newsMaybe);loadDrops();
 if(!onbSeen){openOnb();setTimeout(hideSplash,900)}else setTimeout(hideSplash,700);
 setDetent(1);setAppH();renderLibrary();
 document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
@@ -2870,7 +2890,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=10").then(()=>add("/story.js?v=52")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=10").then(()=>add("/story.js?v=53")).then(storyFirst)}
 </script>
 </body>
 </html>

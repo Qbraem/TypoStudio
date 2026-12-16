@@ -175,6 +175,14 @@ http.createServer((req, res) => {
     });
     return;
   }
+  // drops: new typography designs, Story templates and fonts for the app without an update (edit public/drops.json, files in public/drops/)
+  if (url.pathname === "/api/drops" && req.method === "GET") {
+    fs.readFile(path.join(ROOT, "drops.json"), "utf8", (err, data) => {
+      if (err) return json(res, 404, { ok: false });
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-cache", "Access-Control-Allow-Origin": "*" }); res.end(data);
+    });
+    return;
+  }
   if (url.pathname === "/login" && req.method === "GET") { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); return res.end(loginPage()); }
   if (url.pathname === "/login" && req.method === "POST") {
     const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim(), now = Date.now();
@@ -204,7 +212,9 @@ http.createServer((req, res) => {
     if (err) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("Niet gevonden"); }
     const ext = path.extname(file).toLowerCase();
     const cache = ext === ".html" || rel === "/sw.js" || ext === ".webmanifest" ? "no-cache" : "public, max-age=604800";
-    res.writeHead(200, { "Content-Type": TYPES[ext] || "application/octet-stream", "Cache-Control": cache });
+    const hdr = { "Content-Type": TYPES[ext] || "application/octet-stream", "Cache-Control": cache };
+    if (rel.startsWith("/drops/")) hdr["Access-Control-Allow-Origin"] = "*"; // fonts and photos of drops, drawn on the app's canvas
+    res.writeHead(200, hdr);
     res.end(req.method === "HEAD" ? undefined : data);
   });
 }).listen(PORT, () => {

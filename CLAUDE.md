@@ -41,6 +41,16 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 2. `node --check public/story.js && node --check public/stickers.js`
 3. `python3 scripts/smoke.py`: renders every story template and every typo, opens every Story Builder panel, and exits 1 on any error. It needs Python Playwright and Chrome (`CHROME=` to point at another binary).
 
+## Drops (new designs without an app update, from 2.0.1 / ENGINE 3)
+- `public/drops.json` is served by `/api/drops` (no-cache, CORS). The app caches it in localStorage `typoStudio.drops`; the bundled copy is only the fallback. Edit it and commit with `[ci skip]`: Render deploys, apps pick it up on next launch.
+- Shape: `{engine, updated, fonts:[], typos:[], templates:[]}`. Every item may have `engine` (skipped if > the app's `ENGINE`), `from`/`until` (YYYY-MM-DD).
+- `typos`: a normal design object (`id`, `cat`, `name`, `layers`, `colors`) + `free:true` for free (default Pro). New `cat` values just appear as a category. Easiest: build it in the page with `D/L/C`, `JSON.stringify` it (see how the first drop was made: `dr-today`, `dr-coffeeclub`).
+- `templates`: like a `storyTemplates()` entry (`id`, `name`, `grp`, `bg`, `fx`, `free`) with `layers` as specs: `["T",design,x,y,s]`, `["P",key,x,y,w,opts]`, `["K",stickerKind,x,y,w,opts]`. A template that uses an unknown sticker kind is skipped (new sticker kinds still need an update). Drop templates come first in their group with a "New" pill. Run `STORY.igExtents()` and put the template's value in `igfit`; `STORY.igAudit()` must be empty.
+- Photos: put them in `public/drops/` and use key `"b:/drops/name.jpg"` (loaded from the server with CORS). Bundled backgrounds stay `"b:golden"` etc.
+- Fonts: `{family, url:"/drops/x.woff", weight, style, g}` loads with FontFace and joins the font picker.
+- Tokens `{year}` and `{dmy}` (16 DEC 2026) are new in ENGINE 3, next to the older live tokens.
+- Prefix ids with `dr-`. Never reuse or rename an id: favourites and saved stories point to it.
+
 ## Fonts
 - Self-hosted in `public/fonts` (Latin subset, .woff) with `@font-face` rules in `fonts.css`, listed in `FONTS` in `index.html` (group `g` = picker tab). Bump `fonts.css?v=` in `index.html` and `sw.js` when it changes.
 - New Google Fonts: `git clone --depth 1 --filter=blob:none --sparse https://github.com/google/fonts` + `git sparse-checkout set ofl/<name>` works here (plain curl doesn't). Make static instances with fontTools (`varLib.instancer`) and subset to woff.

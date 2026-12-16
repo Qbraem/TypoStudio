@@ -351,3 +351,6 @@ html.storyOpen .shell{visibility:hidden}
 .sOwnRow svg{width:17px;height:17px;flex:none;color:rgba(var(--ink),.7)}
 .sOwnRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sOwnRow .sMySave .sTplLock{position:static;transform:none;margin-left:2px}
+
+/* "New" pill on templates that arrived as a drop */
+.sTplNew{position:absolute;left:8px;top:8px;z-index:2;font:700 10.5px/1 var(--font,inherit);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#F26B50;border-radius:999px;padding:4px 7px}

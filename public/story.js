@@ -74,11 +74,12 @@ async function loadDoc(){
   await Promise.all([...keys].map(k=>ensureImg(k).catch(()=>{})));
   if(!S.tpl&&S.layers.length&&!S.layers.some(L=>L.t==="title"))S.layers.push(newTitle(cur));   // own stories get your current typo; an empty start gets the welcome story (open)
 }
-function imgFromUrl(url){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url})}
+function imgFromUrl(url,cors){return new Promise((res,rej)=>{const im=new Image();if(cors)im.crossOrigin="anonymous";im.onload=()=>res(im);im.onerror=rej;im.src=url})}
 async function ensureImg(key){
   if(IMG.has(key))return IMG.get(key);
   let im;
-  if(key.startsWith("b:"))im=await imgFromUrl(`/img/bg-${key.slice(2)}.jpg?v=3`);
+  if(key.startsWith("b:/drops/")||key.startsWith("b:http"))im=await imgFromUrl(typeof dropAbs==="function"?dropAbs(key.slice(2)):key.slice(2),true);
+  else if(key.startsWith("b:"))im=await imgFromUrl(`/img/bg-${key.slice(2)}.jpg?v=3`);
   else{const blob=await DB.get("img:"+key);if(!blob)throw new Error("missing");const u=URL.createObjectURL(blob);im=await imgFromUrl(u)}
   const o={src:im,w:im.naturalWidth,h:im.naturalHeight};IMG.set(key,o);return o;
 }
@@ -354,6 +355,11 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   /* today's advent sticker (free for everyone): only while the advent calendar runs and today's design is loaded */
   const advD=(()=>{try{if(typeof ADVENT==="undefined"||typeof adventDay!=="function")return null;const n=adventDay();return n?ADVENT.find(d=>d.day===n)||null:null}catch(e){return null}})();
   return[
+  /* drops from the server (index.html DROPS): layers are written as ["K",kind,x,y,w,opts] / ["P",key,x,y,w,opts] / ["T",design,x,y,s]
+     with the same helpers as above, or as finished layer objects. A template with a sticker this version doesn't know is skipped. */
+  ...((typeof DROPS!=="undefined"&&DROPS.templates)||[]).map(t0=>{const t=clone(t0),H={K,P,T};let ok=true;
+    t.layers=t.layers.map(a=>{if(!Array.isArray(a))return a;if(a[0]==="K"&&!STK[a[1]]){ok=false;return null}const f=H[a[0]];return f?f(...a.slice(1)):null});
+    if(!ok)return null;if(t.free)FREE_TPL.add(t.id);if(t.igfit)IGFIT[t.id]=t.igfit;t.grp=t.grp||"";t.drop=true;return t}).filter(Boolean),
   ...(advD?[{id:"xadvent",grp:"xmas",name:"Today's sticker",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.32},fx:{name:"warm",amount:.3,grain:true,vig:true},layers:[
     T(D("xa1","Story","Advent day",[L(`ADVENT CALENDAR · DAY ${advD.day}`,"DM Sans",38,0,0,{weight:700,spacing:12,color:"accent"})],{colors:{main:"#FFFFFF",accent:"#F3D9A4"}}),SW/2,330,1),
     K("glitstar",215,560,.11,{rot:-12}),K("glitstar",880,1180,.08,{rot:14}),K("star5",905,520,1,{w:46,paper:"#F3D9A4",ink:"#F3D9A4"}),
@@ -984,7 +990,7 @@ function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["xmas","Christmas"],["ny","New Year"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["xmas","Christmas"],["ny","New Year"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${x.drop?`<i class="sTplNew">New</i>`:""}${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
     p.innerHTML=h;if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
