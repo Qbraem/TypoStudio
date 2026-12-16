@@ -412,7 +412,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"vcard",grp:"val",name:"Lucky to have you",bg:{type:"color",color:"#F3ECDF",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     T(D("vc1","Story","Card corner",[L("A","Gloock",150,0,0),O("heart",62,0,110)],{colors:{main:"#B3141E",accent:"#B3141E"}}),140,330,1),
     Object.assign(T(D("vc1b","Story","Card corner 2",[L("A","Gloock",150,0,0),O("heart",62,0,110)],{colors:{main:"#B3141E",accent:"#B3141E"}}),940,1590,1),{rot:180}),
-    P("b:golden",SW/2,870,600,{frame:"heart",aspect:"10:9",rim:"#B3141E",shadow:true}),
+    P("b:golden",SW/2,870,660,{frame:"heart",aspect:"10:9",rim:"#B3141E",shadow:true}),
     T(D("vc2","Story","Lucky to have you",[L("Lucky to","Yellowtail",150,-50,-75,{rotate:-6}),L("Have You","Yellowtail",165,40,75,{rotate:-6})],{colors:{main:"#B3141E",accent:"#B3141E"}}),SW/2,1380,1)]},
   {id:"vlace",grp:"val",name:"Lace heart",bg:{type:"color",color:"#A8302D",dim:0},fx:{name:"bw",amount:1,grain:true,vig:true},layers:[
     T(D("vl1","Story","Be mine",[L("BE MINE","DM Mono",34,0,0,{spacing:22})],{colors:{main:"#F6F0E6",accent:"#F6F0E6"}}),SW/2,360,1),
@@ -421,23 +421,23 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"vfall",grp:"val",name:"Falling for you",bg:{type:"color",color:"#A1161F",dim:0},fx:{name:"bw",amount:1,grain:true,vig:false},layers:[
     Object.assign(T(D("vf1","Story","Love script",[L("it's all","Mrs Saint Delafield",170,-300,-740,{rotate:-12}),L("falling","Mrs Saint Delafield",170,-270,-590,{rotate:-12}),L("into place","Mrs Saint Delafield",150,-210,-450,{rotate:-12}),
       L("i think","Mrs Saint Delafield",170,250,450,{rotate:-12}),L("about the","Mrs Saint Delafield",170,230,600,{rotate:-12}),L("love we share","Mrs Saint Delafield",150,170,740,{rotate:-12})],{colors:{main:"#E7A3A3",accent:"#E7A3A3"}}),SW/2,SH/2,1),{igbg:true}),
-    P("b:pier",SW/2,690,560,{frame:"polaroid",aspect:"4:3",rot:-1.5,shadow:true}),K("tape",SW/2,415,.24,{rot:-3,shadow:false}),
-    P("b:golden",SW/2+10,1250,560,{frame:"polaroid",aspect:"4:3",rot:1,shadow:true})]},
+    P("b:pier",SW/2,620,690,{frame:"polaroid",aspect:"4:3",rot:-1.5,shadow:true}),K("tape",SW/2,290,.26,{rot:-3,shadow:false}),
+    P("b:golden",SW/2+10,1310,690,{frame:"polaroid",aspect:"4:3",rot:1,shadow:true})]},
   {id:"vwish",grp:"val",name:"Valentine wishes",bg:{type:"color",color:"#F2EDE4",dim:0},fx:{name:"bw",amount:1,grain:true,vig:false},layers:[
     T(D("vw0","Story","Hearts",[O("heart",95,-390,-40,{rotate:-14}),O("heart",120,370,-60,{rotate:10,style:"outline"})],{colors:{main:"#C21E2B",accent:"#C21E2B"}}),SW/2,330,1),
     T(D("vw1","Story","Wishing you",[L("Wishing you a","Kaushan Script",120,0,-150,{rotate:-4}),L("delightful","Kaushan Script",120,0,-20,{rotate:-4}),L("Valentine's Day!","Kaushan Script",120,0,110,{rotate:-4})],{colors:{main:"#C21E2B",accent:"#C21E2B"}}),SW/2,560,1),
     T(D("vw2","Story","Wish note",[PR("Wishing you a day full of slow mornings, warm hands and the kind of love that makes ordinary days feel golden.","DM Sans",30,0,0,{width:640,lh:1.45}),L("@yourname","DM Mono",24,0,110,{spacing:8})],{colors:{main:"#4A3F3A",accent:"#4A3F3A"}}),SW/2,840,1),
-    K("gridnote",SW/2-20,1330,.74,{rot:-3,shadow:true}),P("b:pier",SW/2+10,1345,600,{frame:"border",aspect:"4:3",rot:-1.5,shadow:true}),K("paperclip",250,1095,.07,{rot:-18})]},
+    K("gridnote",SW/2-20,1330,.8,{rot:-3,shadow:true}),P("b:pier",SW/2+10,1345,660,{frame:"border",aspect:"4:3",rot:-1.5,shadow:true}),K("paperclip",250,1095,.07,{rot:-18})]},
   {id:"vromance",grp:"val",name:"Romancing your life",bg:{type:"color",color:"#4A0D16",dim:0},fx:{name:"bw",amount:1,grain:true,vig:true},layers:[
-    P("b:golden",300,600,320,{frame:"stamp",aspect:"4:5",rot:-4,shadow:true}),P("b:coffee1",320,990,320,{frame:"stamp",aspect:"4:5",rot:2,shadow:true}),
-    P("b:sunset",290,1380,320,{frame:"stamp",aspect:"4:5",rot:-3,shadow:true}),K("paperclip",330,380,.07,{rot:4}),
+    P("b:golden",300,600,350,{frame:"stamp",aspect:"4:5",rot:-4,shadow:true}),P("b:coffee1",320,1000,350,{frame:"stamp",aspect:"4:5",rot:2,shadow:true}),
+    P("b:sunset",290,1400,350,{frame:"stamp",aspect:"4:5",rot:-3,shadow:true}),K("paperclip",330,380,.07,{rot:4}),
     T(D("vr1","Story","Romancing",[L("Romancing","Great Vibes",130,0,-60),L("Your Life","Great Vibes",130,70,65)],{colors:{main:"#F3E6DA",accent:"#F3E6DA"}}),760,560,1),
     T(D("vr2","Story","Little things",[L("find magic in the little things","Instrument Serif",40,0,0,{italic:true})],{colors:{main:"#E3C9BE",accent:"#E3C9BE"}}),760,750,1),
     K("loveletter",770,1330,.52,{rot:-9,f:{text:"yours, always"}})]},
   {id:"vwall",grp:"val",name:"I love you",bg:{type:"color",color:"#EFEBE6",dim:0},fx:{name:"bw",amount:1,grain:true,vig:false},layers:[
     Object.assign(T(D("vy1","Story","I love you wall",[L("i love you","Nanum Brush Script",290,-30,-470,{rotate:-8,bolder:.012}),L("i love you","Nanum Brush Script",290,40,-60,{rotate:-8,bolder:.012}),L("i love you","Nanum Brush Script",290,-30,350,{rotate:-8,bolder:.012}),L("i love you","Nanum Brush Script",290,40,760,{rotate:-8,bolder:.012})],{colors:{main:"#D2232A",accent:"#D2232A"},brush:.85,brushAngle:-8}),SW/2,SH/2,1.05),{igbg:true}),
     T(D("vy2","Story","Happy Valentine's",[L("HAPPY VALENTINE'S DAY","DM Mono",30,0,0,{spacing:18})],{colors:{main:"#D2232A",accent:"#D2232A"}}),SW/2,320,1),
-    P("b:golden",SW/2,960,520,{frame:"polaroid",aspect:"1:1",rot:-3,shadow:true}),
+    P("b:golden",SW/2,950,720,{frame:"polaroid",aspect:"1:1",rot:-3,shadow:true}),
     T(D("vy3","Story","Date",[L("02.14","DM Mono",70,0,0,{spacing:6})],{colors:{main:"#D2232A",accent:"#D2232A"}}),850,1545,1),
     T(D("vy4","Story","Little heart",[O("heart",80,0,0,{rotate:-12})],{colors:{main:"#D2232A",accent:"#D2232A"}}),200,1520,1)]},
   {id:"t4",name:"Four photos",bg:{type:"color",color:"#17110D",dim:0},fx:{name:"brownie",amount:.9,grain:true,vig:false},layers:[
@@ -686,7 +686,7 @@ let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.
 function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
   d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;if(!raw)igFit(d,t.id);return d}
 /* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
-const IGFIT={vcard:[259,1661],vlace:[341,1549],vfall:[375,1534],vwish:[231,1702],vromance:[264,1612],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
+const IGFIT={vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
 function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10;if(y0>=T&&y1<=Bt)return;
   const k=Math.min(1,(Bt-T)/(y1-y0)),c0=(y0+y1)/2,c1=k<1?(T+Bt)/2:Math.min(Bt-(y1-y0)/2,Math.max(T+(y1-y0)/2,c0));
   d.layers.forEach(L=>{if(igSkip(L))return;L.x=SW/2+(L.x-SW/2)*k;L.y=c1+(L.y-c0)*k;if(L.t==="title")L.s*=k;else if(L.w)L.w*=k})}
