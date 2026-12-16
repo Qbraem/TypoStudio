@@ -324,7 +324,7 @@ const STK={
 };
 const STK_TRAVEL=["stamp","ministamp","sticky","note","ticket","postcard","frame","postmark","tape"];STK_TRAVEL.forEach(k=>STK[k].cat="travel");
 if(window.STK_PACK)Object.assign(STK,window.STK_PACK({F,fit,lines,spaced,scallop,wave}));
-const SHOW_STK_CATALOG=false;
+const SHOW_STK_CATALOG=true;
 const STK_CATS=(window.STK_CATS||[["travel","Travel & paper"]]).filter(([c])=>Object.values(STK).some(d=>d.cat===c));
 const STK_ORDER=Object.keys(STK);const stkOf=c=>STK_ORDER.filter(k=>STK[k].cat===c&&!STK[k].hidden);
 const STK_FIELDS={left:"Top left",right:"Top right",side:"Side",side2:"Side 2",sub:"Small line",l:"Left letter",r:"Right letter",t1:"Line 1",t2:"Line 2",to:"Address",from:"From",ring:"Ring text",mono:"Monogram",val:"Value",top:"Top line",title:"Title",bottom:"Bottom lines",text:"Text",sign:"Signature",label:"Label",date:"Date",code:"Number",hello:"Greeting",place:"Place",msg:"Message",t1:"Time 1",t2:"Time 2",t3:"Time 3",d1:"Day 1",d2:"Day 2",d3:"Day 3"};
@@ -967,7 +967,7 @@ function build(){if($s("storyEd"))return;
     <div class="sEdTip" id="stEdTip" hidden>Tap a line on your story, then pick a tool</div>
     <section class="sPanel sLib" id="stLib" hidden aria-label="Library"><div class="sHead"><b>Add a design</b><button class="sChip" id="stLibClose">Close</button></div><div id="stLibHost"></div></section>
     <nav class="sDock sGlass" id="stDock" aria-label="Story tools">
-      <div class="sDockTools">${[["tpl","Templates"],["bg","Background","Backdrop"],["photo","Photos"],["text","Text"],["fx","Effects"],["layers","Layers"]].map(([k,l,sm])=>`<button data-tool="${k}" aria-pressed="false" aria-label="${l}">${svg(k)}<span class="lg">${l}</span><span class="sm">${sm||l}</span></button>`).join("")}</div>
+      <div class="sDockTools">${[["tpl","Templates"],["bg","Background","Backdrop"],["photo","Stickers"],["text","Text"],["fx","Effects"],["layers","Layers"]].map(([k,l,sm])=>`<button data-tool="${k}" aria-pressed="false" aria-label="${l}">${svg(k==="photo"?"stk":k)}<span class="lg">${l}</span><span class="sm">${sm||l}</span></button>`).join("")}</div>
       <div class="sDockEdit" id="stDockEdit" hidden><button class="sDone" id="stDone">${svg("check",2.4)}<span>Done</span></button><div class="sEdNav" id="stEdNav"></div></div>
     </nav>
   </div>`;
@@ -1073,13 +1073,13 @@ function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return
       h+=`<div class="sRow sTogRow"><span>${svg("shadow")}Shadow</span><button class="sTog${L.shadow?" on":""}" role="switch" aria-checked="${L.shadow}" data-act="shadow" aria-label="Shadow"><i></i></button></div>`;
       if(L.frame==="color"||L.frame==="oval"||L.frame==="heart"){const cur=L.rim||(L.frame==="oval"?"#F3E6CF":L.frame==="heart"?"#F6F0E6":"#F2B940");h+=row("Frame colour",`<div class="sSw">${[...new Set([cur,"#F2B940","#F3E6CF","#FFFFFF","#111111","#C4452F","#23704A","#23336B","#F09AA3"])].map(c=>`<button class="sDot${cur===c?" on":""}" data-rim="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}${pickDot("rim",cur)}</div>`)}
       if(L.frame==="polaroid")h+=row("Caption",`<input class="sInp" maxlength="40" placeholder="Write on the polaroid…" value="${(L.cap||"").replace(/"/g,"&quot;")}" data-k="cap">`)}
-    else{const ph=S.layers.filter(x=>x.t==="photo");h+=`<div class="sHead"><b>Photos</b><span class="sSub">Extra photos on your story</span></div>`;
-      /* 2.0: the loose sticker catalog is hidden; stickers live on inside the templates */
-      if(SHOW_STK_CATALOG){if(!STK_CATS.some(([c])=>c===ST.stkCat))ST.stkCat=STK_CATS[0][0];h+=`<div class="sChips sCats">${STK_CATS.map(([c,l])=>chip(l,ST.stkCat===c,`data-stkcat="${c}"`)).join("")}${chip("Photos",ST.stkCat==="photos",`data-stkcat="photos"`)}</div>`;
-      h+=STK_CATS.map(([c,l])=>`<section class="sStkSec" data-sec="${c}"><div class="sLabel">${l}</div><div class="sStk">${stkOf(c).map(k=>`<button class="sStkBtn" data-stk="${k}"><span data-stkth="${k}"></span><i>${STK[k].name}</i></button>`).join("")}</div></section>`).join("")}
+    else{const ph=S.layers.filter(x=>x.t==="photo");h+=`<div class="sHead"><b>Stickers</b><span class="sSub">Stickers and extra photos on your story</span></div>`;
+      /* 2.0.1: the sticker catalog is back (it was hidden in 2.0), on this tab, now called Stickers; photo stickers come first */
+      if(SHOW_STK_CATALOG){if(ST.stkCat!=="photos"&&!STK_CATS.some(([c])=>c===ST.stkCat))ST.stkCat="photos";h+=`<div class="sChips sCats">${chip("Photos",ST.stkCat==="photos",`data-stkcat="photos"`)}${STK_CATS.map(([c,l])=>chip(l,ST.stkCat===c,`data-stkcat="${c}"`)).join("")}</div>`}
       h+=`<div class="sLabel sStkSec" data-sec="photos">Photo stickers</div>`;
       h+=`<div class="sStrip">${ph.map(x=>`<button class="sThumb" data-selp="${x.id}"><img src="${thumbOf(x.key)}" alt=""></button>`).join("")}<button class="sThumb add big" data-act="addPhoto">${svg("plus",2)}<i>Photo sticker</i></button>${nativeCut()?`<button class="sThumb add big" data-act="addCut">${svg(ST.cutting?"check":"cut",2)}<i>${ST.cutting?"Cutting out…":"Cut-out sticker"}</i></button>`:""}</div>`;
-      h+=`<p class="sHint">${ph.length?"Tap a photo sticker on your story to frame, crop or move it. Pinch to resize, twist to rotate.":"Add an extra photo on top of your story, like a sticker. Your main photo is set under Background."}${nativeCut()?" A cut-out sticker keeps only the person, so you can stand in front of the text.":""}</p>`}}
+      h+=`<p class="sHint">${ph.length?"Tap a photo sticker on your story to frame, crop or move it. Pinch to resize, twist to rotate.":"Add an extra photo on top of your story, like a sticker. Your main photo is set under Background."}${nativeCut()?" A cut-out sticker keeps only the person, so you can stand in front of the text.":""}</p>`;
+      if(SHOW_STK_CATALOG)h+=STK_CATS.map(([c,l])=>`<section class="sStkSec" data-sec="${c}"><div class="sLabel">${l}</div><div class="sStk">${stkOf(c).map(k=>`<button class="sStkBtn" data-stk="${k}"><span data-stkth="${k}"></span><i>${STK[k].name}</i></button>`).join("")}</div></section>`).join("")}}
   else if(t==="text"){h+=`<div class="sHead"><b>Text</b></div>`;
     if(L&&L.t==="title")h+=`<div class="sBig"><button class="sBigBtn pri" data-act="editT">${svg("edit")}<span><b>Edit this text</b><small>Change words, fonts and colours</small></span></button><button class="sBigBtn" data-act="dupT">${svg("copy")}<span><b>Duplicate</b><small>Use it twice</small></span></button></div>`;
     h+=`<div class="sBig"><button class="sBigBtn" data-act="addCur"><span class="sCurTh" id="stCurTh"></span><span><b>Add current design</b><small>${(cur.name||"Your design").replace(/</g,"&lt;")}</small></span></button><button class="sBigBtn" data-act="pickLib">${svg("lib")}<span><b>Choose from Library</b><small>230+ designs</small></span></button></div>`;
@@ -1245,7 +1245,7 @@ function coachMaybe(force){clearTimeout(coachT);force=force||/[?&]coach/.test(lo
   coachT=setTimeout(()=>tick(0),700)}
 /* Apple-style welcome sheet ("What's New"): what you can change, and where */
 const COACH_ROWS=[["tpl","Start from a template","Pick a ready-made story and swap in your own photos."],
-  ["photo","Add photos and cut-outs","Tap + on your story. Drag, pinch and twist to place anything."],
+  ["photo","Add stickers and photos","Tap Stickers to add one. Drag, pinch and twist to place anything."],
   ["text","Write your own words","Add text in any Studio Typo style, then change font and colour."],
   ["fx","Backdrop, effects and layers","Change the background, add a film look, and reorder everything."],
   ["down","Save and share","Save the finished story to Photos, ready for your Story."]];
