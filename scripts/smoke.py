@@ -36,7 +36,7 @@ async def main():
         await ctx.route("https://studio-typo.onrender.com/**", lambda r: r.fulfill(status=404, body=""))
         await pg.add_init_script(";".join(f"localStorage.setItem('{k}','1')" for k in SKIP)
                                  + ";localStorage.setItem('typoStudio.news','skip');localStorage.setItem('typoStudio.tplnews','skip')")
-        await pg.goto("http://app.local/?typo")  # ?typo: start in Typo Templates (the app opens Story Builder by default)
+        await pg.goto("http://app.local/?typo&xmastpl&nytpl&valtpl")  # ?typo: start in Typo Templates; the tpl flags show every seasonal collection
         await pg.wait_for_timeout(3000)
 
         tpl = await pg.evaluate("""async()=>{const ids=STORY.tplIds,bad=[];

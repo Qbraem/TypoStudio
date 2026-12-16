@@ -734,6 +734,9 @@ xoxo:{name:"Heart",cat:"love",r:.92,w:.32,paper:"#E0313F",ink:"#FFFFFF",f:{text:
 bemine:{name:"Candy heart",cat:"love",r:.92,w:.28,paper:"#F7B6C8",ink:"#D2335C",f:{text:"BE\nMINE"},big:["text"],rot:10,
   draw(x,W,H,L){const u=W/100;cut(x,()=>heart(x,W/2,H*.52,40*u),L.paper,0);x.save();clip(x,()=>heart(x,W/2,H*.52,40*u));const g=x.createRadialGradient(W*.35,H*.3,2*u,W/2,H/2,W*.6);g.addColorStop(0,"rgba(255,255,255,.45)");g.addColorStop(1,"rgba(0,0,0,.12)");x.fillStyle=g;x.fillRect(0,0,W,H);x.restore();
     x.fillStyle=L.ink;x.globalAlpha=.9;T(x,String(L.f.text).toUpperCase(),ff(400,"Bowlby One"),12*u,W/2,H*.55,W*.46,{lh:.95,maxH:H*.34});x.globalAlpha=1}},
+waxheart:{name:"Heart wax seal",cat:"love",r:1,w:.17,paper:"#A3161F",ink:"#6A0E12",f:{},big:[],rot:0,
+  draw(x,W,H,L){const u=W/100,c=W/2;const g=x.createRadialGradient(c-12*u,c-14*u,4*u,c,c,50*u);g.addColorStop(0,mix(L.paper,"#FFFFFF",.25));g.addColorStop(1,L.ink);x.beginPath();wavy(x,c,c,44*u,3.5*u,9);x.fillStyle=g;x.fill();
+    x.beginPath();x.arc(c,c,30*u,0,7);x.fillStyle=L.ink;x.globalAlpha=.55;x.fill();x.globalAlpha=1;x.beginPath();heart(x,c,c+2*u,16*u);x.fillStyle=mix(L.paper,"#FFFFFF",.18);x.fill()}},
 loveletter:{name:"Love letter",cat:"love",r:.66,w:.46,paper:"#F6EFE6",ink:"#C8323F",f:{text:"Love you more"},big:[],rot:-6,
   draw(x,W,H,L){const u=W/100;cut(x,()=>RR(x,1*u,1*u,W-2*u,H-2*u,2*u),L.paper,0);line(x,()=>{x.moveTo(2*u,2*u);x.lineTo(W/2,H*.56);x.lineTo(W-2*u,2*u)},"rgba(0,0,0,.18)",.8*u);line(x,()=>{x.moveTo(2*u,H-2*u);x.lineTo(W*.4,H*.5);x.moveTo(W-2*u,H-2*u);x.lineTo(W*.6,H*.5)},"rgba(0,0,0,.1)",.6*u);
     cut(x,()=>x.arc(W/2,H*.54,9*u,0,7),L.ink,0);x.fillStyle=L.paper;x.beginPath();heart(x,W/2,H*.545,4.6*u);x.fill();x.fillStyle=L.ink;T(x,L.f.text,CAV,9*u,W/2,H*.86,W*.8)}},

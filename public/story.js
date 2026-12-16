@@ -48,7 +48,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const BUNDLED=["golden","sunset","pier","pool","agave","peaks","piste","skisign","ghost","xmas","paper","kraft","redpaper","greenpaper","tartan","canvas","shade","scriptblue"];
 const GRADS=[["#3B2416","#F26B50"],["#1C1714","#E9B77C"],["#F6E9D7","#E9B77C"],["#7FC8E8","#F6E9D7"],["#111111","#3B2416"],["#D9473A","#F6B26B"],["#A8B89A","#F6E9D7"],["#2A2E45","#C98A4B"],["#2A1C14","#E4B27B"]];
 const COLORS=["#120D0A","#3B2416","#F6E9D7","#FFFFFF","#E9B77C","#F26B50","#D9473A","#7FC8E8","#A8B89A","#111111"];
-const FRAMES=[["none","None"],["rounded","Rounded"],["border","Border"],["polaroid","Polaroid"],["film","Film"],["stamp","Stamp"],["oval","Oval"],["torn","Torn"],["color","Colour"]];
+const FRAMES=[["none","None"],["rounded","Rounded"],["border","Border"],["polaroid","Polaroid"],["film","Film"],["stamp","Stamp"],["oval","Oval"],["heart","Heart"],["torn","Torn"],["color","Colour"]];
 const ASPECTS=[["orig","Original"],["4:5","4:5"],["1:1","1:1"],["3:4","3:4"],["9:16","9:16"],["16:9","16:9"]];
 const FX=[["none","Original"],["warm","Warm film"],["faded","Faded"],["bw","B&W"],["golden","Golden"],["cool","Cool"],["brownie","Brownie"],["film90","90s film"],["alpine","Alpine film"],["postcard","Old postcard"],["noir","Noir"]];
 
@@ -252,7 +252,7 @@ function trimO(c){const w=c.width,h=c.height,d=c.getContext("2d").getImageData(0
 /* ---------- geometry of a layer (in story units) ---------- */
 function aspectOf(L){const o=IMG.get(L.key);if(L.aspect==="orig"||!L.aspect)return o?o.w/o.h:1;const [a,b]=L.aspect.split(":").map(Number);return a/b}
 function photoBox(L){const w=L.w,h=w/aspectOf(L);let l=0,r=0,t=0,b=0;
-  if(L.frame==="polaroid"){l=r=t=w*.045;b=w*.2}else if(L.frame==="border"){l=r=t=b=w*.035}else if(L.frame==="film"){l=r=w*.075;t=b=w*.04}else if(L.frame==="stamp"){l=r=t=b=w*.07}else if(L.frame==="oval"){l=r=t=b=w*.035}else if(L.frame==="torn"){l=r=t=b=w*.05}else if(L.frame==="color"){l=r=t=b=w*.035}
+  if(L.frame==="polaroid"){l=r=t=w*.045;b=w*.2}else if(L.frame==="border"){l=r=t=b=w*.035}else if(L.frame==="film"){l=r=w*.075;t=b=w*.04}else if(L.frame==="stamp"){l=r=t=b=w*.07}else if(L.frame==="oval"){l=r=t=b=w*.035}else if(L.frame==="heart"){l=r=t=b=w*.09}else if(L.frame==="torn"){l=r=t=b=w*.05}else if(L.frame==="color"){l=r=t=b=w*.035}
   return{w,h,l,r,t,b,W:w+l+r,H:h+t+b}}
 function bounds(L,k){ // half sizes + centre offset in story units
   if(L.t==="cut")return{hw:SW/2,hh:SH/2,dx:0,dy:0};
@@ -408,6 +408,38 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("twinkle",240,640,.2,{ink:"#FFFFFF",shadow:false}),K("twinkle",860,1180,.14,{ink:"#FFFFFF",rot:15,shadow:false}),K("twinkle",880,560,.08,{ink:"#FFFFFF",shadow:false})]},
   {id:"t90",grp:"xmas",name:"90s movie",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.12,phy:.88},fx:{name:"film90",amount:.85,grain:true,vig:false},layers:[
     T(D("tp1","Story","90s movie",[L("MAKE THIS","Instrument Serif",150,0,-345,{spacing:-2}),L("DECEMBER","Instrument Serif",205,0,-180,{spacing:-3}),L("FEEL LIKE A","Instrument Serif",112,0,-45,{spacing:-1}),L("90's movie","Great Vibes",250,0,120,{color:"accent",rotate:-5})],{colors:{main:"#FFFFFF",accent:"#E5483A"},shadow:28}),SW/2,SH*.6,1.12)]},
+  /* ---- Valentine's (grp "val", 10 January – 15 February) ---- */
+  {id:"vcard",grp:"val",name:"Lucky to have you",bg:{type:"color",color:"#F3ECDF",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    T(D("vc1","Story","Card corner",[L("A","Gloock",150,0,0),O("heart",62,0,110)],{colors:{main:"#B3141E",accent:"#B3141E"}}),140,330,1),
+    Object.assign(T(D("vc1b","Story","Card corner 2",[L("A","Gloock",150,0,0),O("heart",62,0,110)],{colors:{main:"#B3141E",accent:"#B3141E"}}),940,1590,1),{rot:180}),
+    P("b:golden",SW/2,870,600,{frame:"heart",aspect:"10:9",rim:"#B3141E",shadow:true}),
+    T(D("vc2","Story","Lucky to have you",[L("Lucky to","Yellowtail",150,-50,-75,{rotate:-6}),L("Have You","Yellowtail",165,40,75,{rotate:-6})],{colors:{main:"#B3141E",accent:"#B3141E"}}),SW/2,1380,1)]},
+  {id:"vlace",grp:"val",name:"Lace heart",bg:{type:"color",color:"#A8302D",dim:0},fx:{name:"bw",amount:1,grain:true,vig:true},layers:[
+    T(D("vl1","Story","Be mine",[L("BE MINE","DM Mono",34,0,0,{spacing:22})],{colors:{main:"#F6F0E6",accent:"#F6F0E6"}}),SW/2,360,1),
+    P("b:sunset",SW/2,900,700,{frame:"heart",aspect:"10:9",rim:"#F6F0E6",shadow:true}),
+    T(D("vl2","Story","Forever yours",[L("forever yours","Great Vibes",130,0,0,{rotate:-4})],{colors:{main:"#F6F0E6",accent:"#F6F0E6"}}),SW/2,1460,1)]},
+  {id:"vfall",grp:"val",name:"Falling for you",bg:{type:"color",color:"#A1161F",dim:0},fx:{name:"bw",amount:1,grain:true,vig:false},layers:[
+    Object.assign(T(D("vf1","Story","Love script",[L("it's all","Mrs Saint Delafield",170,-300,-740,{rotate:-12}),L("falling","Mrs Saint Delafield",170,-270,-590,{rotate:-12}),L("into place","Mrs Saint Delafield",150,-210,-450,{rotate:-12}),
+      L("i think","Mrs Saint Delafield",170,250,450,{rotate:-12}),L("about the","Mrs Saint Delafield",170,230,600,{rotate:-12}),L("love we share","Mrs Saint Delafield",150,170,740,{rotate:-12})],{colors:{main:"#E7A3A3",accent:"#E7A3A3"}}),SW/2,SH/2,1),{igbg:true}),
+    P("b:pier",SW/2,690,560,{frame:"polaroid",aspect:"4:3",rot:-1.5,shadow:true}),K("tape",SW/2,415,.24,{rot:-3,shadow:false}),
+    P("b:golden",SW/2+10,1250,560,{frame:"polaroid",aspect:"4:3",rot:1,shadow:true})]},
+  {id:"vwish",grp:"val",name:"Valentine wishes",bg:{type:"color",color:"#F2EDE4",dim:0},fx:{name:"bw",amount:1,grain:true,vig:false},layers:[
+    T(D("vw0","Story","Hearts",[O("heart",95,-390,-40,{rotate:-14}),O("heart",120,370,-60,{rotate:10,style:"outline"})],{colors:{main:"#C21E2B",accent:"#C21E2B"}}),SW/2,330,1),
+    T(D("vw1","Story","Wishing you",[L("Wishing you a","Kaushan Script",120,0,-150,{rotate:-4}),L("delightful","Kaushan Script",120,0,-20,{rotate:-4}),L("Valentine's Day!","Kaushan Script",120,0,110,{rotate:-4})],{colors:{main:"#C21E2B",accent:"#C21E2B"}}),SW/2,560,1),
+    T(D("vw2","Story","Wish note",[PR("Wishing you a day full of slow mornings, warm hands and the kind of love that makes ordinary days feel golden.","DM Sans",30,0,0,{width:640,lh:1.45}),L("@yourname","DM Mono",24,0,110,{spacing:8})],{colors:{main:"#4A3F3A",accent:"#4A3F3A"}}),SW/2,840,1),
+    K("gridnote",SW/2-20,1330,.74,{rot:-3,shadow:true}),P("b:pier",SW/2+10,1345,600,{frame:"border",aspect:"4:3",rot:-1.5,shadow:true}),K("paperclip",250,1095,.07,{rot:-18})]},
+  {id:"vromance",grp:"val",name:"Romancing your life",bg:{type:"color",color:"#4A0D16",dim:0},fx:{name:"bw",amount:1,grain:true,vig:true},layers:[
+    P("b:golden",300,600,320,{frame:"stamp",aspect:"4:5",rot:-4,shadow:true}),P("b:coffee1",320,990,320,{frame:"stamp",aspect:"4:5",rot:2,shadow:true}),
+    P("b:sunset",290,1380,320,{frame:"stamp",aspect:"4:5",rot:-3,shadow:true}),K("paperclip",330,380,.07,{rot:4}),
+    T(D("vr1","Story","Romancing",[L("Romancing","Great Vibes",130,0,-60),L("Your Life","Great Vibes",130,70,65)],{colors:{main:"#F3E6DA",accent:"#F3E6DA"}}),760,560,1),
+    T(D("vr2","Story","Little things",[L("find magic in the little things","Instrument Serif",40,0,0,{italic:true})],{colors:{main:"#E3C9BE",accent:"#E3C9BE"}}),760,750,1),
+    K("loveletter",770,1330,.52,{rot:-9,f:{text:"yours, always"}})]},
+  {id:"vwall",grp:"val",name:"I love you",bg:{type:"color",color:"#EFEBE6",dim:0},fx:{name:"bw",amount:1,grain:true,vig:false},layers:[
+    Object.assign(T(D("vy1","Story","I love you wall",[L("i love you","Nanum Brush Script",290,-30,-470,{rotate:-8,bolder:.012}),L("i love you","Nanum Brush Script",290,40,-60,{rotate:-8,bolder:.012}),L("i love you","Nanum Brush Script",290,-30,350,{rotate:-8,bolder:.012}),L("i love you","Nanum Brush Script",290,40,760,{rotate:-8,bolder:.012})],{colors:{main:"#D2232A",accent:"#D2232A"},brush:.85,brushAngle:-8}),SW/2,SH/2,1.05),{igbg:true}),
+    T(D("vy2","Story","Happy Valentine's",[L("HAPPY VALENTINE'S DAY","DM Mono",30,0,0,{spacing:18})],{colors:{main:"#D2232A",accent:"#D2232A"}}),SW/2,320,1),
+    P("b:golden",SW/2,960,520,{frame:"polaroid",aspect:"1:1",rot:-3,shadow:true}),
+    T(D("vy3","Story","Date",[L("02.14","DM Mono",70,0,0,{spacing:6})],{colors:{main:"#D2232A",accent:"#D2232A"}}),850,1545,1),
+    T(D("vy4","Story","Little heart",[O("heart",80,0,0,{rotate:-12})],{colors:{main:"#D2232A",accent:"#D2232A"}}),200,1520,1)]},
   {id:"t4",name:"Four photos",bg:{type:"color",color:"#17110D",dim:0},fx:{name:"brownie",amount:.9,grain:true,vig:false},layers:[
     cell("b:agave",0,0),cell("b:golden",1,0),cell("b:pier",0,1),cell("b:xmas",1,1),
     T(D("tp2","Story","Four photos",[L("try this","Instrument Serif",120,0,-95),L("Cosy Season","Instrument Serif",235,0,45,{spacing:-4})],{colors:{main:"#EFE1CB",accent:"#FFFFFF"},shadow:30}),SW/2,SH/2,1)]},
@@ -641,18 +673,20 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
 /* New Year: shown from 1 December to 31 January; the year is the coming one in Nov/Dec */
 const NY_Y=(n=>n.getMonth()>=10?n.getFullYear()+1:n.getFullYear())(new Date());
 const nyTplSeason=(n=new Date())=>/[?&](nytpl|advent=all)/.test(location.search)||n.getMonth()===11||n.getMonth()===0;
+/* Valentine's: shown from 10 January to 15 February (?valtpl previews them) */
+const valTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](valtpl|advent=all)/.test(location.search)||(m===0&&d>=10)||(m===1&&d<=15)};
 const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](xmastpl|advent=all)/.test(location.search)||(m===10&&d>=15)||m===11||(m===0&&d<=6)};
 /* Free: "Build your own" plus 2 templates per collection. Every other template is Pro: try it freely, saving asks for Pro. */
-const FREE_TPL=new Set(["xadvent","xscrap","xbright","sdisc","ssip","fwod","frun","t4","gmorning"]);
+const FREE_TPL=new Set(["vcard","vwall","xadvent","xscrap","xbright","sdisc","ssip","fwod","frun","t4","gmorning"]);
 /* New Year: a Pro preview in December; two of them go free on 2 January */
 const NY_FREE=["ncheers","nhappy"],nyFree=()=>{const n=new Date();return n>=new Date(NY_Y,0,2)&&n<new Date(NY_Y,1,1)};
 const tplPro=id=>!!id&&id!=="welcome"&&(String(id).startsWith("my:")||!FREE_TPL.has(id)&&!(nyFree()&&NY_FREE.includes(id)));
 function storyNeedsPro(){return tplPro(S.tpl)||S.layers.some(L=>L.t==="title"&&L.d&&L.d.pro)}
-let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.grp!=="xmas"||xmasTplSeason())&&(t.grp!=="ny"||nyTplSeason())));
+let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.grp!=="xmas"||xmasTplSeason())&&(t.grp!=="ny"||nyTplSeason())&&(t.grp!=="val"||valTplSeason())));
 function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
   d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;if(!raw)igFit(d,t.id);return d}
 /* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
-const IGFIT={"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
+const IGFIT={vcard:[259,1661],vlace:[341,1549],vfall:[375,1534],vwish:[231,1702],vromance:[264,1612],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
 function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10;if(y0>=T&&y1<=Bt)return;
   const k=Math.min(1,(Bt-T)/(y1-y0)),c0=(y0+y1)/2,c1=k<1?(T+Bt)/2:Math.min(Bt-(y1-y0)/2,Math.max(T+(y1-y0)/2,c0));
   d.layers.forEach(L=>{if(igSkip(L))return;L.x=SW/2+(L.x-SW/2)*k;L.y=c1+(L.y-c0)*k;if(L.t==="title")L.s*=k;else if(L.w)L.w*=k})}
@@ -780,6 +814,9 @@ function drawPhoto(x,L,k){const B=photoBox(L),Wf=B.W*k,Hf=B.H*k,X=-Wf/2,Y=-Hf/2;
   else if(L.frame==="color"){x.fillStyle=L.rim||"#F2B940";x.beginPath();rrect(x,X,Y,Wf,Hf,B.w*k*.06);x.fill()}
   else if(L.frame==="stamp"){x.fillStyle="#F6EFE2";x.beginPath();perfPath(x,X,Y,Wf,Hf,B.w*k*.022);x.fill()}
   const pc=photoCanvas(L,inner[2],inner[3]);
+  if(L.frame==="heart"){const [ix,iy,iw,ih]=inner,bd=B.l*k,rim=heartRim(iw,ih,bd,L.rim||"#F6F0E6");x.drawImage(rim,ix-bd,iy-bd,iw+2*bd,ih+2*bd);x.shadowColor="transparent";
+    x.save();heartP(x,ix+iw/2,iy+ih/2,iw,ih);x.clip();if(pc)x.drawImage(pc,...inner);else{x.fillStyle="#3a2a1f";x.fillRect(...inner)}
+    if(L.lock&&S.bg.dim>0&&pc){x.fillStyle=`rgba(0,0,0,${S.bg.dim})`;x.fillRect(...inner)}if(PHUI&&L.ph){phLook(x,...inner);phBadge(x,0,iy+ih*.45,Math.max(14,Math.min(iw,ih)*.13))}x.restore();return}
   if(L.frame==="oval"){const [ix,iy,iw,ih]=inner;x.save();x.beginPath();x.ellipse(ix+iw/2,iy+ih/2,iw/2,ih/2,0,0,7);if(L.shadow){x.fillStyle="#000";x.fill()}x.shadowColor="transparent";x.clip();if(pc)x.drawImage(pc,...inner);else{x.fillStyle="#3a2a1f";x.fillRect(...inner)}
     if(L.lock&&S.bg.dim>0&&pc){x.fillStyle=`rgba(0,0,0,${S.bg.dim})`;x.fillRect(...inner)}if(PHUI&&L.ph){phLook(x,...inner);phBadge(x,0,0,Math.max(14,Math.min(inner[2],inner[3])*.13))}x.restore();
     x.strokeStyle=L.rim||"#F3E6CF";x.lineWidth=Math.max(1,B.w*k*.006);x.beginPath();x.ellipse(0,0,Wf/2-x.lineWidth,Hf/2-x.lineWidth,0,0,7);x.stroke();return}
@@ -793,6 +830,22 @@ function drawPhoto(x,L,k){const B=photoBox(L),Wf=B.W*k,Hf=B.H*k,X=-Wf/2,Y=-Hf/2;
   if(L.lock&&S.bg.dim>0&&pc){x.fillStyle=`rgba(0,0,0,${S.bg.dim})`;x.fillRect(...inner)}
   if(L.frame==="film"){x.fillStyle="#E9DCC6";const n=Math.max(4,Math.round(B.H/90)),hw=B.l*k*.42,hh=hw*.72;for(let i=0;i<n;i++){const yy=Y+(i+.5)*Hf/n-hh/2;rrect(x,X+B.l*k*.29,yy,hw,hh,hh*.25);x.fill();rrect(x,X+Wf-B.r*k*.29-hw,yy,hw,hh,hh*.25);x.fill()}}
   if(L.frame==="polaroid"&&L.cap){x.fillStyle=L.capc||"#3a2a1f";x.textAlign="center";x.textBaseline="middle";const fs=B.w*k*.085;x.font=`${fs}px Yellowtail, cursive`;x.fillText(L.cap,0,Y+Hf-B.b*k*.5,B.w*k*.92)}}
+/* heart photo frame: the photo is clipped to a heart, the rim is a scalloped lace band with punched holes (colour = L.rim) */
+const HEART=(()=>{const p=[];for(let i=0;i<240;i++){const t=i/240*Math.PI*2,s=Math.sin(t);p.push([16*s*s*s,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))])}
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;p.forEach(([a,b])=>{x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)});
+  return p.map(([a,b])=>[(a-x0)/(x1-x0)-.5,(b-y0)/(y1-y0)-.5])})();
+function heartP(x,cx,cy,w,h){x.beginPath();HEART.forEach(([a,b],i)=>i?x.lineTo(cx+a*w,cy+b*h):x.moveTo(cx+a*w,cy+b*h));x.closePath()}
+const rimCache=new Map();
+function heartRim(iw,ih,bd,col){const key=[Math.round(iw),Math.round(ih),Math.round(bd),col].join("|");let c=rimCache.get(key);if(c)return c;
+  c=document.createElement("canvas");c.width=Math.max(4,Math.ceil(iw+2*bd));c.height=Math.max(4,Math.ceil(ih+2*bd));const x=c.getContext("2d"),cx=c.width/2,cy=c.height/2;
+  x.fillStyle=x.strokeStyle=col;x.lineJoin="round";heartP(x,cx,cy,iw,ih);x.lineWidth=bd*1.1;x.fill();x.stroke();
+  const pts=HEART.map(([a,b])=>[cx+a*iw,cy+b*ih]),n=pts.length,acc=[0];for(let i=1;i<=n;i++)acc.push(acc[i-1]+Math.hypot(pts[i%n][0]-pts[i-1][0],pts[i%n][1]-pts[i-1][1]));
+  const per=acc[n],at=(s,off)=>{let i=0;while(i<n-1&&acc[i+1]<s)i++;const p=pts[(i+1)%n],q=pts[(i-1+n)%n],tx=p[0]-q[0],ty=p[1]-q[1],l=Math.hypot(tx,ty)||1;return[pts[i][0]+ty/l*off,pts[i][1]-tx/l*off]};
+  const rS=bd*.3,nS=Math.round(per/(rS*1.8)),sc=[...Array(nS)].map((_,j)=>at(j/nS*per,bd*.62));
+  sc.forEach(([a,b])=>{x.beginPath();x.arc(a,b,rS,0,7);x.fill()});
+  x.globalCompositeOperation="destination-out";sc.forEach(([a,b])=>{x.beginPath();x.arc(a,b,rS*.3,0,7);x.fill()});
+  const nH=Math.round(per/(bd*.3));for(let j=0;j<nH;j++){const [a,b]=at((j+.5)/nH*per,bd*.28);x.beginPath();x.arc(a,b,bd*.07,0,7);x.fill()}
+  x.globalCompositeOperation="source-over";if(rimCache.size>12)rimCache.clear();rimCache.set(key,c);return c}
 function hashS(t){let h=7;for(const c of String(t||""))h=(h*31+c.charCodeAt(0))%2147483647;return h||1}
 function tornP(x,X,Y,W,H,seed,j){let s=seed%2147483646+1;const r=()=>(s=(s*16807)%2147483647)/2147483647,per=2*(W+H),n=Math.max(24,Math.round(per/(j*1.6)));
   for(let i=0;i<n;i++){const d=i/n*per;let px,py;if(d<W){px=X+d;py=Y}else if(d<W+H){px=X+W;py=Y+d-W}else if(d<2*W+H){px=X+W-(d-W-H);py=Y+H}else{px=X;py=Y+H-(d-2*W-H)}
@@ -990,7 +1043,7 @@ function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["xmas","Christmas"],["ny","New Year"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${x.drop?`<i class="sTplNew">New</i>`:""}${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["val","Valentine's"],["xmas","Christmas"],["ny","New Year"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${x.drop?`<i class="sTplNew">New</i>`:""}${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
     p.innerHTML=h;if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
@@ -1018,7 +1071,7 @@ function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return
       if(!L.cutout&&!L.lock)h+=row("Crop",`<div class="sChips wrap">${ASPECTS.map(([v,l])=>chip(l,(L.aspect||"orig")===v,`data-asp="${v}"`)).join("")}</div>`,"aspect");
       if(!L.ph&&!L.cutout){const rf=ST.reframe===L.id;h+=row("Photo in frame",`<div class="sChips wrap">${L.lock?"":chip(svg(rf?"check":"move")+(rf?"Done":L.slot?"Move frame":"Reposition"),rf,'data-act="reframe"')}${chip("Reset",false,'data-act="reframe0"')}</div>${L.slot||L.lock?(rf?'<p class="sHint">Drag to move the whole frame.</p>':'<p class="sHint">Drag to position your photo, pinch or use Zoom to zoom in.</p>'):(rf?'<p class="sHint">Drag the photo to move it inside the frame.</p>':"")}`+slider("Zoom","pz",Math.round((L.pz||1)*100),100,300,5,v=>v+"%"),"reframe")}
       h+=`<div class="sRow sTogRow"><span>${svg("shadow")}Shadow</span><button class="sTog${L.shadow?" on":""}" role="switch" aria-checked="${L.shadow}" data-act="shadow" aria-label="Shadow"><i></i></button></div>`;
-      if(L.frame==="color"||L.frame==="oval"){const cur=L.rim||(L.frame==="oval"?"#F3E6CF":"#F2B940");h+=row("Frame colour",`<div class="sSw">${[...new Set([cur,"#F2B940","#F3E6CF","#FFFFFF","#111111","#C4452F","#23704A","#23336B","#F09AA3"])].map(c=>`<button class="sDot${cur===c?" on":""}" data-rim="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}${pickDot("rim",cur)}</div>`)}
+      if(L.frame==="color"||L.frame==="oval"||L.frame==="heart"){const cur=L.rim||(L.frame==="oval"?"#F3E6CF":L.frame==="heart"?"#F6F0E6":"#F2B940");h+=row("Frame colour",`<div class="sSw">${[...new Set([cur,"#F2B940","#F3E6CF","#FFFFFF","#111111","#C4452F","#23704A","#23336B","#F09AA3"])].map(c=>`<button class="sDot${cur===c?" on":""}" data-rim="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}${pickDot("rim",cur)}</div>`)}
       if(L.frame==="polaroid")h+=row("Caption",`<input class="sInp" maxlength="40" placeholder="Write on the polaroid…" value="${(L.cap||"").replace(/"/g,"&quot;")}" data-k="cap">`)}
     else{const ph=S.layers.filter(x=>x.t==="photo");h+=`<div class="sHead"><b>Photos</b><span class="sSub">Extra photos on your story</span></div>`;
       /* 2.0: the loose sticker catalog is hidden; stickers live on inside the templates */
