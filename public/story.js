@@ -981,8 +981,8 @@ function renderPanel(){const p=$s("stPanel"),key=e=>e.className+"|"+(e.id||""),w
   if(p)p.querySelectorAll("*").forEach(e=>{if(e.scrollLeft>0){const k=key(e),a=was.get(k)||[];a.push(e.scrollLeft);was.set(k,a)}});
   renderPanel0();if(!p||!was.size||ST.tool!==tool)return;const seen=new Map();
   p.querySelectorAll("*").forEach(e=>{const k=key(e);if(!was.has(k))return;const i=seen.get(k)||0;seen.set(k,i+1);const v=was.get(k)[i];if(v)e.scrollLeft=v})}
-/* iPhone (not Duo, not iPad): templates scroll sideways in one row (the next tile peeks in, so you see there is more); the category label follows the scroll */
-const STRIP=matchMedia("(max-width: 599px) and (max-aspect-ratio: 2/3)"),strip=()=>STRIP.matches&&!wide();
+/* iPhone and Duo closed (not Duo open, not iPad): templates scroll sideways in one row (the next tile peeks in, so you see there is more); the category label follows the scroll */
+const STRIP=matchMedia("(max-width: 599px) and (max-aspect-ratio: 1/1)"),strip=()=>STRIP.matches&&!wide();
 STRIP.addEventListener&&STRIP.addEventListener("change",()=>{if(ST.open&&ST.tool==="tpl")renderPanel()});
 function tplStrip(p){if(!strip())return;const grs=[...p.children].filter(e=>e.classList.contains("sTplGrp"));if(!grs.length)return;
   const lbl=document.createElement("div"),row=document.createElement("div");lbl.className="sTplGrp sTplLbl";row.className="sTplRow";grs[0].before(lbl,row);

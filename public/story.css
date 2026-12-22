@@ -358,7 +358,7 @@ html.storyOpen .shell{visibility:hidden}
   .sPanel .sTplGrp{margin:6px 2px -2px}
   .sPanel .sHead+.sTplGrp{margin-top:0}
 }}
-/* iPhone (not Duo): templates in one sideways row, three per screen; the label shows the category in view */
+/* iPhone and Duo closed: templates in one sideways row, three per screen; the label shows the category in view */
 .sTplRow{--tw:calc((100vw - 72px - var(--sal,0px) - var(--sarL,0px))/3.28);display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:3px;margin:0;padding:3px 3px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .sTplRow::-webkit-scrollbar{display:none}
 .sTplRow .sTplSet{display:flex;gap:10px;padding:0;margin:0;flex:none}
@@ -372,3 +372,11 @@ html.storyOpen .shell{visibility:hidden}
 .sTplRow .sTpl>span{font-size:13px;letter-spacing:-.01em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sTplRow{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),rgba(0,0,0,.25));mask-image:linear-gradient(to right,#000 calc(100% - 34px),rgba(0,0,0,.25))}
 .sTplRow.atEnd{-webkit-mask-image:none;mask-image:none}
+/* Duo closed (outer screen): the tool bar sits low like the system bars instead of floating; sheets and story follow */
+@media (max-width: 599px) and (min-aspect-ratio: 2/3) and (max-aspect-ratio: 1/1){
+  .storyEd{--dkB:max(calc(var(--sab) - 8px),10px)}
+  .sDock{bottom:var(--dkB)}
+  .sPanel{bottom:calc(var(--dkB) + 76px)}
+  .sCanvasWrap{bottom:calc(var(--dkB) + 74px)}
+  .sEdTip{bottom:calc(var(--dkB) + 78px)}
+}
