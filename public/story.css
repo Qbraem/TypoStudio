@@ -358,3 +358,15 @@ html.storyOpen .shell{visibility:hidden}
   .sPanel .sTplGrp{margin:6px 2px -2px}
   .sPanel .sHead+.sTplGrp{margin-top:0}
 }}
+/* iPhone (not Duo): templates in one sideways row, three per screen; the label shows the category in view */
+.sTplRow{--tw:calc((100vw - 62px - var(--sal,0px) - var(--sarL,0px))/3);display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:3px;margin:0;padding:3px 3px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.sTplRow::-webkit-scrollbar{display:none}
+.sTplRow .sTplSet{display:flex;gap:10px;padding:0;margin:0;flex:none}
+.sTplRow .sTplSet+.sTplSet{padding-left:10px;border-left:1px solid rgba(var(--ink),.14)}
+.sTplRow .sTpl{flex:0 0 var(--tw);width:var(--tw);scroll-snap-align:start}
+.sTplRow .sOwnTile{flex:0 0 var(--tw);width:var(--tw);aspect-ratio:9/16;align-self:flex-start;scroll-snap-align:start;flex-direction:column;justify-content:center;gap:10px;margin:0;padding:10px!important;border-radius:14px!important;border:1.5px dashed rgba(var(--ink),.25)!important;background:rgba(var(--ink),.05)!important;font-size:13.5px;font-weight:600;color:var(--text);text-align:center}
+.sTplRow .sOwnTile svg{width:24px;height:24px;flex:none;color:rgba(var(--ink),.7)}
+.sTplRow .sOwnTile span{white-space:normal}
+.sTplRow .sOwn.on{border-style:solid!important;border-color:var(--accent)!important}
+.sTplRow .sMySave .sTplLock{position:absolute;top:8px;right:8px;transform:none}
+.sTplRow .sTpl>span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

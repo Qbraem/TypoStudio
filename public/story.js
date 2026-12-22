@@ -981,8 +981,20 @@ function renderPanel(){const p=$s("stPanel"),key=e=>e.className+"|"+(e.id||""),w
   if(p)p.querySelectorAll("*").forEach(e=>{if(e.scrollLeft>0){const k=key(e),a=was.get(k)||[];a.push(e.scrollLeft);was.set(k,a)}});
   renderPanel0();if(!p||!was.size||ST.tool!==tool)return;const seen=new Map();
   p.querySelectorAll("*").forEach(e=>{const k=key(e);if(!was.has(k))return;const i=seen.get(k)||0;seen.set(k,i+1);const v=was.get(k)[i];if(v)e.scrollLeft=v})}
+/* iPhone (not Duo, not iPad): templates scroll sideways in one row; the category label follows the scroll */
+const STRIP=matchMedia("(max-width: 599px) and (max-aspect-ratio: 2/3)"),strip=()=>STRIP.matches&&!wide();
+STRIP.addEventListener&&STRIP.addEventListener("change",()=>{if(ST.open&&ST.tool==="tpl")renderPanel()});
+function tplStrip(p){if(!strip())return;const grs=[...p.children].filter(e=>e.classList.contains("sTplGrp"));if(!grs.length)return;
+  const lbl=document.createElement("div"),row=document.createElement("div");lbl.className="sTplGrp sTplLbl";row.className="sTplRow";grs[0].before(lbl,row);
+  for(const g of grs){const n=g.nextElementSibling;
+    if(n&&n.classList.contains("sTpls"))n.classList.add("sTplSet");
+    else if(n&&n.classList.contains("sOwnRow")){n.className="sTplSet sOwnSet";n.querySelectorAll("button").forEach(b=>b.classList.add("sOwnTile"))}
+    else continue;
+    n.dataset.gl=g.textContent;row.appendChild(n);g.remove()}
+  const sync=()=>{const x=row.getBoundingClientRect().left+row.clientWidth*.34;let cur=row.firstElementChild;for(const c of row.children)if(c.getBoundingClientRect().left<=x)cur=c;if(cur&&lbl.textContent!==cur.dataset.gl)lbl.textContent=cur.dataset.gl};
+  lbl.textContent=row.firstElementChild?row.firstElementChild.dataset.gl:"";row.addEventListener("scroll",sync,{passive:true})}
 /* iPhone (narrow, floating sheet): the Templates sheet shows one row of three, so more of the story stays visible (drag the grabber up for more) */
-function fitTplPanel(p){p=p||$s("stPanel");if(!p||p.hidden||ST.sheetH)return;p.style.maxHeight="";if(ST.tool!=="tpl"||wide()||innerWidth>=600)return;const b=p.querySelector(".sTpl");if(!b)return;
+function fitTplPanel(p){p=p||$s("stPanel");if(!p||p.hidden)return;const row=p.querySelector(".sTplRow");if(row&&row.clientWidth>0)row.style.setProperty("--tw",Math.floor((row.clientWidth-26)/3*100)/100+"px");if(ST.sheetH)return;p.style.maxHeight="";if(ST.tool!=="tpl"||wide()||innerWidth>=600)return;const b=p.querySelector(".sTpl");if(!b)return;
   const cs=getComputedStyle(p),top=p.getBoundingClientRect().top-p.scrollTop,h=Math.floor(b.getBoundingClientRect().bottom-top+Math.min(parseFloat(cs.paddingBottom)||0,parseFloat(getComputedStyle(b.parentNode).rowGap)||10));if(h>120)p.style.maxHeight=h+"px"}
 addEventListener("resize",()=>{if(ST.open&&ST.tool==="tpl")fitTplPanel()});
 function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
@@ -993,7 +1005,7 @@ function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return
   if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${(nyePromo()?[["ny","New Year\u2019s Eve"],["xmas","Christmas"]]:[["xmas","Christmas"],["ny","New Year"]]).concat([["ski","Wintersport"],["fit","Workout"],["","Everyday"]]).filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
-    p.innerHTML=h;fitTplPanel(p);if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
+    p.innerHTML=h;tplStrip(p);fitTplPanel(p);if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
     const keep=p.scrollTop,back=()=>{if(ST.tool==="tpl"&&Math.abs(p.scrollTop-keep)>2)p.scrollTop=keep};requestAnimationFrame(back);setTimeout(back,120);tplThumbs();return}
   if(t==="bg"){const b=S.bg;h+=`<div class="sHead"><b>Background</b><div class="sChips">${chip("Photo",b.type==="photo",'data-bgt="photo"')}${chip("Colour",b.type==="color",'data-bgt="color"')}${chip("Gradient",b.type==="gradient",'data-bgt="gradient"')}</div></div>`;
     if(b.type==="photo"){const fp=firstPhoto();let th="";
@@ -1230,7 +1242,7 @@ async function shotTpl(id){await applyTpl(sTpls().findIndex(t=>t.id===id));S.lay
 function shotState(tool,selPhoto){ST.tool=tool||null;if(tool)ST.lastTool=tool;ST.sel=selPhoto?(S.layers.find(L=>L.t==="photo")||{}).id||null:null;renderPanel();show()}
 /* the advent designs can arrive after the template list was built (first launch): rebuild it so "Today's sticker" shows up */
 function refreshTpl(){TPL=null;if(ST.open&&ST.tool==="tpl")renderPanel()}
-async function showNY(){await open();ST.tool="tpl";ST.lastTool="tpl";show();setTimeout(()=>{const p=document.getElementById("stPanel");const g=p&&[...p.querySelectorAll(".sTplGrp")].find(x=>/New Year/.test(x.textContent));if(g)p.scrollTop=g.offsetTop-8},120)}
+async function showNY(){await open();ST.tool="tpl";ST.lastTool="tpl";show();setTimeout(()=>{const p=document.getElementById("stPanel");const r=p&&p.querySelector(".sTplRow"),s=r&&[...r.children].find(x=>/New Year/.test(x.dataset.gl||""));if(s){r.scrollLeft+=s.getBoundingClientRect().left-r.getBoundingClientRect().left-14;return}const g=p&&[...p.querySelectorAll(".sTplGrp")].find(x=>/New Year/.test(x.textContent));if(g)p.scrollTop=g.offsetTop-8},120)}
 window.STORY={refreshTpl,showNY,get doc(){return S},redraw(){invalidate();draw()},shotTpl,shotState,igAudit,igExtents,coach:()=>coach(),tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
   stkPreview(kind,w){const L=newStk(kind);L.id="pv_"+kind;const t=stkBitmap(L,w);return t&&t.c},
   sheet(cat,bg){return ensureFonts(STK_FONTS).then(()=>{const ks=cat?stkOf(cat):STK_ORDER,cols=4,cw=300,c=document.createElement("canvas");c.width=cols*cw;c.height=Math.ceil(ks.length/cols)*cw;const x=c.getContext("2d");x.fillStyle=bg||"#7a5a40";x.fillRect(0,0,c.width,c.height);
