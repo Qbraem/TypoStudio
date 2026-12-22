@@ -351,3 +351,10 @@ html.storyOpen .shell{visibility:hidden}
 .sOwnRow svg{width:17px;height:17px;flex:none;color:rgba(var(--ink),.7)}
 .sOwnRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sOwnRow .sMySave .sTplLock{position:static;transform:none;margin-left:2px}
+/* phones and Duo closed: tighter sheet spacing, so the story keeps more room (Dec 2026) */
+@media not all and (min-aspect-ratio: 1/1){@media (max-width: 899px){
+  .sPanel,.sEdit,.sLib{padding-top:16px!important}
+  .sPanel{gap:10px;padding-bottom:12px}
+  .sPanel .sTplGrp{margin:6px 2px -2px}
+  .sPanel .sHead+.sTplGrp{margin-top:0}
+}}
