@@ -22,6 +22,7 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
   - `stickers.js`: stickers drawn on canvas (`STK_PACK`). A sticker with `overlay:true` lets taps pass through.
   - `story.css`, `sw.js` (service worker `VERSION`), `advent.json` (served by `/api/advent`).
 - `server.js`: Node 18, no dependencies. It serves `public/` plus `/api/trending`, `/api/used`, `/api/ev`, `/api/advent` and `/stats`. The website sits behind `SITE_PASSWORD`; the public page is www.qbraem.be/StudioTypo.
+- Native Liquid Glass bar (`GlassBarView`, iOS 26 = system `UITabBar`): Typo Templates tabs, and from 2.1 also the Story Builder tool bar on phones / Duo closed (`storyGlass()` in `index.html`, SF symbols in `STORY_SF`, edit mode = Done + visible `#toolNav` buttons). Duo open keeps the web bar (with the web pill + icon animations). `fx` per tab plays an SF Symbol effect (bounce / wiggle / bounce by layer) on the chosen tab.
 - `ios/App/App/SceneDelegate.swift` (`MainViewController`): the native message handlers `glassBar`, `igStory`, `appReview`, `remind`, `cutout` (Apple Vision person mask, iOS 17+) and the photo picker. The JS callbacks are `window.__remindDone`, `window.__cutDone`, ….
 - `ios/App/ci_scripts/ci_post_clone.sh`: what Xcode Cloud runs (npm install + `cap sync ios`).
 - `appstore/`: metadata, review notes and screenshots.

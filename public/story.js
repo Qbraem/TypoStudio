@@ -1063,7 +1063,7 @@ function movePill(){const tools=document.querySelector("#storyEd .sDockTools");i
   const first=!pill.classList.contains("show");if(first)pill.style.transition="none";
   pill.style.width=b.offsetWidth+"px";pill.style.transform=`translateX(${b.offsetLeft}px)`;pill.classList.add("show");if(first){void pill.offsetWidth;pill.style.transition=""}}
 addEventListener("resize",()=>{const pl=document.querySelector("#storyEd .sDockPill");if(pl)pl.classList.remove("show");if(ST.open)movePill()});
-function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
+function renderPanel0(){setTimeout(()=>{placeGrab();if(typeof syncGlass==="function")syncGlass()});const p=$s("stPanel");if(!p)return;
   const ed=!!ST.editing;if(wide()&&!ed&&!ST.picking&&!ST.tool)ST.tool=ST.lastTool||"bg";$s("stEdit").dataset.g=toolGrp||"";$s("stEdit").hidden=!ed||(!wide()&&!toolGrp);$s("stEdTip").hidden=!ed||wide()||!!toolGrp;$s("stDockEdit").hidden=!ed;document.querySelector("#storyEd .sDockTools").hidden=ed;$s("stLib").hidden=!ST.picking;syncEmpty();
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;if(on&&!b.classList.contains("on")&&b.dataset.tool){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});movePill();
@@ -1280,8 +1280,8 @@ function coach(){if($s("stCoach"))return;
     <div class="sWelScroll"><h2 id="stWelT">Welcome to<br><span>Story Builder</span></h2>
       <ul>${COACH_ROWS.map(([ic,t,d])=>`<li><span class="sWelIc">${svg(ic,1.8)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join("")}</ul></div>
     <div class="sWelFoot"><p>Switch to <b>Typo Templates</b> at the top for lettering only.</p><button class="sWelGo" type="button">Continue</button></div></div>`;
-  $s("storyEd").appendChild(o);requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("in")));
-  const done=()=>{try{localStorage.setItem(COACH_KEY,"1")}catch(e){}o.classList.remove("in");o.classList.add("out");setTimeout(()=>o.remove(),420);hapt()};
+  $s("storyEd").appendChild(o);requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("in")));if(typeof syncGlass==="function")syncGlass();
+  const done=()=>{try{localStorage.setItem(COACH_KEY,"1")}catch(e){}o.classList.remove("in");o.classList.add("out");setTimeout(()=>{o.remove();if(typeof syncGlass==="function")syncGlass()},420);hapt()};
   o.querySelector(".sWelGo").onclick=done}
 function close(){stopEdit();stopPick();hide();persist();hapt()}
 function onPro(){updTop();if(isPro()&&ST.pending&&ST.open){const m=ST.pending;ST.pending=null;setTimeout(()=>exportStory(m),450)}}

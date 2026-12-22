@@ -171,6 +171,7 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
         }
         guard let bar = glassBar else { return }
         let target = web.convert(rect, to: view)
+        bar.effects = (body["fx"] as? [String: String]) ?? [:]
         let wasHidden = bar.isHidden
         bar.isHidden = false
         bar.update(items: items, selected: selected, frame: target, span: span, in: view)
@@ -323,6 +324,8 @@ final class GlassBarView: UIView, UITabBarDelegate {
     private let accent = UIColor(red: 0.949, green: 0.420, blue: 0.314, alpha: 1)
     /// On iOS 26+ a real system UITabBar is used: Apple draws the Liquid Glass capsule and the sliding lens itself.
     private var systemBar: UITabBar?
+    /// 2.1: per-tab SF Symbol effect ("bounce", "wiggle", "layers" = bounce by layer), sent by the Story tool bar. Empty = no effect.
+    var effects: [String: String] = [:]
 
     override init(frame: CGRect) {
         effectView = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
@@ -367,13 +370,14 @@ final class GlassBarView: UIView, UITabBarDelegate {
                 signature = sig
                 ids = items.map { $0.0 }
                 tb.items = items.enumerated().map { (i, it) in
-                    UITabBarItem(title: it.1, image: UIImage(systemName: it.2), tag: i)
+                    UITabBarItem(title: it.1, image: UIImage(systemName: it.2) ?? UIImage(systemName: "circle"), tag: i)
                 }
             }
             let h = tb.sizeThatFits(CGSize(width: span.width, height: H)).height
             tb.frame = CGRect(x: span.minX, y: H - h, width: span.width, height: h)
             if let idx = ids.firstIndex(of: selected), let all = tb.items, idx < all.count {
                 if tb.selectedItem !== all[idx] { tb.selectedItem = all[idx] }
+                if selected != selectedId, let kind = effects[selected] { playSymbolEffect(index: idx, count: all.count, kind: kind) }
             } else {
                 tb.selectedItem = nil
             }
@@ -402,8 +406,41 @@ final class GlassBarView: UIView, UITabBarDelegate {
 
     func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
         guard item.tag >= 0, item.tag < ids.count else { return }
-        UISelectionFeedbackGenerator().selectionChanged()
+        if effects.isEmpty { UISelectionFeedbackGenerator().selectionChanged() } // the Story Builder plays its own haptic
         onTap?(ids[item.tag])
+    }
+
+    /// Plays an SF Symbol effect on the chosen tab's icon. The system tab bar has no public API for its item views,
+    /// so the symbol image views are found by position (icons sorted left to right, one column per tab).
+    private func playSymbolEffect(index idx: Int, count n: Int, kind: String) {
+        guard #available(iOS 18.0, *), let tb = systemBar, n > 0 else { return }
+        if UIAccessibility.isReduceMotionEnabled { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
+            var views: [(UIImageView, CGFloat)] = []
+            func walk(_ v: UIView) {
+                for sub in v.subviews {
+                    if let iv = sub as? UIImageView, iv.image?.isSymbolImage == true, !iv.isHidden, iv.bounds.width > 4 {
+                        views.append((iv, iv.convert(CGPoint(x: iv.bounds.midX, y: iv.bounds.midY), to: tb).x))
+                    }
+                    walk(sub)
+                }
+            }
+            walk(tb)
+            // group icons into columns (the glass lens can hold a copy of the selected icon at the same x)
+            var cols: [CGFloat] = []
+            for x in views.map({ $0.1 }).sorted() where cols.last.map({ x - $0 > 12 }) ?? true { cols.append(x) }
+            let target: CGFloat
+            if cols.count == n { target = cols[idx] } else { target = tb.bounds.width / CGFloat(n) * (CGFloat(idx) + 0.5) }
+            let tol: CGFloat = cols.count == n ? 12 : tb.bounds.width / CGFloat(n) / 2
+            for (iv, x) in views where abs(x - target) <= tol {
+                iv.removeAllSymbolEffects(animated: false)
+                switch kind {
+                case "wiggle": iv.addSymbolEffect(.wiggle, options: .nonRepeating)
+                case "layers": iv.addSymbolEffect(.bounce.byLayer, options: .nonRepeating)
+                default: iv.addSymbolEffect(.bounce, options: .nonRepeating)
+                }
+            }
+        }
     }
 
     private func rebuild(_ items: [(String, String, String)]) {

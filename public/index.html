@@ -127,6 +127,7 @@ html.ngTop #bgToggle{visibility:hidden!important}
   .side-status .tabs{padding-bottom:0}
 }
 html.ng .tabs{visibility:hidden!important}
+html.ng #storyEd .sDock{visibility:hidden!important} /* 2.1: the native Liquid Glass bar sits over the Story tool bar */
 @media (min-aspect-ratio: 1/1), (min-width: 900px){
   html.ng .tabs{height:calc(44px + var(--sab));box-sizing:border-box;margin-top:calc(-1 * (44px + var(--sab)));position:relative;z-index:5}
   html.ng .sheetBody{padding-bottom:calc(96px + var(--sab))!important}
@@ -2808,17 +2809,28 @@ $("delX").addEventListener("click",e=>{e.stopPropagation();if(tab!=="edit"||!lay
 const GLASS_H=(()=>{try{return NATIVE&&window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.glassBar}catch(e){return null}})();
 const SF={Library:"square.grid.2x2",Edit:"slider.horizontal.3",Text:"textformat",Font:"textformat.size",Size:"arrow.up.and.down.and.arrow.left.and.right",Style:"paintbrush.pointed",Colour:"paintpalette",Keep:"bookmark"};
 let glassT=0;
-function glassItems(){const t=$("tabs");if(t.classList.contains("editBar")){const bs=[...document.querySelectorAll("#toolNav button")];return{bs,pre:"n"}}return{bs:[...t.querySelectorAll(":scope>button")],pre:"t"}}
+/* 2.1: the Story Builder tool bar is the native Liquid Glass bar too (phones and Duo closed; Duo open keeps the web bar).
+   Apple draws the glass and the lens; each symbol plays a system effect when chosen (fx). */
+const STORY_SF={tpl:["square.grid.2x2","bounce"],bg:["photo","bounce"],photo:["star.square.on.square","wiggle"],text:["textformat","bounce"],fx:["sparkles","wiggle"],layers:["square.3.layers.3d","layers"]};
+const vis=e=>!!e&&!e.classList.contains("hidden")&&!e.classList.contains("out")&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getBoundingClientRect().height>0;
+function storyGlass(){const ed=$("storyEd");if(!vis(ed)||WIDE.matches)return null;const d=ed.querySelector(".sDock");if(!d)return null;
+  const tools=d.querySelector(".sDockTools"),edit=d.querySelector(".sDockEdit");
+  if(tools&&!tools.hidden)return{bs:[...tools.querySelectorAll(":scope>button")],pre:"s",dock:d};
+  if(edit&&!edit.hidden)return{bs:[$("stDone"),...edit.querySelectorAll("#toolNav button")].filter(b=>b&&getComputedStyle(b).display!=="none"&&b.getBoundingClientRect().width>0),pre:"e",dock:d};
+  return null}
+function glassItems(){const sg=storyGlass();if(sg)return sg;const t=$("tabs");if(t.classList.contains("editBar")){const bs=[...document.querySelectorAll("#toolNav button")];return{bs,pre:"n"}}return{bs:[...t.querySelectorAll(":scope>button")],pre:"t"}}
 function overlayOpen(){return [...document.querySelectorAll(".onb,.paywall,.modal,.asWrap,.news,#splash,.storyEd")].some(e=>!e.classList.contains("hidden")&&!e.classList.contains("out")&&getComputedStyle(e).display!=="none"&&e.getBoundingClientRect().height>0)}
 function glassBlocked(){if(window.visualViewport&&visualViewport.height<innerHeight*.8)return true;
-  return [...document.querySelectorAll(".onb,.paywall,.modal,.asWrap,.news,#splash,.storyEd")].some(e=>!e.classList.contains("hidden")&&!e.classList.contains("out")&&getComputedStyle(e).display!=="none"&&e.getBoundingClientRect().height>0)}
+  if([...document.querySelectorAll(".onb,.paywall,.modal,.asWrap,.news,#splash,.sWelcome")].some(vis))return true;
+  return vis($("storyEd"))&&!storyGlass()}
 function syncGlass(){if(!GLASS_H)return;clearTimeout(glassT);glassT=setTimeout(syncGlassNow,16)}
 function syncGlassNow(){const t=$("tabs");
   if(!t||glassBlocked()){document.documentElement.classList.remove("ng");try{GLASS_H.postMessage({cmd:"hide"})}catch(e){}syncTopGlass();return}
-  const r=t.getBoundingClientRect(),{bs,pre}=glassItems(),lab=b=>(b.textContent.trim()||b.getAttribute("aria-label")||"").trim();
-  const items=bs.map((b,i)=>({id:pre+i,label:lab(b),icon:SF[lab(b)]||"circle"})),on=bs.findIndex(b=>b.classList.contains("on"));
+  const g=glassItems(),{bs,pre}=g,r=(g.dock||t).getBoundingClientRect(),shown=b=>{const sp=[...b.querySelectorAll("span")].find(x=>getComputedStyle(x).display!=="none");return sp&&sp.textContent.trim()},
+    lab=b=>(shown(b)||b.textContent.trim()||b.getAttribute("aria-label")||"").trim(),sf=b=>g.dock&&STORY_SF[b.dataset.tool]?STORY_SF[b.dataset.tool]:[b.id==="stDone"?"checkmark":SF[lab(b)]||"circle","bounce"];
+  const items=bs.map((b,i)=>({id:pre+i,label:lab(b),icon:sf(b)[0]})),on=bs.findIndex(b=>b.classList.contains("on")),fx=g.dock?Object.fromEntries(bs.map((b,i)=>[pre+i,sf(b)[1]])):{};
   const wide=WIDE.matches;
-  try{GLASS_H.postMessage({cmd:"show",items,selected:on>=0?pre+on:"",frame:{x:r.left,y:r.top,w:r.width,h:r.height,bx:wide?r.left:0,bw:wide?r.width:innerWidth}})}catch(e){}
+  try{GLASS_H.postMessage({cmd:"show",items,fx,selected:on>=0?pre+on:"",frame:{x:r.left,y:r.top,w:r.width,h:r.height,bx:wide?r.left:0,bw:wide?r.width:innerWidth}})}catch(e){}
   syncTopGlass()}
 const TOPMAP={undoBtn:{icon:"arrow.uturn.backward"},helpBtn:{icon:"questionmark"},viewBtn:{icon:"eye"},saveImgBtn:{icon:"arrow.down.to.line",title:"Save",prominent:true,tint:"#F0694F",fg:"#FFFFFF"},bgToggle:{icon:"photo.on.rectangle.angled"}};
 function topButtons(){return Object.keys(TOPMAP).map(id=>{const el=$(id);if(!el||el.classList.contains("hidden")||getComputedStyle(el).display==="none")return null;const r=el.getBoundingClientRect();if(r.width<4)return null;
@@ -2901,7 +2913,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=11").then(()=>add("/story.js?v=59")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=11").then(()=>add("/story.js?v=60")).then(storyFirst)}
 </script>
 </body>
 </html>
