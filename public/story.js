@@ -498,7 +498,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     P("b:xmas",190,760,340,{aspect:"340:560",lock:true}),P("b:coffee3",540,760,340,{aspect:"340:560",lock:true}),P("b:golden",890,760,340,{aspect:"340:560",lock:true}),
     T(D("ts2","Story","Our December",[L("Our December","Sacramento",200,0,0)],{colors:{main:"#FBEFE2",accent:"#FBEFE2"}}),520,1130,1),
     T(D("ts3","Story","Strip text",[L("TWENTY-FOUR DAYS OF","Space Grotesk",38,0,-64,{weight:500,spacing:12}),L("COCOA, LIGHTS AND THE","Space Grotesk",38,0,0,{weight:500,spacing:12}),L("PEOPLE WE LOVE","Space Grotesk",38,0,64,{weight:500,spacing:12})],{colors:{main:"#F6E7D8",accent:"#F6E7D8"}}),680,1500,1)]},
-  /* ---------- New Year (Pro preview; two go free on 2 January) ---------- */
+  /* ---------- New Year (Pro preview; two go free after Christmas) ---------- */
   {id:"ncheers",grp:"ny",name:"Cheers to "+NY_Y,bg:{type:"color",color:"#2A1F1D",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     P("b:party",SW/2,470,SW,{aspect:"1080:940",lock:true}),
     K("partystars",SW/2,SH/2,1,{shadow:false}),
@@ -640,8 +640,8 @@ const nyTplSeason=(n=new Date())=>/[?&](nytpl|advent=all)/.test(location.search)
 const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](xmastpl|advent=all)/.test(location.search)||(m===10&&d>=15)||m===11||(m===0&&d<=6)};
 /* Free: "Build your own" plus 2 templates per collection. Every other template is Pro: try it freely, saving asks for Pro. */
 const FREE_TPL=new Set(["xadvent","xscrap","xbright","sdisc","ssip","fwod","frun","t4","gmorning"]);
-/* New Year: a Pro preview in December; two of them go free on 2 January */
-const NY_FREE=["ncheers","nhappy"],nyFree=()=>{const n=new Date();return n>=new Date(NY_Y,0,2)&&n<new Date(NY_Y,1,1)};
+/* New Year: a Pro preview in December; two of them go free after Christmas (25 Dec) */
+const NY_FREE=["ncheers","nhappy"],nyFree=()=>{const n=new Date();return n>=new Date(NY_Y-1,11,25)&&n<new Date(NY_Y,1,1)};
 const tplPro=id=>!!id&&id!=="welcome"&&(String(id).startsWith("my:")||!FREE_TPL.has(id)&&!(nyFree()&&NY_FREE.includes(id)));
 function storyNeedsPro(){return tplPro(S.tpl)||S.layers.some(L=>L.t==="title"&&L.d&&L.d.pro)}
 let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.grp!=="xmas"||xmasTplSeason())&&(t.grp!=="ny"||nyTplSeason())));
