@@ -51,6 +51,11 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 - Tokens `{year}` and `{dmy}` (16 DEC 2026) are new in ENGINE 3, next to the older live tokens.
 - Prefix ids with `dr-`. Never reuse or rename an id: favourites and saved stories point to it.
 
+## Promo visuals (iPhone Duo mockups)
+- Real device mockups in `promo/mockups` (from Quinten): `duo-unfolded.webp` (inner screen, landscape, transparent hole, ratio 1.421 = the inner screenshot 2853 x 2007), `duo-folded.webp` (outer screen, portrait, ratio 0.687), `duo-open-back.webp` (4096 px, open from the back, white outer screen on the right, ratio 0.688).
+- Always place screenshots with `python3 promo/mockup.py <mockup> <screenshot> <out.png> [scale]`: it finds the screen hole by flood fill, so the screenshot never sits next to the device. Use these mockups for Duo visuals instead of drawing a device.
+- Capture at the screen's ratio: inner screen viewport 951 x 669 (dsf 3), outer screen e.g. 459 x 668 (dsf 3).
+
 ## Fonts
 - Self-hosted in `public/fonts` (Latin subset, .woff) with `@font-face` rules in `fonts.css`, listed in `FONTS` in `index.html` (group `g` = picker tab). Bump `fonts.css?v=` in `index.html` and `sw.js` when it changes.
 - New Google Fonts: `git clone --depth 1 --filter=blob:none --sparse https://github.com/google/fonts` + `git sparse-checkout set ofl/<name>` works here (plain curl doesn't). Make static instances with fontTools (`varLib.instancer`) and subset to woff.
