@@ -981,7 +981,7 @@ function renderPanel(){const p=$s("stPanel"),key=e=>e.className+"|"+(e.id||""),w
   if(p)p.querySelectorAll("*").forEach(e=>{if(e.scrollLeft>0){const k=key(e),a=was.get(k)||[];a.push(e.scrollLeft);was.set(k,a)}});
   renderPanel0();if(!p||!was.size||ST.tool!==tool)return;const seen=new Map();
   p.querySelectorAll("*").forEach(e=>{const k=key(e);if(!was.has(k))return;const i=seen.get(k)||0;seen.set(k,i+1);const v=was.get(k)[i];if(v)e.scrollLeft=v})}
-/* iPhone (not Duo, not iPad): templates scroll sideways in one row; the category label follows the scroll */
+/* iPhone (not Duo, not iPad): templates scroll sideways in one row (the next tile peeks in, so you see there is more); the category label follows the scroll */
 const STRIP=matchMedia("(max-width: 599px) and (max-aspect-ratio: 2/3)"),strip=()=>STRIP.matches&&!wide();
 STRIP.addEventListener&&STRIP.addEventListener("change",()=>{if(ST.open&&ST.tool==="tpl")renderPanel()});
 function tplStrip(p){if(!strip())return;const grs=[...p.children].filter(e=>e.classList.contains("sTplGrp"));if(!grs.length)return;
@@ -991,10 +991,10 @@ function tplStrip(p){if(!strip())return;const grs=[...p.children].filter(e=>e.cl
     else if(n&&n.classList.contains("sOwnRow")){n.className="sTplSet sOwnSet";n.querySelectorAll("button").forEach(b=>b.classList.add("sOwnTile"))}
     else continue;
     n.dataset.gl=g.textContent;row.appendChild(n);g.remove()}
-  const sync=()=>{const x=row.getBoundingClientRect().left+row.clientWidth*.34;let cur=row.firstElementChild;for(const c of row.children)if(c.getBoundingClientRect().left<=x)cur=c;if(cur&&lbl.textContent!==cur.dataset.gl)lbl.textContent=cur.dataset.gl};
+  const sync=()=>{const x=row.getBoundingClientRect().left+row.clientWidth*.34;let cur=row.firstElementChild;for(const c of row.children)if(c.getBoundingClientRect().left<=x)cur=c;if(cur&&lbl.textContent!==cur.dataset.gl)lbl.textContent=cur.dataset.gl;row.classList.toggle("atEnd",row.scrollLeft+row.clientWidth>=row.scrollWidth-4)};
   lbl.textContent=row.firstElementChild?row.firstElementChild.dataset.gl:"";row.addEventListener("scroll",sync,{passive:true})}
 /* iPhone (narrow, floating sheet): the Templates sheet shows one row of three, so more of the story stays visible (drag the grabber up for more) */
-function fitTplPanel(p){p=p||$s("stPanel");if(!p||p.hidden)return;const row=p.querySelector(".sTplRow");if(row&&row.clientWidth>0)row.style.setProperty("--tw",Math.floor((row.clientWidth-26)/3*100)/100+"px");if(ST.sheetH)return;p.style.maxHeight="";if(ST.tool!=="tpl"||wide()||innerWidth>=600)return;const b=p.querySelector(".sTpl");if(!b)return;
+function fitTplPanel(p){p=p||$s("stPanel");if(!p||p.hidden)return;const row=p.querySelector(".sTplRow");if(row&&row.clientWidth>0)row.style.setProperty("--tw",Math.floor((row.clientWidth-36)/3.28*100)/100+"px");if(ST.sheetH)return;p.style.maxHeight="";if(ST.tool!=="tpl"||wide()||innerWidth>=600)return;const b=p.querySelector(".sTpl");if(!b)return;
   const cs=getComputedStyle(p),top=p.getBoundingClientRect().top-p.scrollTop,h=Math.floor(b.getBoundingClientRect().bottom-top+Math.min(parseFloat(cs.paddingBottom)||0,parseFloat(getComputedStyle(b.parentNode).rowGap)||10));if(h>120)p.style.maxHeight=h+"px"}
 addEventListener("resize",()=>{if(ST.open&&ST.tool==="tpl")fitTplPanel()});
 function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
