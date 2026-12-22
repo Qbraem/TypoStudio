@@ -961,7 +961,7 @@ const pickDot=(k,v)=>`<label class="sDot pick" aria-label="Pick any colour"><inp
 function slider(label,name,v,min,max,step,fmt){return`<label class="sSlide"><span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-k="${name}"><output>${fmt(v)}</output></label>`}
 function openSheet(){return["stPanel","stEdit","stLib"].map($s).find(x=>x&&!x.hidden)}
 function placeGrab(){const g=$s("stGrab");if(!g)return;const el=openSheet();if(!el||wide()){g.hidden=true;return}
-  if(ST.sheetH){el.style.height=ST.sheetH+"px";el.style.maxHeight="none"}else{el.style.height="";el.style.maxHeight=""}
+  if(ST.sheetH){el.style.height=ST.sheetH+"px";el.style.maxHeight="none"}else{el.style.height="";el.style.maxHeight="";if(el.id==="stPanel")fitTplPanel(el)}
   g.hidden=false;requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),o=$s("storyEd").getBoundingClientRect();g.style.top=(r.top-o.top)+"px";g.style.left=(r.left-o.left)+"px";g.style.width=r.width+"px"})}
 /* drag the panel by its grabber (or its title row): taller, shorter, or all the way down to close */
 function grabber(){const ed=$s("storyEd");let d=null;
@@ -981,15 +981,19 @@ function renderPanel(){const p=$s("stPanel"),key=e=>e.className+"|"+(e.id||""),w
   if(p)p.querySelectorAll("*").forEach(e=>{if(e.scrollLeft>0){const k=key(e),a=was.get(k)||[];a.push(e.scrollLeft);was.set(k,a)}});
   renderPanel0();if(!p||!was.size||ST.tool!==tool)return;const seen=new Map();
   p.querySelectorAll("*").forEach(e=>{const k=key(e);if(!was.has(k))return;const i=seen.get(k)||0;seen.set(k,i+1);const v=was.get(k)[i];if(v)e.scrollLeft=v})}
+/* iPhone (narrow, floating sheet): the Templates sheet shows one row of three, so more of the story stays visible (drag the grabber up for more) */
+function fitTplPanel(p){p=p||$s("stPanel");if(!p||p.hidden||ST.sheetH)return;p.style.maxHeight="";if(ST.tool!=="tpl"||wide()||innerWidth>=600)return;const b=p.querySelector(".sTpl");if(!b)return;
+  const cs=getComputedStyle(p),top=p.getBoundingClientRect().top-p.scrollTop,h=Math.floor(b.getBoundingClientRect().bottom-top+Math.min(parseFloat(cs.paddingBottom)||0,parseFloat(getComputedStyle(b.parentNode).rowGap)||10));if(h>120)p.style.maxHeight=h+"px"}
+addEventListener("resize",()=>{if(ST.open&&ST.tool==="tpl")fitTplPanel()});
 function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
   const ed=!!ST.editing;if(wide()&&!ed&&!ST.picking&&!ST.tool)ST.tool=ST.lastTool||"bg";$s("stEdit").dataset.g=toolGrp||"";$s("stEdit").hidden=!ed||(!wide()&&!toolGrp);$s("stEdTip").hidden=!ed||wide()||!!toolGrp;$s("stDockEdit").hidden=!ed;document.querySelector("#storyEd .sDockTools").hidden=ed;$s("stLib").hidden=!ST.picking;syncEmpty();
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
-  if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
+  if(!ST.tool){p.hidden=true;return}p.hidden=false;p.style.maxHeight="";let h="";const t=ST.tool,L=selL();
   if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${(nyePromo()?[["ny","New Year\u2019s Eve"],["xmas","Christmas"]]:[["xmas","Christmas"],["ny","New Year"]]).concat([["ski","Wintersport"],["fit","Workout"],["","Everyday"]]).filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
-    p.innerHTML=h;if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
+    p.innerHTML=h;fitTplPanel(p);if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
     const keep=p.scrollTop,back=()=>{if(ST.tool==="tpl"&&Math.abs(p.scrollTop-keep)>2)p.scrollTop=keep};requestAnimationFrame(back);setTimeout(back,120);tplThumbs();return}
   if(t==="bg"){const b=S.bg;h+=`<div class="sHead"><b>Background</b><div class="sChips">${chip("Photo",b.type==="photo",'data-bgt="photo"')}${chip("Colour",b.type==="color",'data-bgt="color"')}${chip("Gradient",b.type==="gradient",'data-bgt="gradient"')}</div></div>`;
     if(b.type==="photo"){const fp=firstPhoto();let th="";
