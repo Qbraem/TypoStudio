@@ -1056,10 +1056,17 @@ function tplStrip(p){if(!strip())return;const grs=[...p.children].filter(e=>e.cl
 function fitTplPanel(p){p=p||$s("stPanel");if(!p||p.hidden)return;const row=p.querySelector(".sTplRow");if(row&&row.clientWidth>0)row.style.setProperty("--tw",Math.floor((row.clientWidth-36)/3.28*100)/100+"px");if(ST.sheetH)return;p.style.maxHeight="";if(ST.tool!=="tpl"||wide()||innerWidth>=600)return;const b=p.querySelector(".sTpl");if(!b)return;
   const cs=getComputedStyle(p),top=p.getBoundingClientRect().top-p.scrollTop,h=Math.floor(b.getBoundingClientRect().bottom-top+Math.min(parseFloat(cs.paddingBottom)||0,parseFloat(getComputedStyle(b.parentNode).rowGap)||10));if(h>120)p.style.maxHeight=h+"px"}
 addEventListener("resize",()=>{if(ST.open&&ST.tool==="tpl")fitTplPanel()});
+/* 2.1 tool bar: a pill slides to the chosen tool (floating dock only) */
+function movePill(){const tools=document.querySelector("#storyEd .sDockTools");if(!tools)return;let pill=tools.querySelector(".sDockPill");
+  if(!pill){pill=document.createElement("i");pill.className="sDockPill";pill.setAttribute("aria-hidden","true");tools.prepend(pill)}
+  const b=tools.querySelector("button.on"),use=!wide();tools.classList.toggle("pill",use);if(!use||!b||tools.hidden){pill.classList.remove("show");return}
+  const first=!pill.classList.contains("show");if(first)pill.style.transition="none";
+  pill.style.width=b.offsetWidth+"px";pill.style.transform=`translateX(${b.offsetLeft}px)`;pill.classList.add("show");if(first){void pill.offsetWidth;pill.style.transition=""}}
+addEventListener("resize",()=>{const pl=document.querySelector("#storyEd .sDockPill");if(pl)pl.classList.remove("show");if(ST.open)movePill()});
 function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return;
   const ed=!!ST.editing;if(wide()&&!ed&&!ST.picking&&!ST.tool)ST.tool=ST.lastTool||"bg";$s("stEdit").dataset.g=toolGrp||"";$s("stEdit").hidden=!ed||(!wide()&&!toolGrp);$s("stEdTip").hidden=!ed||wide()||!!toolGrp;$s("stDockEdit").hidden=!ed;document.querySelector("#storyEd .sDockTools").hidden=ed;$s("stLib").hidden=!ST.picking;syncEmpty();
   if(ed||ST.picking){p.hidden=true;return}
-  document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;if(on&&!b.classList.contains("on")&&b.dataset.tool){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});movePill();
   if(!ST.tool){p.hidden=true;return}p.hidden=false;p.style.maxHeight="";let h="";const t=ST.tool,L=selL();
   if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["val","Valentine's"]].concat(nyePromo()?[["ny","New Year\u2019s Eve"],["xmas","Christmas"]]:[["xmas","Christmas"],["ny","New Year"]],[["ski","Wintersport"],["fit","Workout"],["","Everyday"]]).filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${x.drop?`<i class="sTplNew">New</i>`:""}${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
