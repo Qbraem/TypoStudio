@@ -2816,7 +2816,18 @@ if(GLASS_H){new MutationObserver(syncGlass).observe(document.body,{subtree:true,
   [300,1000,2500,5000].forEach(t=>setTimeout(syncGlass,t))}
 $("bgToggle").addEventListener("click",e=>{e.stopPropagation();hapt();setBgOpen(!$("stage").classList.contains("bgOpen"))});
 /* 2.0: the app always opens in Story Builder (?typo opens Typo Templates, for tests). The first time, Story Builder shows its own guide. */
-function storyFirst(){if(!window.STORY)return;if(/[?&]tplnews/.test(location.search))return tplNewsMaybe();if(/[?&](typo|statsthumbs)\b/.test(location.search))return;STORY.open()}
+function storyFirst(){if(!window.STORY)return;if(/[?&]tplnews/.test(location.search))return tplNewsMaybe();if(/[?&](typo|statsthumbs)\b/.test(location.search))return;STORY.open();nyeNewsMaybe()}
+/* 2.0.1: once after Christmas (25-31 Dec), a New Year's Eve splash that opens the New Year templates */
+function nyePromoOn(){const n=new Date();return /[?&]nyepromo/.test(location.search)||(n.getMonth()===11&&n.getDate()>=25)}
+function nyeNewsMaybe(){if(!nyePromoOn()||!STORY.showNY)return;const key="nye"+(new Date().getFullYear()+1);let seen="";try{seen=localStorage.getItem("typoStudio.nyeNews")||""}catch(e){}
+  if(!onbSeen||seen===key)return;setTimeout(()=>{if(!$("news").classList.contains("hidden")||!$("tnews").classList.contains("hidden"))return;openNyeNews(key)},1500)}
+let tnOrig=null;
+function openNyeNews(key){const card=$("tnews").querySelector(".tnCard"),k=card.querySelector(".nwKicker"),pp=card.querySelector("p"),wh=card.querySelector(".tnWhere"),st=card.querySelector(".tnSteps");
+  tnOrig={k:k.textContent,t:$("tnTitle").innerHTML,p:pp.textContent,go:$("tnGo").textContent};k.textContent="NEW YEAR\u2019S EVE";$("tnTitle").innerHTML="Your New Year\u2019s Eve<br><i>Story</i>, ready";
+  pp.textContent="Posters, glitter and a countdown to midnight. Pick a New Year template, add your party photos and share it before the clock strikes twelve.";wh.style.display=st.style.display="none";$("tnGo").textContent="Show New Year templates";
+  const ids=STORY.tplIds,art=$("tnArt");art.innerHTML="";for(const t of ["ncheers","nposter","nglitter"]){const i=ids.indexOf(t);if(i<0)continue;const im=new Image();im.alt="";art.appendChild(im);STORY.tplShot(i,264).then(u=>{if(u)im.src=u}).catch(()=>{})}
+  $("tnews").dataset.mode="nye";$("tnews").classList.remove("hidden");syncGlass();track("nyenews");try{localStorage.setItem("typoStudio.nyeNews",key)}catch(e){}}
+function restoreTn(){if(!tnOrig)return;const card=$("tnews").querySelector(".tnCard");card.querySelector(".nwKicker").textContent=tnOrig.k;$("tnTitle").innerHTML=tnOrig.t;card.querySelector("p").textContent=tnOrig.p;$("tnGo").textContent=tnOrig.go;card.querySelector(".tnWhere").style.display=card.querySelector(".tnSteps").style.display="";tnOrig=null}
 /* "New" splash for the story templates (2.0): once, never on top of onboarding or the advent splash */
 const TPL_NEWS_KEY="story20";
 function tplNewsMaybe(){if(!window.STORY||!STORY.tplShot||/[?&]statsthumbs/.test(location.search))return;const force=/[?&]tplnews/.test(location.search);let seen="",adv="";try{seen=localStorage.getItem("typoStudio.tplnews")||"";adv=localStorage.getItem("typoStudio.news")||""}catch(e){}
@@ -2826,7 +2837,7 @@ async function openTplNews(){{const lg=$("toStory").querySelector(".lg"),short=l
   const ids=STORY.tplIds,pick=(typeof adventSeason==="function"&&adventSeason())?["xsanta","svint","ssip"]:["gmood","svint","gstudio"];const art=$("tnArt");art.innerHTML="";
   for(const t of pick){const i=ids.indexOf(t);if(i<0)continue;const im=new Image();im.alt="";art.appendChild(im);STORY.tplShot(i,264).then(u=>{if(u)im.src=u}).catch(()=>{})}
   $("tnews").classList.remove("hidden");syncGlass();track("tplnews");try{localStorage.setItem("typoStudio.tplnews",TPL_NEWS_KEY)}catch(e){}}
-function closeTplNews(go){$("tnews").classList.add("hidden");syncGlass();if(go&&window.STORY){storySeen();STORY.open()}}
+function closeTplNews(go){const nye=$("tnews").dataset.mode==="nye";delete $("tnews").dataset.mode;$("tnews").classList.add("hidden");syncGlass();restoreTn();if(go&&window.STORY){storySeen();if(nye&&STORY.showNY)STORY.showNY();else STORY.open()}}
 $("tnGo").onclick=()=>{hapt();closeTplNews(true)};$("tnLater").onclick=$("tnClose").onclick=()=>closeTplNews(false);$("tnews").addEventListener("click",e=>{if(e.target.id==="tnews")closeTplNews(false)});
 /* "New" splash for the advent calendar: once per season, never on top of onboarding */
 const NEWS_KEY="advent26b";
@@ -2870,7 +2881,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=10").then(()=>add("/story.js?v=52")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=10").then(()=>add("/story.js?v=52.1")).then(storyFirst)}
 </script>
 </body>
 </html>

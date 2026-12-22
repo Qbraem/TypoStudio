@@ -500,22 +500,22 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("ts3","Story","Strip text",[L("TWENTY-FOUR DAYS OF","Space Grotesk",38,0,-64,{weight:500,spacing:12}),L("COCOA, LIGHTS AND THE","Space Grotesk",38,0,0,{weight:500,spacing:12}),L("PEOPLE WE LOVE","Space Grotesk",38,0,64,{weight:500,spacing:12})],{colors:{main:"#F6E7D8",accent:"#F6E7D8"}}),680,1500,1)]},
   /* ---------- New Year (Pro preview; two go free on 2 January) ---------- */
   {id:"ncheers",grp:"ny",name:"Cheers to "+NY_Y,bg:{type:"color",color:"#2A1F1D",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
-    P("b:xmas",SW/2,470,SW,{aspect:"1080:940",lock:true}),
+    P("b:party",SW/2,470,SW,{aspect:"1080:940",lock:true}),
     K("partystars",SW/2,SH/2,1,{shadow:false}),
-    P("b:golden",457,1495,422,{aspect:"422:325",lock:true,cam:true}),K("digicam",545,1490,.66,{rot:0,shadow:true,f:{date:`31 12 ${NY_Y-1}  23:59`}}),
+    P("b:party",457,1495,422,{aspect:"422:325",lock:true,cam:true}),K("digicam",545,1490,.66,{rot:0,shadow:true,f:{date:`31 12 ${NY_Y-1}  23:59`}}),
     K("cutword",310,770,.46,{f:{text:"cheers to"},rot:-6,shadow:true}),K("cutword",300,955,.5,{f:{text:String(NY_Y)},rot:-2,shadow:true}),
     K("cutword",735,1030,.56,{f:{text:"new year's eve"},rot:3,shadow:true}),K("cutword",300,1185,.42,{f:{text:"memories"},rot:-5,shadow:true})]},
-  {id:"nposter",grp:"ny",name:"NYE poster",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.32,phy:.8},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+  {id:"nposter",grp:"ny",name:"NYE poster",bg:{type:"photo",photo:"b:party",ph:true,dim:.32,phy:.8},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     T(D("np1","Story","NYE poster",[L("NEW","Archivo Condensed",430,-198,-380,{spacing:-10}),L("YEAR'S","Archivo Condensed",430,0,-10,{spacing:-10}),L("EVE","Archivo Condensed",430,235,360,{spacing:-10})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),SW/2,760,1),
     T(D("np2","Story","NYE date",[L("31.12","Archivo Condensed",132,0,0,{spacing:-4})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),840,470,1),
     T(D("np3","Story","NYE corner",[L("HAPPY","Inter Tight",38,0,-48,{weight:800,spacing:4}),L("NEW YEAR","Inter Tight",38,0,0,{weight:800,spacing:4}),L(String(NY_Y),"Inter Tight",38,0,48,{weight:800,spacing:4})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),860,200,1),
     T(D("np4","Story","NYE footer",[L("OUR PLACE","Inter Tight",28,-330,0,{weight:800,spacing:6}),L("FROM 9 PM","Inter Tight",28,0,0,{weight:800,spacing:6}),L("BRING SPARKLES","Inter Tight",28,310,0,{weight:800,spacing:6})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),SW/2,1840,1)]},
   {id:"nglitter",grp:"ny",name:"Glitter party",bg:{type:"color",color:"#0E0C0D",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     K("glitterdust",SW/2,SH/2,1,{shadow:false}),
-    P("b:xmas",660,460,500,{frame:"border",aspect:"4:5",rot:0,shadow:true}),
-    P("b:golden",330,1000,470,{frame:"border",aspect:"4:5",rot:0,shadow:true}),
+    P("b:party",660,460,500,{frame:"border",aspect:"4:5",rot:0,shadow:true}),
+    P("b:party",330,1000,470,{frame:"border",aspect:"4:5",rot:0,shadow:true}),
     K("glittertorn",SW/2,1780,1.04,{rot:0,shadow:false}),
-    P("b:coffee3",680,1430,500,{frame:"border",aspect:"4:5",rot:0,shadow:true}),K("pearlpin",680,1120,.09,{shadow:true}),
+    P("b:party",680,1430,500,{frame:"border",aspect:"4:5",rot:0,shadow:true}),K("pearlpin",680,1120,.09,{shadow:true}),
     T(D("ng1","Story","Glitter party",[L("PARTY AT","Special Elite",64,0,-40),L("OUR PLACE","Special Elite",64,0,40)],{colors:{main:"#F4F1EC",accent:"#F4F1EC"}}),200,420,1),
     T(D("ng2","Story","Glitter date",[L("DECEMBER 31.","Special Elite",54,0,0)],{colors:{main:"#F4F1EC",accent:"#F4F1EC"}}),210,1370,1)]},
   {id:"nhappy",grp:"ny",name:"Happy New Year",bg:{type:"color",color:"#F3EFE7",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
@@ -523,12 +523,12 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     T(D("nh2","Story","Happy small",[L("HAPPY NEW YEAR","Courier Prime",40,0,0,{weight:700,spacing:4})],{colors:{main:"#C9532E",accent:"#C9532E"}}),380,190,1),
     T(D("nh3","Story","Happy small 2",[L("HAPPY NEW YEAR","Courier Prime",40,0,0,{weight:700,spacing:4})],{colors:{main:"#C9532E",accent:"#C9532E"}}),710,1780,1),
     K("asterisk",110,250,.13,{paper:"#C9532E",rot:8,shadow:false}),K("asterisk",960,1650,.13,{paper:"#C9532E",rot:-6,shadow:false}),
-    P("b:xmas",SW/2,990,470,{frame:"polaroid",aspect:"1:1",rot:-9,shadow:true,rim:"#4A1714"})]},
+    P("b:party",SW/2,990,470,{frame:"polaroid",aspect:"1:1",rot:-9,shadow:true,rim:"#4A1714"})]},
   {id:"ngreen",grp:"ny",name:"Happy "+NY_Y,bg:{type:"color",color:"#2F4A37",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     T(D("ngr1","Story","Happy green",[L("Happy","Newsreader",160,-245,-80,{italic:true}),L(String(NY_Y),"Libre Caslon Display",190,235,-80),L("New Year","Libre Caslon Display",156,0,100)],{colors:{main:"#F4EFE6",accent:"#E2C27A"}}),SW/2,290,1),
-    P("b:xmas",SW/2,880,700,{frame:"polaroid",aspect:"4:3",rot:0,shadow:true}),K("pearlpin",270,555,.07,{paper:"#D8B25A"}),K("pearlpin",810,555,.07,{paper:"#D8B25A"}),
-    P("b:golden",250,1330,330,{frame:"polaroid",aspect:"1:1",rot:-5,shadow:true}),K("pearlpin",250,1140,.06,{paper:"#D8B25A"}),
-    P("b:coffee1",820,1310,330,{frame:"polaroid",aspect:"1:1",rot:5,shadow:true}),K("pearlpin",820,1120,.06,{paper:"#D8B25A"}),
+    P("b:party",SW/2,880,700,{frame:"polaroid",aspect:"4:3",rot:0,shadow:true}),K("pearlpin",270,555,.07,{paper:"#D8B25A"}),K("pearlpin",810,555,.07,{paper:"#D8B25A"}),
+    P("b:party",250,1330,330,{frame:"polaroid",aspect:"1:1",rot:-5,shadow:true}),K("pearlpin",250,1140,.06,{paper:"#D8B25A"}),
+    P("b:party",820,1310,330,{frame:"polaroid",aspect:"1:1",rot:5,shadow:true}),K("pearlpin",820,1120,.06,{paper:"#D8B25A"}),
     K("cardnote",SW/2,1270,.3,{f:{text:"cheers, my friend!"},rot:0}),
     T(D("ngr2","Story","Green wish",[L("Wishing you a bright new year","Inter Tight",42,0,-30,{weight:500}),L("full of joy, love and good days","Inter Tight",42,0,30,{weight:500})],{colors:{main:"#F4EFE6",accent:"#F4EFE6"}}),SW/2,1720,1),
     K("star5",120,120,.045,{paper:"#C7322C"}),K("star5",960,180,.04,{paper:"#D8B25A"}),K("star5",980,1850,.05,{paper:"#D8B25A"}),K("star5",90,1600,.035,{paper:"#C7322C"})]},
@@ -634,6 +634,8 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
 /* Christmas templates are seasonal: shown from 15 November to Epiphany (6 January), back by themselves every year (?xmastpl previews them) */
 /* New Year: shown from 1 December to 31 January; the year is the coming one in Nov/Dec */
 const NY_Y=(n=>n.getMonth()>=10?n.getFullYear()+1:n.getFullYear())(new Date());
+/* 2.0.1: after Christmas (25-31 Dec) New Year's Eve is promoted: its group comes first in Templates */
+const nyePromo=(n=new Date())=>/[?&]nyepromo/.test(location.search)||(n.getMonth()===11&&n.getDate()>=25);
 const nyTplSeason=(n=new Date())=>/[?&](nytpl|advent=all)/.test(location.search)||n.getMonth()===11||n.getMonth()===0;
 const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](xmastpl|advent=all)/.test(location.search)||(m===10&&d>=15)||m===11||(m===0&&d<=6)};
 /* Free: "Build your own" plus 2 templates per collection. Every other template is Pro: try it freely, saving asks for Pro. */
@@ -984,7 +986,7 @@ function renderPanel0(){setTimeout(placeGrab);const p=$s("stPanel");if(!p)return
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   if(!ST.tool){p.hidden=true;return}p.hidden=false;let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["xmas","Christmas"],["ny","New Year"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]].filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${(nyePromo()?[["ny","New Year\u2019s Eve"],["xmas","Christmas"]]:[["xmas","Christmas"],["ny","New Year"]]).concat([["ski","Wintersport"],["fit","Workout"],["","Everyday"]]).filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
     p.innerHTML=h;if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
@@ -1224,7 +1226,8 @@ async function shotTpl(id){await applyTpl(sTpls().findIndex(t=>t.id===id));S.lay
 function shotState(tool,selPhoto){ST.tool=tool||null;if(tool)ST.lastTool=tool;ST.sel=selPhoto?(S.layers.find(L=>L.t==="photo")||{}).id||null:null;renderPanel();show()}
 /* the advent designs can arrive after the template list was built (first launch): rebuild it so "Today's sticker" shows up */
 function refreshTpl(){TPL=null;if(ST.open&&ST.tool==="tpl")renderPanel()}
-window.STORY={refreshTpl,get doc(){return S},redraw(){invalidate();draw()},shotTpl,shotState,igAudit,igExtents,coach:()=>coach(),tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
+async function showNY(){await open();ST.tool="tpl";ST.lastTool="tpl";show();setTimeout(()=>{const p=document.getElementById("stPanel");const g=p&&[...p.querySelectorAll(".sTplGrp")].find(x=>/New Year/.test(x.textContent));if(g)p.scrollTop=g.offsetTop-8},120)}
+window.STORY={refreshTpl,showNY,get doc(){return S},redraw(){invalidate();draw()},shotTpl,shotState,igAudit,igExtents,coach:()=>coach(),tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
   stkPreview(kind,w){const L=newStk(kind);L.id="pv_"+kind;const t=stkBitmap(L,w);return t&&t.c},
   sheet(cat,bg){return ensureFonts(STK_FONTS).then(()=>{const ks=cat?stkOf(cat):STK_ORDER,cols=4,cw=300,c=document.createElement("canvas");c.width=cols*cw;c.height=Math.ceil(ks.length/cols)*cw;const x=c.getContext("2d");x.fillStyle=bg||"#7a5a40";x.fillRect(0,0,c.width,c.height);
     ks.forEach((k,i)=>{const L=newStk(k),d=STK[k],W=200,H=W*d.r,sc=Math.min(1,240/H);x.save();x.translate((i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw/2-10);x.scale(sc,sc);x.rotate((L.rot||0)*Math.PI/180);if(L.shadow){x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=12;x.shadowOffsetY=5}const t=document.createElement("canvas");t.width=W;t.height=H;d.draw(t.getContext("2d"),W,H,L);x.drawImage(t,-W/2,-H/2);x.restore();x.fillStyle="#fff";x.font="14px sans-serif";x.textAlign="center";x.fillText(d.name,(i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw-8)});return c.toDataURL("image/png")})}};
