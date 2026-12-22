@@ -54,7 +54,7 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 ## Promo visuals (iPhone Duo mockups)
 - Real device mockups in `promo/mockups` (from Quinten): `duo-unfolded.webp` (inner screen, landscape, transparent hole, ratio 1.421 = the inner screenshot 2853 x 2007), `duo-folded.webp` (outer screen, portrait, ratio 0.687), `duo-open-back.webp` (4096 px, open from the back, white outer screen on the right, ratio 0.688).
 - Always place screenshots with `python3 promo/mockup.py <mockup> <screenshot> <out.png> [scale]`: it finds the screen hole by flood fill, so the screenshot never sits next to the device. Use these mockups for Duo visuals instead of drawing a device.
-- Capture at the screen's ratio: inner screen viewport 951 x 669 (dsf 3), outer screen e.g. 459 x 668 (dsf 3).
+- Capture at the screen's ratio: inner screen viewport 951 x 669 (dsf 3). `duo-folded` and `duo-open-back` both show the OUTER (small) screen: only put outer-screen captures on them, 459 x 628 (dsf 3) plus a 40 px (x3) dark status band on top, so the camera hole does not cover the Save button.
 
 ## Fonts
 - Self-hosted in `public/fonts` (Latin subset, .woff) with `@font-face` rules in `fonts.css`, listed in `FONTS` in `index.html` (group `g` = picker tab). Bump `fonts.css?v=` in `index.html` and `sw.js` when it changes.

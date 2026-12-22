@@ -26,8 +26,12 @@ def compose(mockup_path, shot_path, scale=1.0):
     out=Image.new('RGBA',m.size,(0,0,0,0));scr=Image.new('RGBA',m.size,(0,0,0,0));scr.paste(s,(x0,y0))
     soft=cv2.GaussianBlur((reg*255).astype(np.uint8),(3,3),0);scr.putalpha(Image.fromarray(soft))
     out.alpha_composite(scr)
-    if name=='duo-open-back':   # white screen: keep the device, drop its white screen pixels
-        mm=np.array(m);mm[...,3]=np.where(reg>0,0,mm[...,3]);m=Image.fromarray(mm)
+    if name=='duo-open-back':   # white screen and white backdrop: drop both, keep the device
+        mm=np.array(m);mm[...,3]=np.where(reg>0,0,mm[...,3])
+        g=mm[...,:3].min(axis=2);wb=(g>238).astype(np.uint8);h,w=wb.shape;msk=np.zeros((h+2,w+2),np.uint8)
+        for pt in ((0,0),(w-1,0),(0,h-1),(w-1,h-1)): cv2.floodFill(wb,msk,pt,2)
+        bgm=cv2.GaussianBlur((wb==2).astype(np.uint8)*255,(5,5),0)
+        mm[...,3]=np.minimum(mm[...,3],255-bgm);m=Image.fromarray(mm)
     out.alpha_composite(m);return out
 if __name__=='__main__':
     sc=float(sys.argv[4]) if len(sys.argv)>4 else 1.0
