@@ -2708,7 +2708,7 @@ function renderPlans(){
 let pwHeroDone=false;
 async function renderPwHero(){
   if(pwHeroDone)return;pwHeroDone=true;
-  const pick=["xm1","cf4","tv1"].map(id=>SEEDS.find(d=>d.id===id)).filter(Boolean);
+  const pick=["wk1","cf4","tv1"].map(id=>SEEDS.find(d=>d.id===id)).filter(Boolean);
   const box=$("pwHero");box.innerHTML="";
   for(let i=0;i<pick.length;i++){const d=pick[i];await ensureFonts(d);
     const c=document.createElement("div");c.className="pwCard c"+i;c.classList.add("card",d.cat==="Holidays"?"xmas":"_");
