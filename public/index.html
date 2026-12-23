@@ -495,7 +495,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .pwReason{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:14px;background:rgba(243,213,138,.12);color:#F3D58A;font-size:13px;font-weight:600}
 .pwBody h2{margin:0;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .pwBrand i{font-family:"Yellowtail",cursive;font-style:normal;font-weight:400;color:var(--accent2);font-size:36px}
-.pwSub{margin:6px 0 18px;color:var(--muted);font-size:15px}
+.pwSub{display:none}
+#pwTitle{margin-bottom:16px}
 .pwFeat{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:12px;text-align:left}
 .pwFeat li{display:flex;gap:12px;align-items:flex-start}
 .pwFeat b{display:block;font-size:15px}.pwFeat small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.35}
@@ -512,10 +513,28 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .plan .pp s{font-size:13px;color:#8f7a68;margin-left:4px}
 .plan .radio{position:absolute;top:14px;right:12px;width:20px;height:20px;border-radius:10px;border:2px solid #6a5444}
 .plan.on .radio{border-color:#E9C46A;background:radial-gradient(circle,#E9C46A 0 5px,transparent 5.5px)}
-/* 2.1: monthly plan, a slim full-width row under yearly and lifetime */
-.plan.planRow{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;min-height:0;padding:12px 44px 12px 14px}
-.plan.planRow .pp b{font-size:17px}.plan.planRow .ps{margin-left:auto}
-.plan.planRow .radio{top:50%;transform:translateY(-50%)}
+/* 2.1 paywall: two highlights, a short checklist and three equal plans (yearly in the middle, with its saving) */
+.pwHi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.pwHi .hi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px 12px;border-radius:18px;background:linear-gradient(160deg,rgba(246,222,156,.16),rgba(201,150,58,.06));border:1px solid rgba(233,196,106,.35)}
+.pwHi .hiIco{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,#F6DE9C,#C9963A);color:#3a2408;margin-bottom:6px}
+.pwHi .hiIco svg{width:19px;height:19px}
+.pwHi b{font-size:17px;line-height:1.2}.pwHi small{font-size:13px;color:#E9C46A;font-weight:600}
+.pwFeat2{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pwFeat2 li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);text-align:center;line-height:1.2}
+.pwFeat2 svg{width:44px;height:44px;padding:11px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#E9C46A}
+.plans.p3{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;align-items:stretch}
+.plans.p3.two{grid-template-columns:1fr 1fr}
+.plans.p3 .plan{align-items:center;text-align:center;gap:1px;padding:20px 6px 12px;min-height:0;border-radius:18px}
+.plans.p3 .plan .pl{font-size:11.5px;letter-spacing:.9px}
+.plans.p3 .plan .pp b{font-size:21px}
+.plans.p3 .plan .pu{font-size:12px;color:var(--muted)}
+.plans.p3 .plan .ps{font-size:11.5px;margin-top:6px}
+.plans.p3 .plan .ps s{color:#8f7a68;margin-right:2px}
+.plans.p3 .plan .pt{margin-top:6px;padding:3px 8px;border-radius:9px;background:rgba(233,196,106,.16);color:#E9C46A;font-size:11px;font-weight:700}
+.plans.p3 .ribbon{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;font-size:10.5px}
+.plans.p3 .plan[data-plan=yearly] .ribbon{background:#F26B50;height:22px;padding:0 10px;font-size:11.5px;top:-11px}
+.plans.p3 .plan[data-plan=yearly]{background:rgba(233,196,106,.06)}
+.pwFreeInfo{display:none}
 .pwCta{width:100%;height:56px;border:0;border-radius:28px;background:linear-gradient(135deg,#F6DE9C,#C9963A);color:#3a2408;font-size:17px;font-weight:800;box-shadow:0 8px 24px rgba(201,150,58,.35)}
 .pwFine{font-size:11.5px;line-height:1.45;color:#9c8877;margin:12px 0 8px}
 .pwLinks{display:flex;justify-content:center;gap:8px;font-size:13px;color:#9c8877;flex-wrap:wrap}
@@ -886,18 +905,20 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
       <div class="pwInfo"><div class="pwReason hidden" id="pwReason"></div>
       <h2 id="pwTitle"><span class="pwBrand">Studio <i>Typo</i></span> <span class="proPill static"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8.5l4.5 3.5L12 5l4.5 7L21 8.5 19 18H5z"/><rect x="5" y="19.2" width="14" height="2" rx="1"/></svg>PRO</span></h2>
       <p class="pwSub">Typography that makes your stories stand out.</p>
-      <ul class="pwFeat">
-        <li><span class="ck"></span><div><b>Every Story template</b><small>40+ templates for Christmas, Wintersport, Workout and every day, saved as one finished story</small></div></li>
-        <li><span class="ck"></span><div><b><span id="pwCount">100+</span> designs</b><small>Every category, including Holidays and every new seasonal collection</small></div></li>
-        <li><span class="ck"></span><div><b>Make every design yours</b><small>Change any text, font and colour – save your own versions</small></div></li>
-        <li><span class="ck"></span><div><b>Premium details</b><small>Travel &amp; holiday icons, print texture and knock-out effects</small></div></li>
-        <li><span class="ck"></span><div><b>Your own templates</b><small>Save any story as a template and reuse your layout in one tap</small></div></li>
-        <li><span class="ck"></span><div><b>Early access to new templates</b><small>New Story templates and designs reach Pro first, with fresh drops every month</small></div></li>
+      <div class="pwHi">
+        <div class="hi"><span class="hiIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor"/></svg></span><b>All <span id="pwCount">260+</span> designs</b><small>unlocked</small></div>
+        <div class="hi"><span class="hiIco"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2.5l1.9 5.2 5.2 1.9-5.2 1.9L10 16.7l-1.9-5.2L2.9 9.6l5.2-1.9z"/><path d="M18 13l.95 2.55L21.5 16.5l-2.55.95L18 20l-.95-2.55L14.5 16.5l2.55-.95z"/></svg></span><b>Early access</b><small>new templates first</small></div>
+      </div>
+      <ul class="pwFeat2">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M9 7h6M9 10.5h4" stroke-linecap="round"/><rect x="9" y="13" width="6" height="5" rx="1"/></svg>Every template</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>Save your own</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l9.5-9.5M13.5 10.5l2-2M17 3v3M15.5 4.5h3M20 8v2M19 9h2"/></svg>Effects</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h4L19.5 8.5a2.1 2.1 0 0 0-3-3L6 16z"/><path d="M14.5 7.5l2 2"/></svg>Edit it all</li>
       </ul></div>
-      <div class="pwBuy"><div class="plans">
-        <button class="plan on" data-plan="yearly"><span class="ribbon" id="pwYearRibbon">BEST VALUE</span><span class="pl">Yearly</span><span class="pp"><b id="pwYearly">€12.99</b> / year</span><span class="ps">7 days free · just <span id="pwPerMonth">€1.08</span> a month</span><span class="radio"></span></button>
-        <button class="plan" data-plan="lifetime"><span class="ribbon deal">LAUNCH PRICE</span><span class="pl">Lifetime</span><span class="pp"><b id="pwLifetime">€24.99</b> once</span><span class="ps">Later <span id="pwRegular">€41.99</span> · pay once, keep Pro forever</span><span class="radio"></span></button>
-        <button class="plan planRow" data-plan="monthly" id="pwMonthlyPlan"><span class="pl">Monthly</span><span class="pp"><b id="pwMonthly">€2.99</b> / month</span><span class="ps">cancel any time</span><span class="radio"></span></button>
+      <div class="pwBuy"><div class="plans p3" id="pwPlans">
+        <button class="plan" data-plan="monthly" id="pwMonthlyPlan"><span class="pl">Monthly</span><span class="pp"><b id="pwMonthly">€2.99</b></span><span class="pu">per month</span><span class="ps">cancel any time</span></button>
+        <button class="plan on" data-plan="yearly"><span class="ribbon" id="pwYearRibbon">SAVE 64%</span><span class="pl">Yearly</span><span class="pp"><b id="pwYearly">€12.99</b></span><span class="pu">per year</span><span class="ps"><s id="pwYearStrike">€35.88</s> <span id="pwPerMonth">€1.08</span>/mo</span><span class="pt" id="pwTrial">7 days free</span></button>
+        <button class="plan" data-plan="lifetime"><span class="ribbon deal">LAUNCH PRICE</span><span class="pl">Lifetime</span><span class="pp"><b id="pwLifetime">€24.99</b></span><span class="pu">pay once</span><span class="ps">later <span id="pwRegular">€41.99</span></span></button>
       </div>
       <button class="pwCta" id="pwCta">Start 7-day free trial</button>
       <p class="pwFine" id="pwFine"></p>
@@ -2602,7 +2623,7 @@ async function initPurchases(){
     NP.Purchases.addCustomerInfoUpdateListener&&NP.Purchases.addCustomerInfoUpdateListener(ci=>applyCustomer(ci));
     const off=await NP.Purchases.getOfferings();const cur=off&&off.current;
     if(cur)for(const pk of cur.availablePackages||[]){
-      if(pk.packageType==="MONTHLY"){rcPackages.monthly=pk;PRO.monthly.price=pk.product.priceString;PRO.monthly.amount=pk.product.price}
+      if(pk.packageType==="MONTHLY"){rcPackages.monthly=pk;PRO.monthly.price=pk.product.priceString;PRO.monthly.amount=pk.product.price;PRO.monthly.currency=pk.product.currencyCode}
       if(pk.packageType==="ANNUAL"){rcPackages.yearly=pk;PRO.yearly.price=pk.product.priceString;PRO.yearly.amount=pk.product.price;
         if(pk.product.pricePerMonthString)PRO.yearly.perMonth=pk.product.pricePerMonthString;
         const intro=pk.product.introPrice;if(intro&&intro.price===0&&intro.periodNumberOfUnits)PRO.yearly.trialDays=intro.periodUnit==="WEEK"?intro.periodNumberOfUnits*7:intro.periodNumberOfUnits}
@@ -2672,7 +2693,9 @@ function renderPlans(){
   document.querySelectorAll(".plan").forEach(p=>p.classList.toggle("on",p.dataset.plan===pwPlan));
   const y=PRO.yearly,m=PRO.monthly;$("pwYearly").textContent=y.price;$("pwPerMonth").textContent=y.perMonth;$("pwLifetime").textContent=PRO.lifetime.price;$("pwRegular").textContent=PRO.lifetime.regular;
   /* monthly shows only when the store has it (web: always, as a preview); yearly then says how much it saves */
-  const hasM=!NATIVE||!!rcPackages.monthly;$("pwMonthlyPlan").classList.toggle("hidden",!hasM);$("pwMonthly").textContent=m.price;
+  const hasM=!NATIVE||!!rcPackages.monthly;$("pwMonthlyPlan").classList.toggle("hidden",!hasM);$("pwPlans").classList.toggle("two",!hasM);$("pwMonthly").textContent=m.price;
+  $("pwYearStrike").classList.toggle("hidden",!hasM);try{$("pwYearStrike").textContent=new Intl.NumberFormat(navigator.language||"en",{style:"currency",currency:m.currency||"EUR"}).format(Math.round(m.amount*12*100)/100)}catch(e){}
+  $("pwTrial").textContent=`${y.trialDays} days free`;
   if(!hasM&&pwPlan==="monthly"){pwPlan="yearly";document.querySelectorAll(".plan").forEach(p=>p.classList.toggle("on",p.dataset.plan===pwPlan))}
   const save=hasM&&m.amount>0&&y.amount>0?Math.round((1-y.amount/(m.amount*12))*100):0;$("pwYearRibbon").textContent=save>=10?`SAVE ${save}%`:"BEST VALUE";
   $("pwCta").textContent=pwPlan==="yearly"?`Start ${y.trialDays}-day free trial`:pwPlan==="monthly"?`Continue – ${m.price} / month`:`Get lifetime – ${PRO.lifetime.price}`;
