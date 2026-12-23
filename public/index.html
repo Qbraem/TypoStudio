@@ -512,6 +512,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .plan .pp s{font-size:13px;color:#8f7a68;margin-left:4px}
 .plan .radio{position:absolute;top:14px;right:12px;width:20px;height:20px;border-radius:10px;border:2px solid #6a5444}
 .plan.on .radio{border-color:#E9C46A;background:radial-gradient(circle,#E9C46A 0 5px,transparent 5.5px)}
+/* 2.1: monthly plan, a slim full-width row under yearly and lifetime */
+.plan.planRow{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;min-height:0;padding:12px 44px 12px 14px}
+.plan.planRow .pp b{font-size:17px}.plan.planRow .ps{margin-left:auto}
+.plan.planRow .radio{top:50%;transform:translateY(-50%)}
 .pwCta{width:100%;height:56px;border:0;border-radius:28px;background:linear-gradient(135deg,#F6DE9C,#C9963A);color:#3a2408;font-size:17px;font-weight:800;box-shadow:0 8px 24px rgba(201,150,58,.35)}
 .pwFine{font-size:11.5px;line-height:1.45;color:#9c8877;margin:12px 0 8px}
 .pwLinks{display:flex;justify-content:center;gap:8px;font-size:13px;color:#9c8877;flex-wrap:wrap}
@@ -891,8 +895,9 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
         <li><span class="ck"></span><div><b>Early access to new templates</b><small>New Story templates and designs reach Pro first, with fresh drops every month</small></div></li>
       </ul></div>
       <div class="pwBuy"><div class="plans">
-        <button class="plan on" data-plan="yearly"><span class="ribbon">BEST VALUE</span><span class="pl">Yearly</span><span class="pp"><b id="pwYearly">€12.99</b> / year</span><span class="ps">7 days free · just <span id="pwPerMonth">€1.08</span> a month</span><span class="radio"></span></button>
+        <button class="plan on" data-plan="yearly"><span class="ribbon" id="pwYearRibbon">BEST VALUE</span><span class="pl">Yearly</span><span class="pp"><b id="pwYearly">€12.99</b> / year</span><span class="ps">7 days free · just <span id="pwPerMonth">€1.08</span> a month</span><span class="radio"></span></button>
         <button class="plan" data-plan="lifetime"><span class="ribbon deal">LAUNCH PRICE</span><span class="pl">Lifetime</span><span class="pp"><b id="pwLifetime">€24.99</b> once</span><span class="ps">Later <span id="pwRegular">€41.99</span> · pay once, keep Pro forever</span><span class="radio"></span></button>
+        <button class="plan planRow" data-plan="monthly" id="pwMonthlyPlan"><span class="pl">Monthly</span><span class="pp"><b id="pwMonthly">€2.99</b> / month</span><span class="ps">cancel any time</span><span class="radio"></span></button>
       </div>
       <button class="pwCta" id="pwCta">Start 7-day free trial</button>
       <p class="pwFine" id="pwFine"></p>
@@ -2597,7 +2602,8 @@ async function initPurchases(){
     NP.Purchases.addCustomerInfoUpdateListener&&NP.Purchases.addCustomerInfoUpdateListener(ci=>applyCustomer(ci));
     const off=await NP.Purchases.getOfferings();const cur=off&&off.current;
     if(cur)for(const pk of cur.availablePackages||[]){
-      if(pk.packageType==="ANNUAL"){rcPackages.yearly=pk;PRO.yearly.price=pk.product.priceString;
+      if(pk.packageType==="MONTHLY"){rcPackages.monthly=pk;PRO.monthly.price=pk.product.priceString;PRO.monthly.amount=pk.product.price}
+      if(pk.packageType==="ANNUAL"){rcPackages.yearly=pk;PRO.yearly.price=pk.product.priceString;PRO.yearly.amount=pk.product.price;
         if(pk.product.pricePerMonthString)PRO.yearly.perMonth=pk.product.pricePerMonthString;
         const intro=pk.product.introPrice;if(intro&&intro.price===0&&intro.periodNumberOfUnits)PRO.yearly.trialDays=intro.periodUnit==="WEEK"?intro.periodNumberOfUnits*7:intro.periodNumberOfUnits}
       if(pk.packageType==="LIFETIME"){rcPackages.lifetime=pk;PRO.lifetime.price=pk.product.priceString;
@@ -2637,7 +2643,7 @@ function initNative(){
    Paywall en PRO-labels blijven zichtbaar. Zet op false voor de App Store-release. */
 const BETA_UNLOCK_ALL=false;
 function canUse(){return BETA_UNLOCK_ALL||isPro()}
-const PRO={yearly:{price:"€12.99",perMonth:"€1.08",trialDays:7},lifetime:{price:"€24.99",regular:"€41.99"}};
+const PRO={yearly:{price:"€12.99",perMonth:"€1.08",trialDays:7,amount:12.99},monthly:{price:"€2.99",amount:2.99},lifetime:{price:"€24.99",regular:"€41.99"}};
 const FREE_PER_CAT=3;
 const FREE_IDS=new Set(NEW_CATS.flatMap(c=>SEEDS.filter(d=>d.cat===c).slice(0,FREE_PER_CAT).map(d=>d.id)));
 SEEDS.forEach(d=>{d.pro=!FREE_IDS.has(d.id)});
@@ -2664,11 +2670,16 @@ function openPaywall(reason){track("paywall");
 function closePaywall(){$("paywall").classList.add("hidden")}
 function renderPlans(){
   document.querySelectorAll(".plan").forEach(p=>p.classList.toggle("on",p.dataset.plan===pwPlan));
-  const y=PRO.yearly;$("pwYearly").textContent=y.price;$("pwPerMonth").textContent=y.perMonth;$("pwLifetime").textContent=PRO.lifetime.price;$("pwRegular").textContent=PRO.lifetime.regular;
-  $("pwCta").textContent=pwPlan==="yearly"?`Start ${y.trialDays}-day free trial`:`Get lifetime – ${PRO.lifetime.price}`;
+  const y=PRO.yearly,m=PRO.monthly;$("pwYearly").textContent=y.price;$("pwPerMonth").textContent=y.perMonth;$("pwLifetime").textContent=PRO.lifetime.price;$("pwRegular").textContent=PRO.lifetime.regular;
+  /* monthly shows only when the store has it (web: always, as a preview); yearly then says how much it saves */
+  const hasM=!NATIVE||!!rcPackages.monthly;$("pwMonthlyPlan").classList.toggle("hidden",!hasM);$("pwMonthly").textContent=m.price;
+  if(!hasM&&pwPlan==="monthly"){pwPlan="yearly";document.querySelectorAll(".plan").forEach(p=>p.classList.toggle("on",p.dataset.plan===pwPlan))}
+  const save=hasM&&m.amount>0&&y.amount>0?Math.round((1-y.amount/(m.amount*12))*100):0;$("pwYearRibbon").textContent=save>=10?`SAVE ${save}%`:"BEST VALUE";
+  $("pwCta").textContent=pwPlan==="yearly"?`Start ${y.trialDays}-day free trial`:pwPlan==="monthly"?`Continue – ${m.price} / month`:`Get lifetime – ${PRO.lifetime.price}`;
   if(!NATIVE){$("pwCta").textContent="Get the app – free on the App Store";$("pwFine").textContent="Pro is sold in the Studio Typo app for iPhone & iPad. Download it for free, then start your 7-day free trial in the app.";return}
   $("pwFine").innerHTML=pwPlan==="yearly"
     ?`${y.trialDays} days free, then ${y.price} per year. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. Payment is charged to your Apple ID account. Manage or cancel any time in Settings › Apple ID › Subscriptions.`
+    :pwPlan==="monthly"?`${m.price} per month. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. Payment is charged to your Apple ID account. Manage or cancel any time in Settings › Apple ID › Subscriptions.`
     :`Launch price: one-time purchase of ${PRO.lifetime.price}. After the launch period the lifetime price will be ${PRO.lifetime.regular}. No subscription – unlocks Pro forever on all devices with your Apple ID.`;
 }
 let pwHeroDone=false;
