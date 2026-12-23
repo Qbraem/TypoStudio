@@ -412,32 +412,32 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"vcard",grp:"val",name:"Lucky to have you",bg:{type:"color",color:"#F3ECDF",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     T(D("vc1","Story","Card corner",[L("A","Gloock",150,0,0),O("heart",62,0,110)],{colors:{main:"#B3141E",accent:"#B3141E"}}),140,330,1),
     Object.assign(T(D("vc1b","Story","Card corner 2",[L("A","Gloock",150,0,0),O("heart",62,0,110)],{colors:{main:"#B3141E",accent:"#B3141E"}}),940,1590,1),{rot:180}),
-    P("b:golden",SW/2,870,660,{frame:"heart",aspect:"10:9",rim:"#B3141E",shadow:true}),
+    P("b:love1",SW/2,870,660,{frame:"heart",aspect:"10:9",rim:"#B3141E",shadow:true}),
     T(D("vc2","Story","Lucky to have you",[L("Lucky to","Yellowtail",150,-50,-75,{rotate:-6}),L("Have You","Yellowtail",165,40,75,{rotate:-6})],{colors:{main:"#B3141E",accent:"#B3141E"}}),SW/2,1380,1)]},
   {id:"vlace",grp:"val",name:"Lace heart",bg:{type:"color",color:"#A8302D",dim:0},fx:{name:"bw",amount:1,grain:true,vig:true},layers:[
     T(D("vl1","Story","Be mine",[L("BE MINE","DM Mono",34,0,0,{spacing:22})],{colors:{main:"#F6F0E6",accent:"#F6F0E6"}}),SW/2,360,1),
-    P("b:sunset",SW/2,900,700,{frame:"heart",aspect:"10:9",rim:"#F6F0E6",shadow:true}),
+    P("b:love2",SW/2,900,700,{frame:"heart",aspect:"10:9",rim:"#F6F0E6",shadow:true}),
     T(D("vl2","Story","Forever yours",[L("forever yours","Great Vibes",130,0,0,{rotate:-4})],{colors:{main:"#F6F0E6",accent:"#F6F0E6"}}),SW/2,1460,1)]},
   {id:"vfall",grp:"val",name:"Falling for you",bg:{type:"color",color:"#A1161F",dim:0},fx:{name:"bw",amount:1,grain:true,vig:false},layers:[
     Object.assign(T(D("vf1","Story","Love script",[L("it's all","Mrs Saint Delafield",170,-300,-740,{rotate:-12}),L("falling","Mrs Saint Delafield",170,-270,-590,{rotate:-12}),L("into place","Mrs Saint Delafield",150,-210,-450,{rotate:-12}),
       L("i think","Mrs Saint Delafield",170,250,450,{rotate:-12}),L("about the","Mrs Saint Delafield",170,230,600,{rotate:-12}),L("love we share","Mrs Saint Delafield",150,170,740,{rotate:-12})],{colors:{main:"#E7A3A3",accent:"#E7A3A3"}}),SW/2,SH/2,1),{igbg:true}),
-    P("b:pier",SW/2,620,690,{frame:"polaroid",aspect:"4:3",rot:-1.5,shadow:true}),K("tape",SW/2,290,.26,{rot:-3,shadow:false}),
-    P("b:golden",SW/2+10,1310,690,{frame:"polaroid",aspect:"4:3",rot:1,shadow:true})]},
+    P("b:love1",SW/2,620,690,{frame:"polaroid",aspect:"4:3",rot:-1.5,shadow:true}),K("tape",SW/2,290,.26,{rot:-3,shadow:false}),
+    P("b:love2",SW/2+10,1310,690,{frame:"polaroid",aspect:"4:3",rot:1,shadow:true})]},
   {id:"vwish",grp:"val",name:"Valentine wishes",bg:{type:"color",color:"#F2EDE4",dim:0},fx:{name:"bw",amount:1,grain:true,vig:false},layers:[
     T(D("vw0","Story","Hearts",[O("heart",95,-390,-40,{rotate:-14}),O("heart",120,370,-60,{rotate:10,style:"outline"})],{colors:{main:"#C21E2B",accent:"#C21E2B"}}),SW/2,330,1),
     T(D("vw1","Story","Wishing you",[L("Wishing you a","Kaushan Script",120,0,-150,{rotate:-4}),L("delightful","Kaushan Script",120,0,-20,{rotate:-4}),L("Valentine's Day!","Kaushan Script",120,0,110,{rotate:-4})],{colors:{main:"#C21E2B",accent:"#C21E2B"}}),SW/2,560,1),
     T(D("vw2","Story","Wish note",[PR("Wishing you a day full of slow mornings, warm hands and the kind of love that makes ordinary days feel golden.","DM Sans",30,0,0,{width:640,lh:1.45}),L("@yourname","DM Mono",24,0,110,{spacing:8})],{colors:{main:"#4A3F3A",accent:"#4A3F3A"}}),SW/2,840,1),
-    K("gridnote",SW/2-20,1330,.8,{rot:-3,shadow:true}),P("b:pier",SW/2+10,1345,660,{frame:"border",aspect:"4:3",rot:-1.5,shadow:true}),K("paperclip",250,1095,.07,{rot:-18})]},
+    K("gridnote",SW/2-20,1330,.8,{rot:-3,shadow:true}),P("b:love2",SW/2+10,1345,660,{frame:"border",aspect:"4:3",rot:-1.5,shadow:true}),K("paperclip",250,1095,.07,{rot:-18})]},
   {id:"vromance",grp:"val",name:"Romancing your life",bg:{type:"color",color:"#4A0D16",dim:0},fx:{name:"bw",amount:1,grain:true,vig:true},layers:[
-    P("b:golden",300,600,350,{frame:"stamp",aspect:"4:5",rot:-4,shadow:true}),P("b:coffee1",320,1000,350,{frame:"stamp",aspect:"4:5",rot:2,shadow:true}),
-    P("b:sunset",290,1400,350,{frame:"stamp",aspect:"4:5",rot:-3,shadow:true}),K("paperclip",330,380,.07,{rot:4}),
+    P("b:love1",300,600,350,{frame:"stamp",aspect:"4:5",rot:-4,shadow:true}),P("b:coffee1",320,1000,350,{frame:"stamp",aspect:"4:5",rot:2,shadow:true}),
+    P("b:love2",290,1400,350,{frame:"stamp",aspect:"4:5",rot:-3,shadow:true}),K("paperclip",330,380,.07,{rot:4}),
     T(D("vr1","Story","Romancing",[L("Romancing","Great Vibes",130,0,-60),L("Your Life","Great Vibes",130,70,65)],{colors:{main:"#F3E6DA",accent:"#F3E6DA"}}),760,560,1),
     T(D("vr2","Story","Little things",[L("find magic in the little things","Instrument Serif",40,0,0,{italic:true})],{colors:{main:"#E3C9BE",accent:"#E3C9BE"}}),760,750,1),
     K("loveletter",770,1330,.52,{rot:-9,f:{text:"yours, always"}})]},
   {id:"vwall",grp:"val",name:"I love you",bg:{type:"color",color:"#EFEBE6",dim:0},fx:{name:"bw",amount:1,grain:true,vig:false},layers:[
     Object.assign(T(D("vy1","Story","I love you wall",[L("i love you","Nanum Brush Script",290,-30,-470,{rotate:-8,bolder:.012}),L("i love you","Nanum Brush Script",290,40,-60,{rotate:-8,bolder:.012}),L("i love you","Nanum Brush Script",290,-30,350,{rotate:-8,bolder:.012}),L("i love you","Nanum Brush Script",290,40,760,{rotate:-8,bolder:.012})],{colors:{main:"#D2232A",accent:"#D2232A"},brush:.85,brushAngle:-8}),SW/2,SH/2,1.05),{igbg:true}),
     T(D("vy2","Story","Happy Valentine's",[L("HAPPY VALENTINE'S DAY","DM Mono",30,0,0,{spacing:18})],{colors:{main:"#D2232A",accent:"#D2232A"}}),SW/2,320,1),
-    P("b:golden",SW/2,950,720,{frame:"polaroid",aspect:"1:1",rot:-3,shadow:true}),
+    P("b:love1",SW/2,950,720,{frame:"polaroid",aspect:"1:1",rot:-3,shadow:true}),
     T(D("vy3","Story","Date",[L("02.14","DM Mono",70,0,0,{spacing:6})],{colors:{main:"#D2232A",accent:"#D2232A"}}),850,1545,1),
     T(D("vy4","Story","Little heart",[O("heart",80,0,0,{rotate:-12})],{colors:{main:"#D2232A",accent:"#D2232A"}}),200,1520,1)]},
   {id:"t4",name:"Four photos",bg:{type:"color",color:"#17110D",dim:0},fx:{name:"brownie",amount:.9,grain:true,vig:false},layers:[
