@@ -412,11 +412,11 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"vcard",grp:"val",name:"Lucky to have you",bg:{type:"color",color:"#F3ECDF",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     T(D("vc1","Story","Card corner",[L("A","Gloock",150,0,0),O("heart",62,0,110)],{colors:{main:"#B3141E",accent:"#B3141E"}}),140,330,1),
     Object.assign(T(D("vc1b","Story","Card corner 2",[L("A","Gloock",150,0,0),O("heart",62,0,110)],{colors:{main:"#B3141E",accent:"#B3141E"}}),940,1590,1),{rot:180}),
-    P("b:love1",SW/2,870,660,{frame:"heart",aspect:"10:9",rim:"#B3141E",shadow:true}),
+    P("b:love1",SW/2,870,660,{frame:"heart",aspect:"10:9",rim:"#B3141E",shadow:true,pz:1.35,px:-.62,py:.42}),
     T(D("vc2","Story","Lucky to have you",[L("Lucky to","Yellowtail",150,-50,-75,{rotate:-6}),L("Have You","Yellowtail",165,40,75,{rotate:-6})],{colors:{main:"#B3141E",accent:"#B3141E"}}),SW/2,1380,1)]},
   {id:"vlace",grp:"val",name:"Lace heart",bg:{type:"color",color:"#A8302D",dim:0},fx:{name:"bw",amount:1,grain:true,vig:true},layers:[
     T(D("vl1","Story","Be mine",[L("BE MINE","DM Mono",34,0,0,{spacing:22})],{colors:{main:"#F6F0E6",accent:"#F6F0E6"}}),SW/2,360,1),
-    P("b:love2",SW/2,900,700,{frame:"heart",aspect:"10:9",rim:"#F6F0E6",shadow:true}),
+    P("b:love2",SW/2,900,700,{frame:"heart",aspect:"10:9",rim:"#F6F0E6",shadow:true,pz:1.3,px:-.17,py:0}),
     T(D("vl2","Story","Forever yours",[L("forever yours","Great Vibes",130,0,0,{rotate:-4})],{colors:{main:"#F6F0E6",accent:"#F6F0E6"}}),SW/2,1460,1)]},
   {id:"vfall",grp:"val",name:"Falling for you",bg:{type:"color",color:"#A1161F",dim:0},fx:{name:"bw",amount:1,grain:true,vig:false},layers:[
     Object.assign(T(D("vf1","Story","Love script",[L("it's all","Mrs Saint Delafield",170,-300,-740,{rotate:-12}),L("falling","Mrs Saint Delafield",170,-270,-590,{rotate:-12}),L("into place","Mrs Saint Delafield",150,-210,-450,{rotate:-12}),
