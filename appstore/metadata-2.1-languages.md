@@ -76,7 +76,7 @@ MADE FOR IPHONE DUO
 Designed for both screens of iPhone Duo, and for iPhone and iPad, with Apple's Liquid Glass design.
 
 STUDIO TYPO PRO
-Start for free with a selection of designs, the full editor, Build your own and two Story templates in every collection. Unlock every design, every Story template, all seasonal collections, premium icons and effects with Studio Typo Pro, save your own templates and get new templates first: yearly (with a 7-day free trial) or once for life.
+Start for free with a selection of designs, the full editor, Build your own and two Story templates in every collection. Unlock every design, every Story template, all seasonal collections, premium icons and effects with Studio Typo Pro, save your own templates and get new templates first: monthly, yearly (with a 7-day free trial) or once for life.
 
 Payment is charged to your Apple ID. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel in Settings > Apple ID > Subscriptions.
 
@@ -157,7 +157,7 @@ MADE FOR IPHONE DUO
 Designed for both screens of iPhone Duo, and for iPhone and iPad, with Apple's Liquid Glass design.
 
 STUDIO TYPO PRO
-Start for free with a selection of designs, the full editor, Build your own and two Story templates in every collection. Unlock every design, every Story template, all seasonal collections, premium icons and effects with Studio Typo Pro, save your own templates and get new templates first: yearly (with a 7-day free trial) or once for life.
+Start for free with a selection of designs, the full editor, Build your own and two Story templates in every collection. Unlock every design, every Story template, all seasonal collections, premium icons and effects with Studio Typo Pro, save your own templates and get new templates first: monthly, yearly (with a 7-day free trial) or once for life.
 
 Payment is charged to your Apple ID. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel in Settings > Apple ID > Subscriptions.
 
@@ -238,7 +238,7 @@ GEMAAKT VOOR IPHONE DUO
 Ontworpen voor beide schermen van de iPhone Duo, en voor iPhone en iPad, met Apple's Liquid Glass-design.
 
 STUDIO TYPO PRO
-Begin gratis met een selectie designs, de volledige editor, Zelf beginnen en twee Story-templates in elke collectie. Ontgrendel elk design, elke Story-template, alle seizoenscollecties, premium iconen en effecten met Studio Typo Pro, bewaar je eigen templates en krijg nieuwe templates als eerste: per jaar (met 7 dagen gratis proberen) of eenmalig voor altijd.
+Begin gratis met een selectie designs, de volledige editor, Zelf beginnen en twee Story-templates in elke collectie. Ontgrendel elk design, elke Story-template, alle seizoenscollecties, premium iconen en effecten met Studio Typo Pro, bewaar je eigen templates en krijg nieuwe templates als eerste: per maand, per jaar (met 7 dagen gratis proberen) of eenmalig voor altijd.
 
 De betaling wordt aangerekend via je Apple ID. Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de lopende periode opzegt. Beheer of annuleer via Instellingen > Apple ID > Abonnementen.
 
@@ -319,7 +319,7 @@ CONÇU POUR L'IPHONE DUO
 Pensé pour les deux écrans de l'iPhone Duo, ainsi que pour l'iPhone et l'iPad, avec le design Liquid Glass d'Apple.
 
 STUDIO TYPO PRO
-Commencez gratuitement avec une sélection de designs, l'éditeur complet, Partir de zéro et deux modèles de Story par collection. Débloquez chaque design, chaque modèle de Story, toutes les collections de saison, les icônes et effets premium avec Studio Typo Pro, enregistrez vos propres modèles et recevez les nouveaux modèles en premier : à l'année (avec 7 jours d'essai gratuit) ou une fois pour toujours.
+Commencez gratuitement avec une sélection de designs, l'éditeur complet, Partir de zéro et deux modèles de Story par collection. Débloquez chaque design, chaque modèle de Story, toutes les collections de saison, les icônes et effets premium avec Studio Typo Pro, enregistrez vos propres modèles et recevez les nouveaux modèles en premier : au mois, à l'année (avec 7 jours d'essai gratuit) ou une fois pour toujours.
 
 Le paiement est débité de votre identifiant Apple. L'abonnement se renouvelle automatiquement, sauf s'il est annulé au moins 24 heures avant la fin de la période en cours. Gérez-le ou annulez-le dans Réglages > identifiant Apple > Abonnements.
 
@@ -400,7 +400,7 @@ GEMACHT FÜR DAS IPHONE DUO
 Gestaltet für beide Bildschirme des iPhone Duo sowie für iPhone und iPad, mit Apples Liquid Glass-Design.
 
 STUDIO TYPO PRO
-Starte kostenlos mit einer Auswahl an Designs, dem vollständigen Editor, Selbst gestalten und zwei Story-Vorlagen in jeder Kollektion. Schalte mit Studio Typo Pro jedes Design, jede Story-Vorlage, alle Saison-Kollektionen, Premium-Icons und Effekte frei, speichere eigene Vorlagen und erhalte neue Vorlagen zuerst: jährlich (mit 7 Tagen gratis testen) oder einmalig für immer.
+Starte kostenlos mit einer Auswahl an Designs, dem vollständigen Editor, Selbst gestalten und zwei Story-Vorlagen in jeder Kollektion. Schalte mit Studio Typo Pro jedes Design, jede Story-Vorlage, alle Saison-Kollektionen, Premium-Icons und Effekte frei, speichere eigene Vorlagen und erhalte neue Vorlagen zuerst: monatlich, jährlich (mit 7 Tagen gratis testen) oder einmalig für immer.
 
 Die Zahlung wird über deine Apple-ID abgerechnet. Das Abo verlängert sich automatisch, wenn es nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums gekündigt wird. Verwalten oder kündigen unter Einstellungen > Apple-ID > Abonnements.
 
