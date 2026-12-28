@@ -333,9 +333,17 @@ const stCache=new Map();const STM=.1; // margin around a sticker canvas (room fo
 function stkBitmap(L,pxW){stkFonts();const def=STK[L.kind];if(!def)return null;if(def.img&&!(def.img.complete&&def.img.naturalWidth)){if(!def.img._w){def.img._w=1;def.img.addEventListener("load",()=>{stCache.clear();draw()})}return null}const key=JSON.stringify([L.kind,L.paper,L.ink,L.f])+"|"+Math.round(pxW);let t=stCache.get(L.id);if(t&&t.key===key)return t;if(ST.gesture&&t)return t;
   const W=Math.max(8,Math.round(pxW)),H=Math.round(W*def.r),m=Math.round(W*STM),c=document.createElement("canvas");c.width=W+2*m;c.height=H+2*m;const x=c.getContext("2d");x.translate(m,m);try{def.draw(x,W,H,L)}catch(e){}
   t={key,c,W,H,m};stCache.set(L.id,t);return t}
-function drawStk(x,L,k){const t=stkBitmap(L,L.w*k);if(!t)return;const f=L.w*k/t.W;if(L.shadow){x.shadowColor="rgba(0,0,0,.14)";x.shadowBlur=14*k;x.shadowOffsetY=3*k}
+/* frosted glass (Travel tips bubbles): blur what is already drawn under the sticker, clipped to its shape, tinted with its paper colour */
+const CAN_FILTER=(()=>{try{const c=document.createElement("canvas").getContext("2d");return c&&"filter" in c}catch(e){return false}})();
+function glassBlur(cv,k){const sc=.25,w=Math.max(2,Math.ceil(cv.width*sc)),h=Math.max(2,Math.ceil(cv.height*sc)),c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");
+  if(CAN_FILTER){const r=Math.max(1,(cv.width/SW)*26*sc);g.filter=`blur(${r}px) saturate(1.5)`;g.drawImage(cv,0,0,w,h);return c}
+  const t=document.createElement("canvas");t.width=Math.max(2,Math.ceil(w/6));t.height=Math.max(2,Math.ceil(h/6));t.getContext("2d").drawImage(cv,0,0,t.width,t.height);g.imageSmoothingQuality="high";g.drawImage(t,0,0,w,h);return c}
+function glassUnder(x,L,k,def){const W=L.w*k,H=W*def.r,cv=x.canvas;if(!cv||!cv.width)return;let b;try{b=glassBlur(cv,k)}catch(e){return}
+  x.save();x.translate(-W/2,-H/2);x.beginPath();try{def.glass(x,W,H,L)}catch(e){}x.restore();
+  x.save();x.clip();x.setTransform(1,0,0,1,0,0);x.drawImage(b,0,0,cv.width,cv.height);x.globalAlpha=.68;x.fillStyle=L.paper||"#FFFFFF";x.fillRect(0,0,cv.width,cv.height);x.restore()}
+function drawStk(x,L,k){const t=stkBitmap(L,L.w*k);if(!t)return;const f=L.w*k/t.W;const gd=STK[L.kind];if(gd&&gd.glass)glassUnder(x,L,k,gd);if(L.shadow){x.shadowColor="rgba(0,0,0,.14)";x.shadowBlur=14*k;x.shadowOffsetY=3*k}
   x.drawImage(t.c,(-t.W/2-t.m)*f,(-t.H/2-t.m)*f,t.c.width*f,t.c.height*f);x.shadowColor="transparent"}
-function stkThumb(kind){const L=newStk(kind),def=STK[kind];if(kind==="postmark")L.ink="#F6E9D7";const W=120,H=Math.round(W*def.r),m=Math.round(W*STM),c=document.createElement("canvas");c.width=W+2*m;c.height=H+2*m;const x=c.getContext("2d");x.translate(m,m);try{def.draw(x,W,H,L)}catch(e){}return c}
+function stkThumb(kind){const L=newStk(kind),def=STK[kind];if(kind==="postmark")L.ink="#F6E9D7";const W=120,H=Math.round(W*def.r),m=Math.round(W*STM),c=document.createElement("canvas");c.width=W+2*m;c.height=H+2*m;const x=c.getContext("2d");x.translate(m,m);if(def.glass){x.save();x.beginPath();try{def.glass(x,W,H,L)}catch(e){}x.fillStyle="rgba(120,120,128,.55)";x.fill();x.restore()}try{def.draw(x,W,H,L)}catch(e){}return c}
 
 /* ---------- story titles: typography only, edited like any other title ---------- */
 function storyTitles(){if(typeof L!=="function"||typeof D!=="function")return[];return[
@@ -668,7 +676,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("emojibubble",SW/2,560,.86,{f:{label:"this week's goals",text:"⛷️ 🏔️ ☕ 🫕 🧘"}})]},
   {id:"tooo",grp:"trip",name:"Vacation mode",bg:{type:"photo",photo:"b:boat",ph:true,dim:.05,blur:22},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     K("alertcard",SW/2,960,.72),
-    P("b:beach",SW/2,999,684,{aspect:"1:1"})]},
+    P("b:beach",SW/2,983,684,{aspect:"684:669",frame:"rounded"})]},
   {id:"tsearch",grp:"trip",name:"Hidden gems",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:tower",ph:true,dim:.22,phy:.4},fx:{name:"warm",amount:.3,grain:true,vig:false},layers:[
     K("searchbar",SW/2,520,.86,{f:{text:"hidden gems in Valencia",s1:"quiet streets in the old town",s2:"day trips from Valencia"}}),
     T(D("tq1","Story","Hidden gems",[L("Go where","DM Sans",130,0,-75,{weight:700,spacing:-3}),L("locals go.","DM Sans",130,0,65,{weight:700,spacing:-3})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:10}),SW/2,860,1),
@@ -690,6 +698,29 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("chatin",470,640,.8,{f:{text:"Can you help us plan\na trip to Italy?"}}),
     K("chatout",610,860,.8,{f:{text:"Already on it.\nSaving the best spots ✨"}}),
     P("b:italy",SW/2,1380,560,{frame:"rounded",aspect:"4:5",rot:-2,shadow:true})]},
+  /* Travel tips, postcard style */
+  {id:"tview",grp:"trip",name:"Photo reel",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:farm",ph:true,dim:.5,blur:8,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:true},layers:[
+    T(D("tv1","Story","This is",[L("THIS IS","Playfair Display",50,0,-95,{weight:400,spacing:8}),L("Valencia","Playfair Display",190,0,40,{weight:400,upper:true})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:10}),SW/2,420,1),
+    K("viewreel",SW/2,1060,.9,{f:{top:"Travel edition",title:"Reels around\nValencia",sub:"7 places to see"}}),
+    ...["valencia","tower","alley","street","beach","umbrellas","boat"].map((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/7;return P("b:"+k,SW/2+Math.cos(a)*350,1060+Math.sin(a)*350,162,{aspect:"1:1",frame:"rounded",rot:a*180/Math.PI+90})}),
+    T(D("tv2","Story","Reel line",[L("SUN, STREETS AND THE SEA","Playfair Display",38,0,0,{weight:400,spacing:4})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:8}),SW/2,1640,1)]},
+  {id:"tpost",grp:"trip",name:"Could be us",bg:{type:"photo",photo:"b:street",ph:true,dim:.12,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:false},layers:[
+    K("postback",810,960,.5,{rot:5}),
+    P("b:alley",450,1080,620,{frame:"stamp",aspect:"3:4",rot:-2,shadow:true}),
+    K("linednote",480,610,.7,{rot:-3,f:{text:"could have been us,\nin the old town"}}),K("paperclip",790,520,.075,{rot:8}),
+    K("wavemark",520,1430,.56,{rot:-6,f:{date:"20 JUL 26"}})]},
+  {id:"tcity",grp:"trip",name:"City card",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:tower",ph:true,dim:.35,blur:4,phy:.5},fx:{name:"warm",amount:.25,grain:true,vig:false},layers:[
+    K("citycard",SW/2,960,.76),
+    P("b:valencia",SW/2,656,722,{aspect:"722:460",frame:"rounded"})]},
+  {id:"tposter",grp:"trip",name:"Poster card",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:farm",ph:true,dim:.1,phy:.5},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    K("postercard",SW/2,960,.84,{f:{title:"Spain",place:"Valencia",t1:"Old streets, long lunches and the sea at the end of every avenue.",t2:"Horchata at the market, a bike for every day and sunsets by the water.",date:"JUL 20 - JUL 25"}}),
+    P("b:tower",SW/2,715,798,{aspect:"798:599"})]},
+  {id:"tweek",grp:"trip",name:"A week in",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:boat",ph:true,dim:0,phy:.75},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    K("spiraltop",SW/2,SW*.5,1,{f:{sub:"your name",title:"How I would\nspend a week\nin Valencia"}})]},
+  {id:"tstamp",grp:"trip",name:"Some places",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:beach",ph:true,dim:.14,phy:.4},fx:{name:"warm",amount:.2,grain:true,vig:false},layers:[
+    T(D("tm1","Story","Travel archive",[L("[ TRAVEL ARCHIVE '26 ]","DM Mono",30,0,0,{spacing:4})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:8}),SW/2,330,1),
+    K("ministamp",SW/2+20,880,.62,{rot:-4,f:{text:"Some places\ndeserve a stamp"}}),K("wavemark",330,690,.5,{rot:-12,f:{date:"20 JUL 26"}}),
+    T(D("tm2","Story","Welcome to",[L("WELCOME TO","DM Mono",30,0,-22,{spacing:3}),L("Valencia, Spain","DM Mono",30,0,22,{spacing:3,upper:true})],{colors:{main:"#211A14",accent:"#211A14"}}),770,1240,1.15)]},
   /* first-run story: shown instead of an empty canvas; not in the templates list */
   {id:"welcome",hidden:true,name:"Welcome",bg:{type:"color",color:"#F1EADC",dim:0},fx:{name:"postcard",amount:.4,grain:true,vig:false},layers:[
     T(D("wl1","Story","Welcome kicker",[L("HOW IT WORKS","DM Sans",34,0,0,{weight:700,spacing:60})],{colors:{main:"#8A6F55",accent:"#8A6F55"}}),SW/2,300,1),
@@ -722,7 +753,7 @@ let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.
 function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
   d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;if(!raw)igFit(d,t.id);return d}
 /* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
-const IGFIT={twhere:[663,1654],tstay:[963,1654],tgoals:[421,699],tooo:[431,1489],tsearch:[288,1685],tcard:[463,1477],tspy:[560,1480],ttips:[541,1681],tchat:[493,1740],vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
+const IGFIT={twhere:[663,1654],tstay:[963,1654],tgoals:[421,699],tooo:[431,1489],tsearch:[288,1685],tcard:[463,1477],tspy:[560,1480],ttips:[541,1681],tchat:[493,1740],tview:[302,1662],tpost:[394,1588],tcity:[377,1543],tposter:[361,1559],tstamp:[310,1284],vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
 function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10;if(y0>=T&&y1<=Bt)return;
   const k=Math.min(1,(Bt-T)/(y1-y0)),c0=(y0+y1)/2,c1=k<1?(T+Bt)/2:Math.min(Bt-(y1-y0)/2,Math.max(T+(y1-y0)/2,c0));
   d.layers.forEach(L=>{if(igSkip(L))return;L.x=SW/2+(L.x-SW/2)*k;L.y=c1+(L.y-c0)*k;if(L.t==="title")L.s*=k;else if(L.w)L.w*=k})}
@@ -1329,7 +1360,7 @@ async function tplShot(i,W=540){const t=sTpls()[i];if(!t)return null;const d=tpl
   const H=Math.round(W*SH/SW),cv=document.createElement("canvas");cv.width=W;cv.height=H;const keep=S;try{S=d;render(cv.getContext("2d"),W,H)}finally{S=keep}invalidate();return cv.toDataURL("image/jpeg",.9)}
 /* Instagram's profile bar (top) and reply bar (bottom) cover the story there: templates keep their design inside IG_T..IG_B.
    Backgrounds are exempt: full-bleed and locked layout photos, overlays, edge textures and pattern text (igbg). */
-const IG_T=250,IG_B=1580,IG_EDGE=new Set(["knitband","ripband","glittertorn"]);
+const IG_T=250,IG_B=1580,IG_EDGE=new Set(["knitband","ripband","glittertorn","spiraltop"]);
 function igSkip(L){if(L.hidden||L.t==="cut"||L.igbg)return true;if(L.t==="stk"&&STK[L.kind]&&(STK[L.kind].overlay||IG_EDGE.has(L.kind)))return true;
   if(L.t==="photo"){const B=photoBox(L);if(L.y-B.H/2<=6||L.y+B.H/2>=SH-6)return true}   // photo bleeding off the top/bottom = background
   if(L.t==="stk"){try{const y=igYs(L);if(y[0]<-4||y[1]>SH+4)return true}catch(e){}}        // tape/garland hanging off the edge

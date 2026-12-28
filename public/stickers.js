@@ -2,7 +2,7 @@
    Every sticker: {name,cat,r (h/w),w (share of story width),paper,ink,f (editable text),big,draw(x,W,H,L)} */
 /* 2.0: only Winter, Urban and Travel & paper were shown; 2.1 adds Love (Valentine). The other packs stay (hidden) so saved stories keep working */
 window.STK_CATS=[["winter","Winter"],["love","Love"],["trip","Travel tips"],["urban","Urban"],["travel","Travel & paper"]];
-window.STK_PACK_FONTS=[["DM Sans",500],["DM Sans",400],["Anton",400],["Playfair Display",400],["Pinyon Script",400],["Nothing You Could Do",400],["DM Mono",400],["Italiana",400],["Instrument Serif",400],["DM Serif Display",400],["Great Vibes",400],["Gochi Hand",400],["Sansita Swashed",800],["Archivo Black",400],["Pacifico",400],["Yellowtail",400],["Satisfy",400],["Kaushan Script",400],["Shrikhand",400],["Fraunces",900],["Young Serif",400],["Rye",400],["Abril Fatface",400],["Bowlby One",400],["Fredoka",700],["Luckiest Guy",400],["Gochi Hand",400],["Sansita Swashed",800],["Sacramento",400],["Lilita One",400],["Anton",400],["Bagel Fat One",400],["Cherry Bomb One",400],["Caveat",700],["Gloock",400]];
+window.STK_PACK_FONTS=[["Abril Fatface",400],["Italiana",400],["Satisfy",400],["Archivo Black",400],["Instrument Serif",400],["DM Sans",500],["DM Sans",400],["Anton",400],["Playfair Display",400],["Pinyon Script",400],["Nothing You Could Do",400],["DM Mono",400],["Italiana",400],["Instrument Serif",400],["DM Serif Display",400],["Great Vibes",400],["Gochi Hand",400],["Sansita Swashed",800],["Archivo Black",400],["Pacifico",400],["Yellowtail",400],["Satisfy",400],["Kaushan Script",400],["Shrikhand",400],["Fraunces",900],["Young Serif",400],["Rye",400],["Abril Fatface",400],["Bowlby One",400],["Fredoka",700],["Luckiest Guy",400],["Gochi Hand",400],["Sansita Swashed",800],["Sacramento",400],["Lilita One",400],["Anton",400],["Bagel Fat One",400],["Cherry Bomb One",400],["Caveat",700],["Gloock",400]];
 window.STK_PACK=function(h){
 const {F,fit,spaced,scallop}=h,PI=Math.PI,E="#FFFFFF";
 const RB=["#E40303","#FF8C00","#FFED00","#008026","#24408E","#732982"];
@@ -939,58 +939,100 @@ Object.assign(P,SKI);
 for(const k in P){const d=P[k];if(d.cat==="outdoor")d.cat="winter";if(d.cat==="pride"||d.cat==="kudos")d.hidden=true;}
 for(const k in P){const d=P[k];if(d.cat==="socials"&&!d.hidden&&!d.clean&&d.paper!==null){const o=d.draw;let seed=[...k].reduce((a,c)=>a+c.charCodeAt(0),1);d.draw=function(x,W,H,L){o.call(this,x,W,H,L);paperFx(x,W,H,seed)}}}
 
-/* ======================= TRAVEL TIPS (2.1): app-style bubbles to share tips. Original drawings, no logos ======================= */
-const DMS=ff(700,"DM Sans"),DMM=ff(500,"DM Sans"),DMR=ff(400,"DM Sans"),ANT=ff(400,"Anton"),EMO=p=>`${p}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-function pinI(x,cx,cy,s,col){x.save();x.fillStyle=col;x.beginPath();x.arc(cx,cy-s*.18,s*.42,PI*.82,PI*.18);x.quadraticCurveTo(cx+s*.12,cy+s*.3,cx,cy+s*.62);x.quadraticCurveTo(cx-s*.12,cy+s*.3,cx-s*.42*Math.cos(PI*.18),cy-s*.18+s*.42*Math.sin(PI*.18));x.closePath();x.fill();
-  x.globalCompositeOperation="destination-out";x.beginPath();x.arc(cx,cy-s*.18,s*.16,0,7);x.fill();x.restore()}
-function calI(x,cx,cy,s,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=s*.1;x.beginPath();RR(x,cx-s*.45,cy-s*.38,s*.9,s*.8,s*.14);x.stroke();x.fillRect(cx-s*.45,cy-s*.38,s*.9,s*.2);
-  for(let i=0;i<3;i++)for(let j=0;j<2;j++){x.fillRect(cx-s*.28+i*s*.22,cy+s*.0+j*s*.18,s*.12,s*.1)}x.restore()}
-function magI(x,cx,cy,s,col){x.save();x.strokeStyle=col;x.lineWidth=s*.13;x.lineCap="round";x.beginPath();x.arc(cx-s*.08,cy-s*.08,s*.3,0,7);x.stroke();x.beginPath();x.moveTo(cx+s*.14,cy+s*.14);x.lineTo(cx+s*.38,cy+s*.38);x.stroke();x.restore()}
-function micI(x,cx,cy,s,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=s*.1;x.lineCap="round";x.beginPath();RR(x,cx-s*.15,cy-s*.45,s*.3,s*.56,s*.15);x.fill();x.beginPath();x.arc(cx,cy-s*.05,s*.3,0,PI);x.stroke();x.beginPath();x.moveTo(cx,cy+s*.25);x.lineTo(cx,cy+s*.42);x.stroke();x.restore()}
-const soft=(x,on)=>{if(on){x.shadowColor="rgba(0,0,0,.16)";x.shadowBlur=x.canvas.width*.03;x.shadowOffsetY=x.canvas.width*.008}else{x.shadowColor="transparent"}};
-/* two-line bubble: small grey label, icon + bold text; the bubble hugs its text and sits in the middle of the sticker */
-function infoBub(x,W,H,L,icon){const u=W/100,lb=String(L.f.label||""),tx=String(L.f.text||""),pad=H*.2,ic=H*.3;
-  let tp=H*.26;x.font=DMS(tp);while(x.measureText(tx).width>W-2*pad-ic*1.3&&tp>4){tp*=.95;x.font=DMS(tp)}const tw=x.measureText(tx).width;x.font=DMM(H*.15);const lw=x.measureText(lb).width;
-  const bw=Math.min(W-2*u,Math.max(lw,ic*1.3+tw)+2*pad),bx=(W-bw)/2;x.save();soft(x,true);x.fillStyle=L.paper;x.beginPath();RR(x,bx,H*.06,bw,H*.86,H*.3);x.fill();x.restore();
-  x.textAlign="left";x.textBaseline="middle";x.fillStyle=mix(L.ink,L.paper,.45);x.font=DMM(H*.15);if(lb)x.fillText(lb,bx+pad,H*.32);
-  icon(x,bx+pad+ic*.42,H*.64,ic,L.ink);x.fillStyle=L.ink;x.font=DMS(tp);x.fillText(tx,bx+pad+ic*1.3,lb?H*.65:H*.5)}
-/* chat bubble that hugs its text, with a tail (left = incoming, right = outgoing) */
-function chatBub(x,W,H,L,side){const ls=String(L.f.text||"").split("\n"),pad=W*.06;let p=W*.075;x.font=DMM(p);const mw=()=>Math.max(...ls.map(t=>x.measureText(t).width));
-  while((mw()>W-2*pad-W*.04||ls.length*p*1.25>H*.8-2*pad)&&p>3){p*=.95;x.font=DMM(p)}const bw=Math.min(W*.96,mw()+2*pad),bh=Math.min(H*.86,ls.length*p*1.25+pad*1.4),bx=side>0?W*.98-bw:W*.02,by=(H-bh)/2,r=Math.min(bh/2,p*1.25);
-  x.save();soft(x,true);x.fillStyle=L.paper;x.beginPath();RR(x,bx,by,bw,bh,r);x.fill();x.beginPath();const tx=side>0?bx+bw-r*.4:bx+r*.4,ty=by+bh;x.moveTo(tx-side*r*.5,ty-r*.6);x.quadraticCurveTo(tx+side*r*.35,ty+r*.05,tx+side*r*.7,ty+r*.12);x.quadraticCurveTo(tx+side*r*.05,ty-r*.05,tx-side*r*.05,ty-r*.6);x.fill();x.restore();
-  x.fillStyle=L.ink;x.textAlign="left";x.textBaseline="middle";ls.forEach((t,i)=>x.fillText(t,bx+pad,by+bh/2+(i-(ls.length-1)/2)*p*1.25))}
+/* ======================= TRAVEL TIPS (2.1): Apple-style bubbles to share tips. Original drawings, no logos =======================
+   Stickers with glass(x,W,H,L) are drawn on a frosted pane: story.js blurs what is under them and tints it with L.paper (see glassUnder).
+   Their draw() paints only the soft shadow (outside the shape), a hairline and the content. */
+const SF=(w)=>p=>`${w} ${p}px -apple-system, "SF Pro Text", "DM Sans", sans-serif`,SFR=SF(400),SFM=SF(500),SFS=SF(600),SFB=SF(700),ANT=ff(400,"Anton"),DMS=ff(700,"DM Sans"),EMO=p=>`${p}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+const BLUE="#0A84FF";
+function capsule(x,X,Y,W,H){RR(x,X,Y,W,H,H/2)}
+// soft shadow that stays outside the shape, plus a light hairline on the edge (the glass itself is painted by story.js)
+function glassEdge(x,W,path){x.save();x.shadowColor="rgba(0,0,0,.2)";x.shadowBlur=W*.045;x.shadowOffsetY=W*.012;x.fillStyle="#000";x.beginPath();path();x.fill();x.restore();
+  x.save();x.globalCompositeOperation="destination-out";x.beginPath();path();x.fill();x.restore();
+  x.save();x.beginPath();path();x.clip();const g=x.createLinearGradient(0,0,0,x.canvas.height);g.addColorStop(0,"rgba(255,255,255,.5)");g.addColorStop(1,"rgba(255,255,255,.12)");x.strokeStyle=g;x.lineWidth=Math.max(1,W*.008);x.beginPath();path();x.stroke();x.restore()}
+function pinIcon(x,cx,cy,d,col){x.save();x.fillStyle="#FF3B30";x.beginPath();x.arc(cx,cy,d/2,0,7);x.fill();const s=d*.5;x.fillStyle="#FFFFFF";x.beginPath();x.arc(cx,cy-s*.18,s*.4,PI*.8,PI*.2);x.quadraticCurveTo(cx+s*.12,cy+s*.28,cx,cy+s*.62);x.quadraticCurveTo(cx-s*.12,cy+s*.28,cx-s*.4*Math.cos(PI*.2),cy-s*.18+s*.4*Math.sin(PI*.2));x.fill();
+  x.fillStyle="#FF3B30";x.beginPath();x.arc(cx,cy-s*.18,s*.15,0,7);x.fill();x.restore()}
+function calIcon(x,cx,cy,d,day){x.save();const s=d*.92,X=cx-s/2,Y=cy-s/2;x.fillStyle="#FFFFFF";x.beginPath();RR(x,X,Y,s,s,s*.24);x.fill();x.save();x.beginPath();RR(x,X,Y,s,s,s*.24);x.clip();x.fillStyle="#FF3B30";x.fillRect(X,Y,s,s*.3);x.restore();
+  x.strokeStyle="rgba(0,0,0,.12)";x.lineWidth=s*.03;x.beginPath();RR(x,X,Y,s,s,s*.24);x.stroke();x.fillStyle="#1C1C1E";x.textAlign="center";x.textBaseline="middle";x.font=SFS(s*.46);x.fillText(day||"",cx,Y+s*.65);x.restore()}
+function magI(x,cx,cy,s,col){x.save();x.strokeStyle=col;x.lineWidth=s*.12;x.lineCap="round";x.beginPath();x.arc(cx-s*.08,cy-s*.08,s*.3,0,7);x.stroke();x.beginPath();x.moveTo(cx+s*.14,cy+s*.14);x.lineTo(cx+s*.36,cy+s*.36);x.stroke();x.restore()}
+function micI(x,cx,cy,s,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=s*.09;x.lineCap="round";x.beginPath();RR(x,cx-s*.14,cy-s*.44,s*.28,s*.52,s*.14);x.fill();x.beginPath();x.arc(cx,cy-s*.06,s*.28,0,PI);x.stroke();x.beginPath();x.moveTo(cx,cy+s*.22);x.lineTo(cx,cy+s*.4);x.stroke();x.restore()}
+/* Maps-style pill: round icon, small grey label, semibold place */
+function pillGeo(x,W,H,L){const h=H*.8,y=H*.1,lb=String(L.f.label||""),tx=String(L.f.text||"");let tp=h*.32;x.font=SFS(tp);const lim=W-h*1.25;while(x.measureText(tx).width>lim&&tp>3){tp*=.95;x.font=SFS(tp)}
+  const tw=x.measureText(tx).width;x.font=SFM(h*.2);const lw=x.measureText(lb).width,bw=Math.min(W,Math.max(tw,lw)+h*1.18),bx=(W-bw)/2;return{h,y,lb,tx,tp,bw,bx}}
+function pillDraw(x,W,H,L,icon){const g=pillGeo(x,W,H,L),cy=g.y+g.h/2;glassEdge(x,W,()=>capsule(x,g.bx,g.y,g.bw,g.h));icon(x,g.bx+g.h*.5,cy,g.h*.62);
+  x.textAlign="left";x.textBaseline="middle";const tx0=g.bx+g.h*.92;if(g.lb){x.font=SFM(g.h*.2);x.fillStyle=mix(L.ink,"#FFFFFF",.45);x.fillText(g.lb,tx0,cy-g.h*.17)}x.font=SFS(g.tp);x.fillStyle=L.ink;x.fillText(g.tx,tx0,g.lb?cy+g.h*.15:cy+g.h*.01)}
+/* iMessage bubble that hugs its text: incoming grey with the tail left, outgoing blue with the tail right */
+function chatGeo(x,W,H,L){const ls=String(L.f.text||"").split("\n"),pad=W*.05;let p=W*.07;x.font=SFR(p);const mw=()=>Math.max(...ls.map(t=>x.measureText(t).width));
+  while((mw()>W*.9-2*pad||ls.length*p*1.24>H*.82-pad*1.2)&&p>3){p*=.96;x.font=SFR(p)}const bw=mw()+2*pad,bh=ls.length*p*1.24+pad*1.15,r=Math.min(bh/2,p*1.05);return{ls,pad,p,bw,bh,r}}
+function chatDraw(x,W,H,L,side){const g=chatGeo(x,W,H,L),bx=side>0?W*.96-g.bw:W*.04,by=(H-g.bh)/2,R=bx+g.bw,B=by+g.bh,r=g.r;x.save();x.fillStyle=L.paper;x.shadowColor="rgba(0,0,0,.12)";x.shadowBlur=W*.025;x.shadowOffsetY=W*.006;x.beginPath();RR(x,bx,by,g.bw,g.bh,r);x.fill();x.shadowColor="transparent";
+  x.beginPath();if(side>0){x.moveTo(R-r*.1,B-r*.95);x.bezierCurveTo(R-r*.05,B-r*.3,R+r*.12,B-r*.05,R+r*.42,B+r*.02);x.bezierCurveTo(R+r*.05,B+r*.1,R-r*.32,B,R-r*.62,B-r*.14)}
+  else{x.moveTo(bx+r*.1,B-r*.95);x.bezierCurveTo(bx+r*.05,B-r*.3,bx-r*.12,B-r*.05,bx-r*.42,B+r*.02);x.bezierCurveTo(bx-r*.05,B+r*.1,bx+r*.32,B,bx+r*.62,B-r*.14)}x.closePath();x.fill();x.restore();
+  x.fillStyle=L.ink;x.font=SFR(g.p);x.textAlign="left";x.textBaseline="middle";g.ls.forEach((t,i)=>x.fillText(t,bx+g.pad,by+g.bh/2+(i-(g.ls.length-1)/2)*g.p*1.24))}
+function emoGeo(x,W,H,L){const em=[...String(L.f.text||"").matchAll(/\S+/g)].map(m=>m[0]);let p=H*.3;x.font=EMO(p);const gap=()=>p*.42,tw=()=>em.reduce((a,e)=>a+x.measureText(e).width,0)+gap()*Math.max(0,em.length-1);
+  while(tw()>W*.84&&p>4){p*=.95;x.font=EMO(p)}const bh=H*.56,bw=tw()+bh*.7,bx=(W-bw)/2,by=H*.38;return{em,p,gap:gap(),bw,bh,bx,by}}
+function searchGeo(x,W,H,L){const u=W/100,h=15*u,rows=[L.f.s1,L.f.s2].filter(t=>String(t||"").trim()),ch=rows.length?rows.length*11*u+3*u:0;return{u,h,rows,top:H*.03,ch,cy:H*.03+h+2.2*u}}
 const TRIP={
-wherebubble:{name:"Where to?",cat:"trip",r:.3,w:.56,paper:"#FFFFFF",ink:"#141414",f:{label:"Where to?",text:"Paris, France"},big:[],rot:0,noShadow:true,clean:true,
-  draw(x,W,H,L){infoBub(x,W,H,L,pinI)}},
-datebubble:{name:"Check-in",cat:"trip",r:.3,w:.62,paper:"#FFFFFF",ink:"#141414",f:{label:"Check-in → Check-out",text:"July 20 → July 25"},big:[],rot:0,noShadow:true,clean:true,
-  draw(x,W,H,L){infoBub(x,W,H,L,calI)}},
-chatin:{name:"Chat bubble",cat:"trip",r:.34,w:.64,paper:"#FFFFFF",ink:"#141414",f:{text:"Where should we go next?"},big:["text"],rot:0,noShadow:true,clean:true,
-  draw(x,W,H,L){chatBub(x,W,H,L,-1)}},
-chatout:{name:"Reply bubble",cat:"trip",r:.34,w:.64,paper:"#F26B50",ink:"#FFFFFF",f:{text:"Already packed."},big:["text"],rot:0,noShadow:true,clean:true,
-  draw(x,W,H,L){chatBub(x,W,H,L,1)}},
+wherebubble:{name:"Where to?",cat:"trip",r:.3,w:.56,paper:"#FFFFFF",ink:"#1C1C1E",f:{label:"Where to?",text:"Paris, France"},big:[],rot:0,noShadow:true,clean:true,
+  glass(x,W,H,L){const g=pillGeo(x,W,H,L);capsule(x,g.bx,g.y,g.bw,g.h)},
+  draw(x,W,H,L){pillDraw(x,W,H,L,pinIcon)}},
+datebubble:{name:"Check-in",cat:"trip",r:.3,w:.62,paper:"#FFFFFF",ink:"#1C1C1E",f:{label:"Check-in → Check-out",text:"July 20 → July 25"},big:[],rot:0,noShadow:true,clean:true,
+  glass(x,W,H,L){const g=pillGeo(x,W,H,L);capsule(x,g.bx,g.y,g.bw,g.h)},
+  draw(x,W,H,L){const day=(String(L.f.text||"").match(/\d{1,2}/)||[""])[0];pillDraw(x,W,H,L,(x2,cx,cy,d)=>calIcon(x2,cx,cy,d,day))}},
+chatin:{name:"Message",cat:"trip",r:.34,w:.64,paper:"#E9E9EB",ink:"#000000",f:{text:"Where should we go next?"},big:["text"],rot:0,noShadow:true,clean:true,
+  draw(x,W,H,L){chatDraw(x,W,H,L,-1)}},
+chatout:{name:"Reply",cat:"trip",r:.34,w:.64,paper:BLUE,ink:"#FFFFFF",f:{text:"Already packed."},big:["text"],rot:0,noShadow:true,clean:true,
+  draw(x,W,H,L){chatDraw(x,W,H,L,1)}},
 emojibubble:{name:"Emoji goals",cat:"trip",r:.3,w:.66,paper:"#FFFFFF",ink:"#FFFFFF",f:{label:"this week's goals",text:"🏔️ ☕ 🥐 🚲 🌅"},big:[],rot:0,noShadow:true,clean:true,
-  draw(x,W,H,L){const em=[...String(L.f.text||"").matchAll(/\S+/g)].map(m=>m[0]);let p=H*.3;x.font=EMO(p);const gap=()=>p*.45,tw=()=>em.reduce((a,e)=>a+x.measureText(e).width,0)+gap()*(em.length-1);
-    while(tw()>W*.82&&p>4){p*=.95;x.font=EMO(p)}const bw=tw()+H*.36,bx=(W-bw)/2,by=H*.38,bh=H*.56;
-    x.font=DMM(H*.13);x.textAlign="left";x.textBaseline="middle";x.fillStyle=L.ink;x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=H*.06;x.fillText(String(L.f.label||""),bx+H*.1,H*.2);x.restore();
-    x.save();soft(x,true);x.fillStyle=L.paper;x.beginPath();RR(x,bx,by,bw,bh,bh/2);x.fill();x.beginPath();x.moveTo(bx+bh*.25,by+bh*.7);x.quadraticCurveTo(bx-bh*.05,by+bh*1.02,bx-bh*.14,by+bh*1.05);x.quadraticCurveTo(bx+bh*.2,by+bh*1.0,bx+bh*.5,by+bh*.86);x.fill();x.restore();
-    x.font=EMO(p);let cx=bx+H*.18;em.forEach(e=>{x.fillText(e,cx,by+bh/2+p*.04);cx+=x.measureText(e).width+gap()})}},
-alertcard:{name:"Alert",cat:"trip",r:1.36,w:.7,paper:"#F4F2EF",ink:"#161616",f:{title:"Vacation mode",text:"Your brain would like to send you\na photo of your next trip.",no:"Decline",yes:"Accept"},big:["text"],rot:0,noShadow:true,clean:true,
-  draw(x,W,H,L){const u=W/100,v=H/100,acc="#2F6FDB";x.save();soft(x,true);x.fillStyle=L.paper;x.beginPath();RR(x,0,0,W,H,7*u);x.fill();x.restore();
-    x.fillStyle=L.ink;T(x,L.f.title,DMS,7*u,W/2,9*u,W*.84);x.fillStyle=mix(L.ink,L.paper,.2);T(x,L.f.text,DMR,4.6*u,W/2,19*u,W*.86,{maxH:11*u,lh:1.2});
-    x.fillStyle="rgba(0,0,0,.08)";x.fillRect(6*u,29*u,88*u,H-29*u-19*u);
-    x.fillStyle="rgba(0,0,0,.14)";x.fillRect(0,H-16*u,W,.35*u);x.fillRect(W/2-.17*u,H-16*u,.35*u,16*u);
-    x.fillStyle=acc;T(x,L.f.no,DMR,5.4*u,W*.25,H-8*u,W*.42);T(x,L.f.yes,DMS,5.4*u,W*.75,H-8*u,W*.42)}},
-searchbar:{name:"Search bar",cat:"trip",r:.5,w:.86,paper:"#FFFFFF",ink:"#141414",f:{text:"hidden gems in Lisbon",s1:"best viewpoints at sunset",s2:"day trips from Lisbon"},big:[],rot:0,noShadow:true,clean:true,
-  draw(x,W,H,L){const u=W/100,h=17*u,sub=mix(L.ink,L.paper,.45),rows=[L.f.s1,L.f.s2].filter(t=>String(t||"").trim());
-    x.save();soft(x,true);x.fillStyle=L.paper;x.beginPath();RR(x,0,H*.04,W,h+(rows.length?rows.length*11*u+4*u:0),h/2>8*u?8*u:h/2);x.fill();x.restore();
-    magI(x,8*u,H*.04+h/2,7*u,sub);micI(x,W-8*u,H*.04+h/2,6*u,sub);x.fillStyle=L.ink;T(x,L.f.text,DMM,5.6*u,15*u,H*.04+h/2,W-31*u,{align:"left"});
-    if(rows.length){x.fillStyle="rgba(0,0,0,.08)";x.fillRect(5*u,H*.04+h,W-10*u,.3*u);rows.forEach((t,i)=>{const y=H*.04+h+4*u+i*11*u+3*u;magI(x,8*u,y,5*u,sub);x.fillStyle=mix(L.ink,L.paper,.25);T(x,t,DMR,4.6*u,15*u,y,W-24*u,{align:"left"})})}}},
+  glass(x,W,H,L){const g=emoGeo(x,W,H,L);capsule(x,g.bx,g.by,g.bw,g.bh)},
+  draw(x,W,H,L){const g=emoGeo(x,W,H,L);x.font=SFS(H*.13);x.textAlign="left";x.textBaseline="middle";x.fillStyle=L.ink;x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=H*.06;x.fillText(String(L.f.label||""),g.bx+g.bh*.3,H*.2);x.restore();
+    glassEdge(x,W,()=>capsule(x,g.bx,g.by,g.bw,g.bh));x.font=EMO(g.p);x.textBaseline="middle";let cx=g.bx+g.bh*.35;g.em.forEach(e=>{x.fillText(e,cx,g.by+g.bh/2+g.p*.04);cx+=x.measureText(e).width+g.gap})}},
+alertcard:{name:"Alert",cat:"trip",r:1.36,w:.7,paper:"#FFFFFF",ink:"#1C1C1E",f:{title:"Vacation mode",text:"Your brain would like to send you\na photo of your next trip.",no:"Decline",yes:"Accept"},big:["text"],rot:0,noShadow:true,clean:true,
+  glass(x,W,H,L){RR(x,0,0,W,H,W*.11)},
+  draw(x,W,H,L){const u=W/100;glassEdge(x,W,()=>RR(x,0,0,W,H,11*u));x.fillStyle=L.ink;T(x,L.f.title,SFS,6.4*u,W/2,10*u,W*.84);x.fillStyle=mix(L.ink,"#FFFFFF",.25);T(x,L.f.text,SFR,4.5*u,W/2,19.5*u,W*.84,{maxH:11*u,lh:1.22});
+    x.fillStyle="rgba(120,120,128,.14)";x.beginPath();RR(x,6*u,29*u,88*u,H-29*u-23*u,5*u);x.fill();
+    const bw=(88*u-3*u)/2,by=H-19*u,bh=12*u;x.fillStyle="rgba(120,120,128,.2)";x.beginPath();capsule(x,6*u,by,bw,bh);x.fill();x.fillStyle=BLUE;x.beginPath();capsule(x,9*u+bw,by,bw,bh);x.fill();
+    x.fillStyle=L.ink;T(x,L.f.no,SFS,4.8*u,6*u+bw/2,by+bh/2,bw*.84);x.fillStyle="#FFFFFF";T(x,L.f.yes,SFS,4.8*u,9*u+bw*1.5,by+bh/2,bw*.84)}},
+searchbar:{name:"Search",cat:"trip",r:.5,w:.86,paper:"#FFFFFF",ink:"#1C1C1E",f:{text:"hidden gems in Lisbon",s1:"best viewpoints at sunset",s2:"day trips from Lisbon"},big:[],rot:0,noShadow:true,clean:true,
+  glass(x,W,H,L){const g=searchGeo(x,W,H,L);capsule(x,0,g.top,W,g.h);if(g.ch)RR(x,0,g.top+g.h+2.2*g.u,W,g.ch,7*g.u)},
+  draw(x,W,H,L){const g=searchGeo(x,W,H,L),u=g.u,sub=mix(L.ink,"#FFFFFF",.5);glassEdge(x,W,()=>{capsule(x,0,g.top,W,g.h);if(g.ch){x.moveTo(W,g.top+g.h+2.2*u);RR(x,0,g.top+g.h+2.2*u,W,g.ch,7*u)}});
+    magI(x,7.5*u,g.top+g.h/2,6.5*u,sub);micI(x,W-7.5*u,g.top+g.h/2,6*u,sub);x.fillStyle=L.ink;T(x,L.f.text,SFM,5.4*u,13.5*u,g.top+g.h/2,W-28*u,{align:"left"});
+    g.rows.forEach((t,i)=>{const y=g.top+g.h+2.2*u+1.5*u+i*11*u+5.5*u;if(i){x.fillStyle="rgba(60,60,67,.18)";x.fillRect(13.5*u,y-5.5*u,W-18*u,.25*u)}magI(x,7.5*u,y,5*u,sub);x.fillStyle=mix(L.ink,"#FFFFFF",.15);T(x,t,SFR,4.6*u,13.5*u,y,W-20*u,{align:"left"})})}},
 tripcard:{name:"Trip card",cat:"trip",r:1.38,w:.62,paper:"#FBFAF7",ink:"#1A1A1A",f:{title:"LISBON",text:"Best time: May or June\nStay: Alfama or Príncipe Real\nTram 28 before 8 am",tag:"TIP",num:"01"},big:["text"],rot:0,noShadow:true,clean:true,
-  draw(x,W,H,L){const u=W/100;x.save();soft(x,true);x.fillStyle=L.paper;x.beginPath();RR(x,0,0,W,H,4*u);x.fill();x.restore();x.fillStyle="rgba(0,0,0,.07)";x.fillRect(5*u,5*u,90*u,72*u);
+  draw(x,W,H,L){const u=W/100;x.save();x.shadowColor="rgba(0,0,0,.18)";x.shadowBlur=W*.04;x.shadowOffsetY=W*.01;x.fillStyle=L.paper;x.beginPath();RR(x,0,0,W,H,4*u);x.fill();x.restore();x.fillStyle="rgba(0,0,0,.07)";x.fillRect(5*u,5*u,90*u,72*u);
     x.fillStyle=L.ink;T(x,String(L.f.title).toUpperCase(),ANT,13*u,6*u,88*u,72*u,{align:"left"});
     const ls=String(L.f.text||"").split("\n");x.font=DMS(3.9*u);let p=3.9*u;while(Math.max(...ls.map(t=>x.measureText(t).width))>66*u&&p>2){p*=.95;x.font=DMS(p)}x.textAlign="left";x.textBaseline="middle";ls.slice(0,5).forEach((t,i)=>x.fillText(t,6*u,99*u+i*p*1.5));
     x.fillStyle=mix(L.ink,L.paper,.45);T(x,L.f.tag,DMS,3.2*u,86*u,108*u,20*u);x.fillStyle=L.ink;T(x,L.f.num,ANT,13*u,86*u,121*u,22*u)}},
 };
+
+/* ---- postcard-style travel cards (2.1): the photo goes in a separate layer on top of the grey window ---- */
+function wrapC(x,txt,font,px,cx,y0,maxW,maxH,lh){let p=px;const go=()=>{x.font=font(p);const out=[];String(txt||"").split("\n").forEach(par=>{let cur="";par.split(" ").forEach(w=>{const t=cur?cur+" "+w:w;if(x.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t});out.push(cur)});return out};
+  let ls=go();while(ls.length*p*lh>maxH&&p>2){p*=.94;ls=go()}x.textBaseline="middle";ls.forEach((t,i)=>x.fillText(t,cx,y0+p*lh*(i+.5)));return p}
+const ITA=ff(400,"Italiana"),SAT=ff(400,"Satisfy"),DMR4=ff(400,"DM Sans"),DMM2=ff(500,"DM Sans");
+Object.assign(TRIP,{
+citycard:{name:"City card",cat:"trip",r:1.42,w:.74,paper:"#F3ECDF",ink:"#141210",f:{title:"Valencia,\nSpain",text:"A city of old streets, long lunches and the sea at the end of every avenue. Rent a bike, follow the old riverbed park and stay out for the sunset."},big:["title","text"],rot:0,noShadow:true,clean:true,
+  draw(x,W,H,L){const u=W/100;x.save();x.shadowColor="rgba(0,0,0,.22)";x.shadowBlur=W*.05;x.shadowOffsetY=W*.012;x.fillStyle=L.paper;x.beginPath();RR(x,0,0,W,H,3*u);x.fill();x.restore();
+    x.fillStyle="rgba(0,0,0,.08)";x.beginPath();RR(x,6*u,6*u,88*u,56*u,2.5*u);x.fill();x.fillStyle=L.ink;T(x,L.f.title,ABR,11*u,W/2,77*u,84*u,{lh:.98,maxH:24*u});
+    x.textAlign="center";x.fillStyle=mix(L.ink,L.paper,.15);wrapC(x,L.f.text,p=>`italic 400 ${p}px "Instrument Serif", serif`,4.6*u,W/2,94*u,80*u,H-100*u,1.22)}},
+postercard:{name:"Poster card",cat:"trip",r:1.32,w:.82,paper:"#F4A81D",ink:"#0F4B3E",f:{title:"SPAIN",place:"VALENCIA",t1:"Old streets, long lunches and the sea at the end of every avenue.",t2:"Horchata at the market, a bike for every day and sunsets by the water.",date:"JUL 20 - JUL 25"},big:[],rot:0,noShadow:true,clean:true,
+  draw(x,W,H,L){const u=W/100,cr="#FFF8EC";x.save();x.shadowColor="rgba(0,0,0,.2)";x.shadowBlur=W*.04;x.shadowOffsetY=W*.01;x.fillStyle=L.paper;x.fillRect(0,0,W,H);x.restore();
+    x.fillStyle="rgba(0,0,0,.1)";x.fillRect(6*u,6*u,88*u,66*u);x.fillStyle=L.ink;T(x,String(L.f.title).toUpperCase(),BLK,17*u,W/2,83*u,88*u);
+    const pl=String(L.f.place||"").toUpperCase();x.fillStyle=cr;x.font=DMS(3.3*u);const rep=[pl,pl,pl,pl].join("  ∘  ");T(x,rep,DMS,3.3*u,W/2,95.5*u,88*u);
+    x.fillStyle=L.ink;x.textAlign="left";wrapC(x,L.f.t1,DMS,2.7*u,6*u,101*u,33*u,22*u,1.25);wrapC(x,L.f.t2,DMS,2.7*u,43*u,101*u,33*u,22*u,1.25);
+    x.save();x.strokeStyle=L.ink;x.fillStyle=L.ink;x.lineWidth=.5*u;const sx=86*u,sy=108*u;for(let i=0;i<9;i++){const a=PI+i*PI/8;x.beginPath();x.moveTo(sx+Math.cos(a)*2.2*u,sy+Math.sin(a)*2.2*u);x.lineTo(sx+Math.cos(a)*5*u,sy+Math.sin(a)*5*u);x.stroke()}
+    x.beginPath();x.arc(sx,sy,1.8*u,PI,0);x.fill();x.beginPath();x.moveTo(sx-8*u,sy+.3*u);x.quadraticCurveTo(sx,sy-1.5*u,sx+8*u,sy+.3*u);x.stroke();x.restore();T(x,L.f.date,DMS,2.4*u,sx,116*u,22*u)}},
+spiraltop:{name:"Notebook page",cat:"trip",r:1,w:1,paper:"#F3F1EC",ink:"#141414",f:{sub:"YOUR NAME",title:"HOW I WOULD\nSPEND A WEEK\nIN VALENCIA"},big:["title"],rot:0,noShadow:true,clean:true,
+  draw(x,W,H,L){const u=W/100,e=H*.84;x.fillStyle=L.paper;x.fillRect(0,0,W,e);x.save();x.globalAlpha=.5;const sc=Math.max(.5,W/420);x.scale(sc,sc);x.fillStyle=x.createPattern(noiseTile(),"repeat");x.fillRect(0,0,W/sc,e/sc);x.restore();x.fillStyle="rgba(0,0,0,.5)";x.fillRect(0,e-.6*u,W,1.2*u);
+    x.fillStyle=mix(L.ink,L.paper,.2);T(x,String(L.f.sub).toUpperCase(),DMS,2.4*u,W/2,30*u,60*u);x.fillStyle=L.ink;T(x,String(L.f.title).toUpperCase(),ITA,14*u,W/2,(34*u+e-13*u)/2,92*u,{lh:.96,maxH:e-47*u});
+    [8,20,32,65,77,89].forEach(px=>{const cx=px*u;x.save();const g=x.createLinearGradient(cx-1.8*u,0,cx+1.8*u,0);g.addColorStop(0,"#6E7378");g.addColorStop(.45,"#F4F6F8");g.addColorStop(1,"#7D8287");
+      x.fillStyle="#2A2A2A";x.beginPath();x.ellipse(cx,e-8.5*u,1.7*u,1.1*u,0,0,7);x.fill();x.strokeStyle=g;x.lineWidth=1.6*u;x.lineCap="round";x.beginPath();x.moveTo(cx,e-8.4*u);x.bezierCurveTo(cx-2.4*u,e-6*u,cx-2.4*u,e+5*u,cx,e+7*u);x.stroke();x.restore()})}},
+viewreel:{name:"Photo reel",cat:"trip",r:1,w:.9,paper:"#EFE9DE",ink:"#1C3A6E",f:{top:"TRAVEL EDITION",title:"Reels around\nValencia",sub:"7 PLACES TO SEE"},big:["title"],rot:0,noShadow:true,clean:true,
+  draw(x,W,H,L){const u=W/100,c=W/2;x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=W*.04;x.shadowOffsetY=W*.012;x.fillStyle=L.paper;x.beginPath();x.arc(c,c,49*u,0,7);x.fill();x.restore();
+    x.save();x.beginPath();x.arc(c,c,49*u,0,7);x.clip();paperFx(x,W,H,9);x.restore();x.strokeStyle="rgba(0,0,0,.08)";x.lineWidth=.4*u;x.beginPath();x.arc(c,c,47.5*u,0,7);x.stroke();
+    for(let i=0;i<7;i++){const a=-PI/2+i*2*PI/7,ax=c+Math.cos(a)*36*u,ay=c+Math.sin(a)*36*u;x.save();x.translate(ax,ay);x.rotate(a+PI/2);x.fillStyle="rgba(0,0,0,.12)";x.beginPath();RR(x,-8.5*u,-8.5*u,17*u,17*u,2*u);x.fill();x.restore();
+      const b=a+PI/7;x.save();x.translate(c+Math.cos(b)*44*u,c+Math.sin(b)*44*u);x.rotate(b+PI/2);x.fillStyle="#1A1A1A";x.fillRect(-2.2*u,-1.1*u,4.4*u,2.2*u);x.restore();
+      x.save();x.fillStyle=mix(L.ink,L.paper,.3);x.font=MONO(2.6*u);x.textAlign="center";x.textBaseline="middle";x.fillText(String(i+1),c+Math.cos(b)*27*u,c+Math.sin(b)*27*u);x.restore()}
+    x.fillStyle=L.ink;x.font=DMS(3*u);arcT(x,String(L.f.top||"").toUpperCase(),c,c,20*u,-PI/2,.5*u,false);arcT(x,String(L.f.sub||"").toUpperCase(),c,c,20*u,PI/2,.5*u,true);
+    x.fillStyle="#1A1714";T(x,L.f.title,SAT,7.5*u,c,c-3*u,30*u,{lh:1.05,maxH:16*u});x.beginPath();x.arc(c,c+9*u,1.8*u,0,7);x.fill()}}
+});
 const SHOW=new Set(window.STK_CATS.map(c=>c[0])),SUMMER=new Set(["takehike","donorth","ooo","retrostripe"]);
 for(const k in P){const d=P[k];if(!SHOW.has(d.cat)||SUMMER.has(k))d.hidden=true}
 for(const k in TRIP)TRIP[k].cat="trip";
