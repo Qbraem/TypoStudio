@@ -708,8 +708,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("envfront",SW/2,1250,.82,{efr:1}),
     Object.assign(T(D("te1","Story","Greetings from",[L("GREETINGS FROM","DM Sans",30,0,-78,{weight:700,spacing:22}),L("Valencia","DM Serif Display",150,0,6,{spacing:3,upper:true}),L("SUMMER  ·  2026","DM Sans",26,0,92,{weight:700,spacing:18})],{colors:{main:"#2B1E14",accent:"#2B1E14"}}),SW/2,1400,1),{et:1})]},
   {id:"tfilmroll",grp:"trip",name:"Film roll",motion:"film",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:false},layers:[
-    K("filmstrip35",2260,960,3.5685,{fs:1}),
-    ...["street","umbrellas","boat","beach","italy","tower","alley"].map((k,i)=>P("b:"+k,688.9+(6-i)*510.3,960,483.4,{aspect:"3:2",fs:i+2})),
+    ...filmSet({X0:433.7,y:960,m:13.4286,keys:["street","umbrellas","boat","beach","italy","tower","alley"].map(k=>"b:"+k),ph:true}),
     K("canister",222,952.5,.3556,{fc:1,f:{side:"MOMENTS",title:"35mm Film",iso:"400"}}),
     Object.assign(T(D("tf1","Story","Moments",[L("moments","Caveat",170,0,0,{weight:700,rotate:-4})],{colors:{main:"#1E1A16",accent:"#1E1A16"}}),SW/2,450,1),{ft:1}),
     Object.assign(T(D("tf2","Story","Shot on film",[L("SHOT ON 35MM  ·  SUMMER '26","DM Mono",28,0,0,{spacing:6})],{colors:{main:"#4A4036",accent:"#4A4036"}}),SW/2,1440,1),{ft:2})]},
@@ -1371,8 +1370,16 @@ MOTION.envelope={dur(){const n=S.layers.filter(L=>L.ep&&!L.hidden).length;return
       if(L.et){const q=(t-tt-(L.et-1)*.25)/.5;if(q<=0)return{px:L.x,py:L.y,al:0};const e=easeO(q);return{px:L.x,py:L.y,dy:24*(1-e),sc:1,al:Math.min(1,q*1.5)}}
       return null}})}};
 /* film: the canister drops in, the strip unrolls and every frame develops, then the words appear */
+/* film strip as 38 mm pieces: a lead piece (inside the cassette), one frame per photo, the tongue; X0 = left of the frame next to the cassette.
+   Photos come first-picked = farthest out, so photo 1 leaves the cassette first. */
+function filmSet(o){const {X0,y,m,keys}=o,n=keys.length,edge=o.edge||"STUDIO TYPO 400",out=[];
+  const seg=(j,ff,fi)=>{const k=newStk("filmframe");Object.assign(k,{x:X0+(j*38+19)*m,y,w:38*m,rot:0,shadow:false,fs:1});k.f=Object.assign(clone(STK.filmframe.f),{edge,ff,fi});return k};
+  out.push(seg(-1,"lead",0));for(let j=0;j<n;j++)out.push(seg(j,"frame",n-1-j));out.push(seg(n,"tongue",0));
+  keys.forEach((key,i)=>{const j=n-1-i;out.push({id:uidS(),t:"photo",key,x:X0+(j*38+19)*m,y,w:36*m,rot:0,frame:"none",aspect:"3:2",shadow:false,cap:"",ph:!!o.ph,fs:i+2})});return out}
+function filmFit(keys){const fr=S.layers.find(L=>L.kind==="filmframe"&&L.fs&&L.f&&L.f.ff==="frame");if(!fr)return;const m=fr.w/38,j0=S.layers.filter(L=>L.kind==="filmframe"&&L.fs&&L.f&&L.f.ff==="frame").length-1-(+fr.f.fi||0),
+    X0=fr.x-(j0*38+19)*m,y=fr.y,edge=fr.f.edge,at=S.layers.findIndex(L=>L.fs);const keep=S.layers.filter(L=>!L.fs);keep.splice(at,0,...filmSet({X0,y,m,keys,edge}));S.layers=keep}
 /* film: a big cassette drops in, the long strip slowly slides out of the light trap so every frame passes by and develops, the words appear; no camera moves */
-MOTION.film={len(){const st=S.layers.find(L=>L.fs===1&&!L.hidden),cn=S.layers.find(L=>L.fc&&!L.hidden);return st&&cn?(st.x+st.w/2)-(cn.x+cn.w*.4)+20:1200},
+MOTION.film={len(){const cn=S.layers.find(L=>L.fc&&!L.hidden),r=Math.max(0,...S.layers.filter(L=>L.fs&&!L.hidden).map(L=>L.x+L.w/2));return cn&&r?r-(cn.x+cn.w*.4)+20:1200},
   T1(){return 1+Math.max(3,this.len()/330)},dur(){return this.T1()+2.1},
   frame(ctx,W,H,t){const back=q=>{q=Math.min(1,Math.max(0,q));const c1=1.2,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)},cl=q=>Math.min(1,Math.max(0,q)),
     cn=S.layers.find(L=>L.fc&&!L.hidden),slot=cn?cn.x+cn.w*.4:222,len=this.len(),T0=1,T1=this.T1(),
@@ -1393,17 +1400,28 @@ function pickFiles(limit){if(nativePick())return new Promise(res=>{const id="m"+
   return new Promise(res=>{const old=$s("stFileIn");if(old)old.remove();const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;i.id="stFileIn";
     i.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";document.body.appendChild(i);
     i.onchange=()=>{const f=[...(i.files||[])].slice(0,limit);i.remove();res(f)};i.addEventListener("cancel",()=>{i.remove();res([])});i.click()})}
-async function motionPick(){const groups=motionGroups(),slots=motionSlots();if(!slots.length)return;const files=await pickFiles(slots.length);if(!files.length)return;snapS();
+/* film roll and viewmaster take 4 to 14 photos and reshape themselves around them */
+const MDYN={film:[4,14],reel:[4,14]};
+function motionDyn(){return MDYN[S.motion]||null}
+function motionList(){if(Array.isArray(S.mPhotos)&&S.mPhotos.length)return S.mPhotos.slice();const out=[];motionSlots().forEach(L=>{if(!out.includes(L.key))out.push(L.key)});return out}
+function motionApply(keys){S.mPhotos=keys.slice();const n=keys.length;
+  if(S.motion==="film")filmFit(keys);
+  else{motionSlots().forEach((L,j)=>{L.grpKey=L.grpKey||L.key;L.key=keys[j%n];L.ph=false;L.px=0;L.py=0;L.pz=1});
+    const reel=S.layers.find(L=>L.kind==="viewreel");if(reel&&reel.f&&/^\d+ places to see$/.test(reel.f.sub||""))reel.f.sub=`${n} places to see`}}
+async function motionPick(){const dyn=motionDyn(),groups=motionGroups(),slots=motionSlots();if(!slots.length)return;const files=await pickFiles(dyn?dyn[1]:slots.length);if(!files.length)return;
+  if(dyn&&files.length<dyn[0]){toast(`Choose at least ${dyn[0]} photos`);return}snapS();
   let keys=[];for(const f of files){try{keys.push(await importFile(f))}catch(e){}}if(!keys.length){toast("Couldn't open that photo");return}
-  const put=(L,key)=>{L.grpKey=L.grpKey||L.key;L.key=key;L.ph=false;L.px=0;L.py=0;L.pz=1};
-  if(keys.length>groups.length)slots.forEach((L,j)=>put(L,keys[j%keys.length]));else groups.forEach((g,i)=>{if(keys[i])g.forEach(L=>put(L,keys[i]))});
+  if(dyn)motionApply(keys);
+  else{const put=(L,key)=>{L.grpKey=L.grpKey||L.key;L.key=key;L.ph=false;L.px=0;L.py=0;L.pz=1};
+    if(keys.length>groups.length)slots.forEach((L,j)=>put(L,keys[j%keys.length]));else groups.forEach((g,i)=>{if(keys[i])g.forEach(L=>put(L,keys[i]))})}
   invalidate();changed();renderPanel();draw();hapt("MEDIUM");setTimeout(()=>{if(motionPlayable()&&!ST.playing)playMotion()},350)}
-function motionPanel(){const groups=motionGroups(),slots=motionSlots(),n=groups.length,max=slots.length;
+function motionPanel(){const dyn=motionDyn(),groups=motionGroups(),slots=motionSlots(),n=dyn?dyn[0]:groups.length,max=dyn?dyn[1]:slots.length,list=dyn?motionList():groups.map(g=>g[0].key);
   return `<div class="sHead"><b>Your photos</b><span class="sSub">${n===max?`Pick ${n} photos`:`Pick ${n} to ${max} photos`} · the template does the rest</span></div>
   <button class="sMotionPick" data-act="mpick">${svg("photo",2)}<span>Choose photos</span></button>
-  <div class="sMotionThumbs">${groups.map((g,i)=>`<button data-mslot="${i}" aria-label="Photo ${i+1}"><img src="${thumbOf(g[0].key)}" alt=""><i>${i+1}</i></button>`).join("")}</div>
+  <div class="sMotionThumbs">${list.map((k,i)=>`<button data-mslot="${i}" aria-label="Photo ${i+1}"><img src="${thumbOf(k)}" alt=""><i>${i+1}</i></button>`).join("")}</div>
   <p class="sHint">Tap a photo to change only that one. Tap a title on your story to change the words.</p>`}
-async function motionReplace(i){const g=motionGroups()[i];if(!g)return;const f=await pickFile();if(!f)return;snapS();let key;try{key=await importFile(f)}catch(e){toast("Couldn't open that photo");return}
+async function motionReplace(i){const g=motionDyn()?[]:motionGroups()[i];if(!g)return;const f=await pickFile();if(!f)return;snapS();let key;try{key=await importFile(f)}catch(e){toast("Couldn't open that photo");return}
+  if(motionDyn()){const list=motionList();if(i>=list.length)return;list[i]=key;motionApply(list);invalidate();changed();renderPanel();draw();return}
   g.forEach(L=>{L.grpKey=L.grpKey||L.key;L.key=key;L.ph=false;L.px=0;L.py=0;L.pz=1});invalidate();changed();renderPanel();draw()}
 function syncMotionEd(){const on=motionPlayable(),r=document.documentElement;if(r.classList.contains("motionEd")===on)return;r.classList.toggle("motionEd",on);
   const b=document.querySelector('#storyEd .sDockTools [data-tool="photo"]');if(b){const ic=b.querySelector("svg");if(ic)ic.outerHTML=svg(on?"photo":"stk");b.querySelectorAll(".lg,.sm").forEach(e=>e.textContent=on?"Photos":"Stickers");b.setAttribute("aria-label",on?"Photos":"Stickers")}
