@@ -478,8 +478,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 @media (max-height:760px){.tnArt{height:168px}.tnArt img{width:84px}.tnArt img:nth-child(3){width:92px}.tnCard h2{font-size:25px;margin-top:4px}.tnCard h2 i{font-size:31px}.tnCard p{font-size:13px;line-height:1.35}.tnWhere{margin:8px 0 0;gap:5px}.tnSteps{margin:10px auto;gap:6px}.tnSteps li{font-size:13px}.tnSteps b{width:26px;height:26px}}
 /* What's New: once after every big update (WHATS_NEW in the script), Apple-style list */
 .wnCard{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.3) 0 1px,transparent 1.6px) 0 0/53px 53px,radial-gradient(120% 70% at 50% 0%,#5A3A28 0%,#2E1E15 55%,#17100B 100%);border-color:rgba(243,213,138,.28)}
-.wnArt{height:230px}
-.wnArt img:nth-child(3){width:138px}
+.wnArt{height:268px;margin-bottom:10px}
+.wnArt img{top:50%}.wnArt img:nth-child(3){width:138px}
+.wnCard .nwKicker{position:relative;z-index:2}
 .wnCard h2{font-size:30px;margin:12px 0 4px}
 .wnMark{display:inline-block;margin-top:2px;font-weight:700;color:#F6ECE0;letter-spacing:-.01em}.wnMark span{font-family:"Yellowtail",cursive;font-weight:400;color:#E9B77C;font-size:1.32em;margin-left:4px}
 .wnList{list-style:none;margin:16px auto 20px;padding:0;max-width:330px;text-align:left;display:grid;gap:16px}
@@ -489,7 +490,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .wnList .ic svg{width:22px;height:22px}
 .wnList b{display:block;font-size:15.5px;line-height:1.25;color:#FFF6E6}
 .wnList span{display:block;margin-top:3px;font-size:13.5px;line-height:1.38;color:rgba(255,246,230,.72)}
-@media (max-height:760px){.wnArt{height:150px}.wnArt img{width:80px}.wnArt img:nth-child(3){width:90px}.wnCard h2{font-size:25px}.wnList{gap:10px;margin:10px auto 14px}.wnList span{font-size:12.5px}}
+@media (max-height:760px){.wnArt{height:160px;margin-bottom:6px}.wnArt img{width:72px}.wnArt img:nth-child(3){width:82px}.wnCard h2{font-size:25px}.wnList{gap:10px;margin:10px auto 14px}.wnList span{font-size:12.5px}}
 .tnSteps{list-style:none;margin:16px auto 16px;padding:0;max-width:310px;text-align:left;display:grid;gap:9px}
 .tnSteps li{display:flex;align-items:center;gap:11px;font-size:14px;line-height:1.3;color:rgba(255,246,230,.9)}
 .tnSteps b{flex:none;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;background:rgba(243,213,138,.18);color:#F3D58A;font-size:13px}.tnSteps b svg{width:16px;height:16px}.tnSteps b.plus{background:#FFF;color:#3A3A3A;box-shadow:0 0 0 3px rgba(170,170,170,.55)}.tnSteps b.aa{font-family:"DM Serif Display",serif;font-weight:400;font-size:15px}
@@ -2939,7 +2940,7 @@ function whatsNewMaybe(){const force=/[?&]whatsnew/.test(location.search);let se
   if(!force&&(!onbSeen||seen===WHATS_NEW.key||/[?&](statsthumbs|typo)\b/.test(location.search)))return false;
   setTimeout(()=>{if(!force&&(!$("news").classList.contains("hidden")||!$("tnews").classList.contains("hidden")))return;openWhatsNew()},1200);return true}
 function openWhatsNew(){const W=WHATS_NEW,tr=window.tr||String;$("wnKicker").textContent=tr(W.kicker);
-  $("wnList").innerHTML=W.items.filter(it=>!it.show||it.show()).slice(0,4).map(it=>`<li><div class="ic">${WN_IC[it.ic]||""}</div><div><b>${tr(it.t)}</b><span>${tr(it.d)}</span></div></li>`).join("");
+  $("wnList").innerHTML=W.items.filter(it=>!it.show||it.show()).slice(0,innerHeight<720?3:4).map(it=>`<li><div class="ic">${WN_IC[it.ic]||""}</div><div><b>${tr(it.t)}</b><span>${tr(it.d)}</span></div></li>`).join("");
   const art=$("wnArt");art.innerHTML="";if(window.STORY&&STORY.tplShot){const ids=STORY.tplIds;for(const t of (typeof W.art==="function"?W.art():W.art)){const i=ids.indexOf(t);if(i<0)continue;const im=new Image();im.alt="";art.appendChild(im);STORY.tplShot(i,264).then(u=>{if(u)im.src=u}).catch(()=>{})}}
   $("wnews").classList.remove("hidden");syncGlass();track("whatsnew");wnSeen()}
 function closeWhatsNew(){$("wnews").classList.add("hidden");syncGlass();nyeNewsMaybe()}
