@@ -700,7 +700,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     P("b:italy",SW/2,1380,560,{frame:"rounded",aspect:"4:5",rot:-2,shadow:true})]},
   {id:"trecap",grp:"trip",name:"Trip recap",motion:"drop",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:kraft",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:true},layers:[
     Object.assign(T(D("tr1","Story","Trip recap",[L("Valencia","Great Vibes",190,0,-30,{rotate:-4}),L("TRIP RECAP  ·  JULY '26","DM Sans",34,0,110,{weight:700,spacing:14})],{colors:{main:"#2B1E14",accent:"#2B1E14"}}),SW/2,350,1),{md:7}),
-    ...[["valencia",310,770,-5,"the city"],["beach",770,750,4,"beach days"],["alley",300,1200,3,"old town"],["umbrellas",780,1180,-4,"umbrella rows"],["tower",320,1630,-3,"market square"],["boat",770,1620,5,"boat trip"]].map(([k,x,y,r,c],i)=>P("b:"+k,x,y,370,{frame:"polaroid",aspect:"1:1",rot:r,shadow:true,cap:c,md:i+1}))]},
+    ...[["valencia",310,770,-5,"the city"],["beach",770,750,4,"beach days"],["alley",300,1200,3,"old town"],["umbrellas",780,1180,-4,"umbrella rows"],["tower",320,1630,-3,"market square"],["boat",770,1620,5,"boat trip"]].map(([k,x,y,r,c],i)=>P("b:"+k,x,y,370,{frame:"polaroid",aspect:"1:1",rot:r,shadow:true,cap:c,md:i+1})).reverse()]},
   /* Travel tips, postcard style */
   {id:"tview",grp:"trip",name:"Photo reel",motion:"reel",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:farm",ph:true,dim:.5,blur:8,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:true},layers:[
     T(D("tv1","Story","This is",[L("THIS IS","Playfair Display",50,0,-95,{weight:400,spacing:8}),L("Valencia","Playfair Display",190,0,40,{weight:400,upper:true})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:10}),SW/2,420,1),
