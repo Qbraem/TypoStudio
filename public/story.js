@@ -804,7 +804,10 @@ async function applyTpl(i){const t=sTpls()[i];if(!t)return;
   const had=(S.layers.length||S.bg.type==="photo")&&!S.tpl;snapS();S=tplDoc(t);ST.sel=null;invalidate();if(!wide())ST.tool=null;
   await Promise.all(tplKeys(S).map(k=>ensureImg(k).catch(()=>{})).concat([ensureFonts(STK_FONTS).catch(()=>{}),stkImgs()]));await Promise.all(S.layers.filter(x=>x.t==="title").map(x=>ensureFonts(x.d).catch(()=>{})));
   changed();renderPanel();if(had)toast("Template added · tap ↶ to get your story back");
-  const b=$s("stSlot");if(b){b.classList.remove("nudge");void b.offsetWidth;b.classList.add("nudge")}}
+  const b=$s("stSlot");if(b){b.classList.remove("nudge");void b.offsetWidth;b.classList.add("nudge")}
+  /* a template that moves plays once right away, so you see it's an animation (and where the play button is) */
+  if(motionPlayable()){setTimeout(()=>{if(ST.open&&!ST.playing&&S.tpl===t.id)playMotion()},450);let k=0;try{k=+localStorage.getItem("typoStudio.motionTip")||0}catch(e){}
+    if(k<2){try{localStorage.setItem("typoStudio.motionTip",String(k+1))}catch(e){}setTimeout(()=>toast("This template moves · tap ▶ to play it again, save it as a video"),900)}}}
 const TPL_PREV=new Map();
 async function tplThumbs(){const els=[...document.querySelectorAll("#stPanel canvas[data-tplth]")];
   for(const c of els){const i=+c.dataset.tplth,t=sTpls()[i];if(!t)continue;
@@ -1142,7 +1145,7 @@ function renderPanel0(){setTimeout(()=>{placeGrab();if(typeof syncGlass==="funct
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;if(on&&!b.classList.contains("on")&&b.dataset.tool){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});movePill();
   if(!ST.tool){p.hidden=true;return}p.hidden=false;p.style.maxHeight="";let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["val","Valentine's"]].concat(nyePromo()?[["ny","New Year\u2019s Eve"],["xmas","Christmas"]]:[["xmas","Christmas"],["ny","New Year"]],[["trip","Travel tips"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]]).filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${x.drop?`<i class="sTplNew">New</i>`:""}${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["val","Valentine's"]].concat(nyePromo()?[["ny","New Year\u2019s Eve"],["xmas","Christmas"]]:[["xmas","Christmas"],["ny","New Year"]],[["trip","Travel tips"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]]).filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${x.drop?`<i class="sTplNew">New</i>`:""}${x.motion?`<i class="sTplMove" aria-label="Animated">${svg("play",2)}</i>`:""}${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
     p.innerHTML=h;tplStrip(p);fitTplPanel(p);if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
