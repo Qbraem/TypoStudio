@@ -701,7 +701,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"trecap",grp:"trip",name:"Trip recap",motion:"drop",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:kraft",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:true},layers:[
     Object.assign(T(D("tr1","Story","Trip recap",[L("Valencia","Great Vibes",190,0,-30,{rotate:-4}),L("TRIP RECAP  ·  JULY '26","DM Sans",34,0,110,{weight:700,spacing:14})],{colors:{main:"#2B1E14",accent:"#2B1E14"}}),SW/2,350,1),{md:7}),
     ...[["valencia",310,770,-5,"the city"],["beach",770,750,4,"beach days"],["alley",300,1200,3,"old town"],["umbrellas",780,1180,-4,"umbrella rows"],["tower",320,1630,-3,"market square"],["boat",770,1620,5,"boat trip"]].map(([k,x,y,r,c],i)=>P("b:"+k,x,y,370,{frame:"polaroid",aspect:"1:1",rot:r,shadow:true,cap:c,md:i+1})).reverse()]},
-  {id:"tenvelope",grp:"trip",name:"Open me",motion:"envelope",place:{name:"Valencia",region:"Spain"},bg:{type:"color",color:"#E7E1D7",dim:0},fx:{name:"warm",amount:.2,grain:true,vig:false},layers:[
+  {id:"tenvelope",hidden:!/[?&]envtpl/.test(location.search),grp:"trip",name:"Open me",motion:"envelope",place:{name:"Valencia",region:"Spain"},bg:{type:"color",color:"#E7E1D7",dim:0},fx:{name:"warm",amount:.2,grain:true,vig:false},layers:[
     Object.assign(T(D("te0","Story","Open me",[L("postcards from my summer","Caveat",86,0,0,{weight:700})],{colors:{main:"#4A3626",accent:"#4A3626"}}),SW/2,430,1),{et:3}),
     K("envback",SW/2,1250,.82,{eb:1}),K("envflap",SW/2,754,.82,{ef:1}),
     ...[["valencia",360,770,-10],["tower",540,740,2],["beach",720,780,11]].map(([k,x,y,r],i)=>P("b:"+k,x,y,330,{frame:"polaroid",aspect:"4:5",rot:r,shadow:true,ep:i+1})),
