@@ -2106,7 +2106,7 @@ $("photoIn").closest("label").addEventListener("click",e=>{if(!nativePickH())ret
 function showCoach(){try{if(localStorage.getItem("typoStudio.coach"))return}catch(e){}$("coach").classList.remove("hidden");$("coach").style.opacity=1;clearTimeout(showCoach._t);showCoach._t=setTimeout(hideCoach,6000)}
 function hideCoach(){const c=$("coach");if(c.classList.contains("hidden"))return;c.style.opacity=0;setTimeout(()=>c.classList.add("hidden"),400);try{localStorage.setItem("typoStudio.coach","1")}catch(e){}}
 
-const PHOTO_CREDIT={sunset:"myx100vi",xmas:"myx100vi",pool:"myx100vi",golden:"myx100vi",agave:"myx100vi",pier:"max.on.the.moveee"};
+const PHOTO_CREDIT={valencia:"myx100vi",beach:"myx100vi",boat:"myx100vi",umbrellas:"myx100vi",street:"myx100vi",italy:"myx100vi",arch:"myx100vi",tower:"myx100vi",farm:"myx100vi",alley:"myx100vi",sunset:"myx100vi",xmas:"myx100vi",pool:"myx100vi",golden:"myx100vi",agave:"myx100vi",pier:"max.on.the.moveee"};
 function setCredit(photo){const h=PHOTO_CREDIT[photo];$("credit").classList.toggle("hidden",!h);if(h){$("credit").href=`https://www.instagram.com/${h}/`;$("creditName").textContent="© "+h}}
 function setPhoto(photo){const b=document.querySelector(`#bgRow [data-photo="${photo}"]`);if(b)b.click()}
 let igOn=false;try{igOn=localStorage.getItem("typoStudio.ig")==="1"}catch(e){}
@@ -2947,7 +2947,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=11").then(()=>add("/story.js?v=61")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=12").then(()=>add("/story.js?v=62")).then(storyFirst)}
 </script>
 </body>
 </html>

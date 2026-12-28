@@ -45,7 +45,7 @@ const IC={
 const svg=(k,w=1.9)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const uidS=()=>Math.random().toString(36).slice(2,9);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const BUNDLED=["golden","sunset","pier","pool","agave","peaks","piste","skisign","ghost","xmas","paper","kraft","redpaper","greenpaper","tartan","canvas","shade","scriptblue"];
+const BUNDLED=["golden","sunset","valencia","beach","boat","umbrellas","street","pier","pool","agave","peaks","piste","skisign","ghost","xmas","paper","kraft","redpaper","greenpaper","tartan","canvas","shade","scriptblue"];
 const GRADS=[["#3B2416","#F26B50"],["#1C1714","#E9B77C"],["#F6E9D7","#E9B77C"],["#7FC8E8","#F6E9D7"],["#111111","#3B2416"],["#D9473A","#F6B26B"],["#A8B89A","#F6E9D7"],["#2A2E45","#C98A4B"],["#2A1C14","#E4B27B"]];
 const COLORS=["#120D0A","#3B2416","#F6E9D7","#FFFFFF","#E9B77C","#F26B50","#D9473A","#7FC8E8","#A8B89A","#111111"];
 const FRAMES=[["none","None"],["rounded","Rounded"],["border","Border"],["polaroid","Polaroid"],["film","Film"],["stamp","Stamp"],["oval","Oval"],["heart","Heart"],["torn","Torn"],["color","Colour"]];
@@ -656,6 +656,40 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"frest",grp:"fit",name:"Rest day",bg:{type:"photo",photo:"b:golden",ph:true,dim:.12,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:false},layers:[
     T(D("ft8","Story","Rest day",[L("rest","Yellowtail",320,0,-50,{rotate:-6}),L("DAY","DM Sans",64,0,150,{spacing:70,weight:700})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:12}),SW/2,SH/2,1),
     K("pill",SW/2,1700,.5,{f:{text:"recovery mode"}})]},
+  /* ---- Travel tips (grp "trip", 2.1): app-style bubbles to share where you go and what you'd tell a friend ---- */
+  {id:"twhere",grp:"trip",name:"Where to?",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:valencia",ph:true,dim:.04,phy:.55},fx:{name:"warm",amount:.3,grain:true,vig:false},layers:[
+    K("wherebubble",SW/2,760,.6,{f:{label:"Where to?",text:"Valencia, Spain"}}),
+    T(D("tw1","Story","Save this trip",[L("SAVE THIS FOR YOUR NEXT TRIP","DM Sans",30,0,0,{weight:700,spacing:14})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:10}),SW/2,1640,1)]},
+  {id:"tstay",grp:"trip",name:"Check-in",place:{name:"Marrakech",region:"Morocco"},bg:{type:"photo",photo:"b:arch",ph:true,dim:.04,phy:.6},fx:{name:"warm",amount:.25,grain:true,vig:false},layers:[
+    K("wherebubble",450,1060,.6,{f:{label:"Where to?",text:"Marrakech, Morocco"}}),
+    K("datebubble",640,1240,.62,{f:{label:"Check-in → Check-out",text:"July 20 → July 25"}}),
+    T(D("ts1","Story","Stay kicker",[L("OUT OF OFFICE","DM Sans",30,0,0,{weight:700,spacing:16})],{colors:{main:"#FBF6EE",accent:"#FBF6EE"},shadow:10}),SW/2,1640,1)]},
+  {id:"tgoals",grp:"trip",name:"This week's goals",bg:{type:"photo",photo:"b:peaks",ph:true,dim:0,phy:.6},fx:{name:"alpine",amount:.5,grain:true,vig:false},layers:[
+    K("emojibubble",SW/2,560,.86,{f:{label:"this week's goals",text:"⛷️ 🏔️ ☕ 🫕 🧘"}})]},
+  {id:"tooo",grp:"trip",name:"Vacation mode",bg:{type:"photo",photo:"b:boat",ph:true,dim:.05,blur:22},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    K("alertcard",SW/2,960,.72),
+    P("b:beach",SW/2,999,684,{aspect:"1:1"})]},
+  {id:"tsearch",grp:"trip",name:"Hidden gems",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:tower",ph:true,dim:.22,phy:.4},fx:{name:"warm",amount:.3,grain:true,vig:false},layers:[
+    K("searchbar",SW/2,520,.86,{f:{text:"hidden gems in Valencia",s1:"quiet streets in the old town",s2:"day trips from Valencia"}}),
+    T(D("tq1","Story","Hidden gems",[L("Go where","DM Sans",130,0,-75,{weight:700,spacing:-3}),L("locals go.","DM Sans",130,0,65,{weight:700,spacing:-3})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:10}),SW/2,860,1),
+    P("b:alley",300,1340,420,{frame:"rounded",aspect:"4:5",rot:-3,shadow:true}),P("b:street",780,1340,420,{frame:"rounded",aspect:"4:5",rot:3,shadow:true}),
+    K("wherebubble",300,1620,.4,{f:{label:"",text:"Old town"}}),K("wherebubble",780,1620,.4,{f:{label:"",text:"Shady streets"}})]},
+  {id:"tcard",grp:"trip",name:"Trip card",bg:{type:"photo",photo:"b:street",ph:true,dim:.2,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:false},layers:[
+    K("tripcard",SW/2,970,.68,{rot:0,f:{title:"Island days",text:"Best time: December to April\nPack reef-safe sunscreen\nBook boat trips early",tag:"TIP",num:"01"}}),
+    P("b:umbrellas",SW/2,764,661,{aspect:"661:529"})]},
+  {id:"tspy",grp:"trip",name:"Next escape",bg:{type:"color",color:"#0C0B0A",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    P("b:boat",SW/2,860,1000,{aspect:"1000:600",clip:"bino"}),
+    T(D("tb1","Story","Next escape",[L("FOUND YOUR NEXT","Playfair Display",64,0,-40,{weight:400,spacing:4}),L("ESCAPE YET?","Playfair Display",64,0,40,{weight:400,spacing:4})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"}}),SW/2,1300,1),
+    T(D("tb2","Story","Escape line",[L("Coming sooner than you think.","Instrument Serif",54,0,0,{italic:true})],{colors:{main:"#E8E1D6",accent:"#E8E1D6"}}),SW/2,1450,1)]},
+  {id:"ttips",grp:"trip",name:"Travel tips",bg:{type:"photo",photo:"b:farm",ph:true,dim:.22,phy:.5},fx:{name:"warm",amount:.35,grain:true,vig:false},layers:[
+    T(D("tt1","Story","Tips kicker",[L("5 THINGS I WISH I KNEW","DM Sans",34,0,0,{weight:700,spacing:16})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:8}),SW/2,560,1),
+    T(D("tt2","Story","Travel tips",[L("TRAVEL","Gloock",250,0,-120),L("TIPS","Gloock",250,0,110)],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:10}),SW/2,860,1),
+    K("pill",SW/2,1180,.42,{paper:"#FBF6EE",ink:"#2B2420",f:{text:"swipe for the list"}}),
+    K("chatout",640,1560,.66,{f:{text:"Save this for your\nnext trip ✈️"}})]},
+  {id:"tchat",grp:"trip",name:"Plan it with me",bg:{type:"photo",photo:"b:beach",ph:true,dim:.06,phy:.5},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
+    K("chatin",470,640,.8,{f:{text:"Can you help us plan\na trip to Italy?"}}),
+    K("chatout",610,860,.8,{f:{text:"Already on it.\nSaving the best spots ✨"}}),
+    P("b:italy",SW/2,1380,560,{frame:"rounded",aspect:"4:5",rot:-2,shadow:true})]},
   /* first-run story: shown instead of an empty canvas; not in the templates list */
   {id:"welcome",hidden:true,name:"Welcome",bg:{type:"color",color:"#F1EADC",dim:0},fx:{name:"postcard",amount:.4,grain:true,vig:false},layers:[
     T(D("wl1","Story","Welcome kicker",[L("HOW IT WORKS","DM Sans",34,0,0,{weight:700,spacing:60})],{colors:{main:"#8A6F55",accent:"#8A6F55"}}),SW/2,300,1),
@@ -679,7 +713,7 @@ const nyTplSeason=(n=new Date())=>/[?&](nytpl|advent=all)/.test(location.search)
 const valTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](valtpl|advent=all)/.test(location.search)||(m===0&&d>=10)||(m===1&&d<=15)};
 const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](xmastpl|advent=all)/.test(location.search)||(m===10&&d>=15)||m===11||(m===0&&d<=6)};
 /* Free: "Build your own" plus 2 templates per collection. Every other template is Pro: try it freely, saving asks for Pro. */
-const FREE_TPL=new Set(["vcard","vwall","xadvent","xscrap","xbright","sdisc","ssip","fwod","frun","t4","gmorning"]);
+const FREE_TPL=new Set(["twhere","tooo","vcard","vwall","xadvent","xscrap","xbright","sdisc","ssip","fwod","frun","t4","gmorning"]);
 /* New Year: a Pro preview in December; two of them go free after Christmas (25 Dec) */
 const NY_FREE=["ncheers","nhappy"],nyFree=()=>{const n=new Date();return n>=new Date(NY_Y-1,11,25)&&n<new Date(NY_Y,1,1)};
 const tplPro=id=>!!id&&id!=="welcome"&&(String(id).startsWith("my:")||!FREE_TPL.has(id)&&!(nyFree()&&NY_FREE.includes(id)));
@@ -688,7 +722,7 @@ let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.
 function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
   d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;if(!raw)igFit(d,t.id);return d}
 /* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
-const IGFIT={vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
+const IGFIT={twhere:[663,1654],tstay:[963,1654],tgoals:[421,699],tooo:[431,1489],tsearch:[288,1685],tcard:[463,1477],tspy:[560,1480],ttips:[541,1681],tchat:[493,1740],vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
 function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10;if(y0>=T&&y1<=Bt)return;
   const k=Math.min(1,(Bt-T)/(y1-y0)),c0=(y0+y1)/2,c1=k<1?(T+Bt)/2:Math.min(Bt-(y1-y0)/2,Math.max(T+(y1-y0)/2,c0));
   d.layers.forEach(L=>{if(igSkip(L))return;L.x=SW/2+(L.x-SW/2)*k;L.y=c1+(L.y-c0)*k;if(L.t==="title")L.s*=k;else if(L.w)L.w*=k})}
@@ -807,6 +841,10 @@ function paperEdge(pc,r){r=Math.max(1,Math.round(r));const h=PAPER.get(pc);if(h&
   for(const f of[1,.75,.5,.25])for(let i=0;i<48;i++){const a=i/48*Math.PI*2;g.drawImage(m,r+Math.cos(a)*r*f,r+Math.sin(a)*r*f)}
   g.globalCompositeOperation="source-in";g.fillStyle="#FCFAF5";g.fillRect(0,0,c.width,c.height);
   c.r=r;PAPER.set(pc,c);return c}
+/* photo clip shapes (frame "none"): pill, arch (window), bino (binoculars: two overlapping circles) */
+function clipP(x,c,X,Y,W,H){if(c==="arch"){const r=W/2;x.moveTo(X,Y+H);x.lineTo(X,Y+r);x.arc(X+r,Y+r,r,Math.PI,0);x.lineTo(X+W,Y+H);x.closePath()}
+  else if(c==="bino"){const r=Math.min(H/2,W*.29);x.arc(X+W/2-r*.72,Y+H/2,r,0,Math.PI*2);x.moveTo(X+W/2+r*.72+r,Y+H/2);x.arc(X+W/2+r*.72,Y+H/2,r,0,Math.PI*2)}
+  else rrect(x,X,Y,W,H,Math.min(W,H)/2)}
 function drawPhoto(x,L,k){const B=photoBox(L),Wf=B.W*k,Hf=B.H*k,X=-Wf/2,Y=-Hf/2;
   if(L.shadow){x.shadowColor="rgba(0,0,0,.16)";x.shadowBlur=18*k;x.shadowOffsetY=4*k}
   const inner=[X+B.l*k,Y+B.t*k,B.w*k,B.h*k];
@@ -826,9 +864,9 @@ function drawPhoto(x,L,k){const B=photoBox(L),Wf=B.W*k,Hf=B.H*k,X=-Wf/2,Y=-Hf/2;
     if(L.lock&&S.bg.dim>0&&pc){x.fillStyle=`rgba(0,0,0,${S.bg.dim})`;x.fillRect(...inner)}if(PHUI&&L.ph){phLook(x,...inner);phBadge(x,inner[0]+inner[2]/2,inner[1]+inner[3]/2,Math.max(14,Math.min(inner[2],inner[3])*.13))}x.restore();return}
   if(L.frame==="rounded"){x.save();rrect(x,...inner,B.w*k*.06);if(L.shadow){x.fillStyle="#000";x.fill()}x.shadowColor="transparent";x.clip();if(pc)x.drawImage(pc,...inner);x.restore()}
   else{if(L.cutout&&L.paper&&pc){const f=pc.width/inner[2],r=Math.max(3,B.w*k*.018),e=paperEdge(pc,r*f);x.drawImage(e,inner[0]-r,inner[1]-r,inner[2]+2*r,inner[3]+2*r)}
-    else if(L.frame==="none"&&L.shadow&&pc){x.drawImage(pc,...inner)}x.shadowColor="transparent";if(L.clip==="pill"){x.save();x.beginPath();rrect(x,...inner,Math.min(inner[2],inner[3])/2);x.clip()}if(pc)x.drawImage(pc,...inner);else{x.fillStyle="#3a2a1f";x.fillRect(...inner)}if(L.clip==="pill")x.restore()}
+    else if(L.frame==="none"&&L.shadow&&pc){if(L.clip){x.beginPath();clipP(x,L.clip,...inner);x.fillStyle="#000";x.fill()}else x.drawImage(pc,...inner)}x.shadowColor="transparent";if(L.clip){x.save();x.beginPath();clipP(x,L.clip,...inner);x.clip()}if(pc)x.drawImage(pc,...inner);else{x.fillStyle="#3a2a1f";x.fillRect(...inner)}if(L.clip)x.restore()}
   x.shadowColor="transparent";
-  if(PHUI&&L.ph&&L.frame!=="oval"){x.save();if(L.clip==="pill"){x.beginPath();rrect(x,...inner,Math.min(inner[2],inner[3])/2);x.clip()}phLook(x,...inner);x.restore();phBadge(x,inner[0]+inner[2]/2,inner[1]+inner[3]/2,Math.max(14,Math.min(inner[2],inner[3])*.13))}
+  if(PHUI&&L.ph&&L.frame!=="oval"){x.save();if(L.clip){x.beginPath();clipP(x,L.clip,...inner);x.clip()}phLook(x,...inner);x.restore();phBadge(x,inner[0]+inner[2]/2,inner[1]+inner[3]/2,Math.max(14,Math.min(inner[2],inner[3])*.13))}
   if(L.lock&&S.bg.dim>0&&pc){x.fillStyle=`rgba(0,0,0,${S.bg.dim})`;x.fillRect(...inner)}
   if(L.frame==="film"){x.fillStyle="#E9DCC6";const n=Math.max(4,Math.round(B.H/90)),hw=B.l*k*.42,hh=hw*.72;for(let i=0;i<n;i++){const yy=Y+(i+.5)*Hf/n-hh/2;rrect(x,X+B.l*k*.29,yy,hw,hh,hh*.25);x.fill();rrect(x,X+Wf-B.r*k*.29-hw,yy,hw,hh,hh*.25);x.fill()}}
   if(L.frame==="polaroid"&&L.cap){x.fillStyle=L.capc||"#3a2a1f";x.textAlign="center";x.textBaseline="middle";const fs=B.w*k*.085;x.font=`${fs}px Yellowtail, cursive`;x.fillText(L.cap,0,Y+Hf-B.b*k*.5,B.w*k*.92)}}
@@ -1068,7 +1106,7 @@ function renderPanel0(){setTimeout(()=>{placeGrab();if(typeof syncGlass==="funct
   if(ed||ST.picking){p.hidden=true;return}
   document.querySelectorAll("#stDock button").forEach(b=>{const on=b.dataset.tool===ST.tool;if(on&&!b.classList.contains("on")&&b.dataset.tool){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});movePill();
   if(!ST.tool){p.hidden=true;return}p.hidden=false;p.style.maxHeight="";let h="";const t=ST.tool,L=selL();
-  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["val","Valentine's"]].concat(nyePromo()?[["ny","New Year\u2019s Eve"],["xmas","Christmas"]]:[["xmas","Christmas"],["ny","New Year"]],[["ski","Wintersport"],["fit","Workout"],["","Everyday"]]).filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${x.drop?`<i class="sTplNew">New</i>`:""}${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
+  if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["val","Valentine's"]].concat(nyePromo()?[["ny","New Year\u2019s Eve"],["xmas","Christmas"]]:[["xmas","Christmas"],["ny","New Year"]],[["trip","Travel tips"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]]).filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${x.drop?`<i class="sTplNew">New</i>`:""}${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
     p.innerHTML=h;tplStrip(p);fitTplPanel(p);if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
