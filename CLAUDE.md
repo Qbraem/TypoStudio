@@ -29,7 +29,8 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 - `appstore/`: metadata, review notes and screenshots.
 
 ## What's New (from 2.1)
-- `WHATS_NEW` in `index.html` (`key`, `kicker`, `art` = 3 template ids with the big one last, `items` with `ic` play/pin/globe/glass, `t`, `d`, optional `show()`). Shown once per `key` to people who used the app before (`onbSeen`); new installs mark it seen when the onboarding closes (`wnSeen()`). After it closes the New Year's Eve splash may follow. Preview with `?whatsnew`.
+- `WHATS_NEW` in `index.html` (`key`, `kicker`, `art` = 3 template ids with the big one last (or a function, e.g. a Valentine template while those show), `items` with `ic` play/pin/globe/glass, `t`, `d`, optional `show()`). Shown once per `key` to people who used the app before (`onbSeen`); new installs mark it seen when the onboarding closes (`wnSeen()`). After it closes the New Year's Eve splash may follow. Preview with `?whatsnew`.
+- The title shows the real wordmark (`.wnMark`: "Studio" DM Sans Bold cream + "Typo" Yellowtail honey), never another font.
 - **For every big update:** bump `key` and `kicker`, rewrite the items and art, and add the Dutch texts to `i18n.js`.
 
 ## IDs

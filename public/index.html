@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="/i18n.js?v=5"></script>
+<script src="/i18n.js?v=6"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Studio Typo</title>
@@ -480,7 +480,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .wnCard{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.3) 0 1px,transparent 1.6px) 0 0/53px 53px,radial-gradient(120% 70% at 50% 0%,#5A3A28 0%,#2E1E15 55%,#17100B 100%);border-color:rgba(243,213,138,.28)}
 .wnArt{height:230px}
 .wnArt img:nth-child(3){width:138px}
-.wnCard h2{font-size:30px;margin:12px 0 4px}.wnCard h2 i{font-size:40px}
+.wnCard h2{font-size:30px;margin:12px 0 4px}
+.wnMark{display:inline-block;margin-top:2px;font-weight:700;color:#F6ECE0;letter-spacing:-.01em}.wnMark span{font-family:"Yellowtail",cursive;font-weight:400;color:#E9B77C;font-size:1.32em;margin-left:4px}
 .wnList{list-style:none;margin:16px auto 20px;padding:0;max-width:330px;text-align:left;display:grid;gap:16px}
 .wnList li{display:flex;gap:14px;align-items:flex-start;animation:nwPop .5s cubic-bezier(.2,1.2,.4,1) both}
 .wnList li:nth-child(2){animation-delay:.08s}.wnList li:nth-child(3){animation-delay:.16s}.wnList li:nth-child(4){animation-delay:.24s}
@@ -488,7 +489,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .wnList .ic svg{width:22px;height:22px}
 .wnList b{display:block;font-size:15.5px;line-height:1.25;color:#FFF6E6}
 .wnList span{display:block;margin-top:3px;font-size:13.5px;line-height:1.38;color:rgba(255,246,230,.72)}
-@media (max-height:760px){.wnArt{height:150px}.wnArt img{width:80px}.wnArt img:nth-child(3){width:90px}.wnCard h2{font-size:25px}.wnCard h2 i{font-size:32px}.wnList{gap:10px;margin:10px auto 14px}.wnList span{font-size:12.5px}}
+@media (max-height:760px){.wnArt{height:150px}.wnArt img{width:80px}.wnArt img:nth-child(3){width:90px}.wnCard h2{font-size:25px}.wnList{gap:10px;margin:10px auto 14px}.wnList span{font-size:12.5px}}
 .tnSteps{list-style:none;margin:16px auto 16px;padding:0;max-width:310px;text-align:left;display:grid;gap:9px}
 .tnSteps li{display:flex;align-items:center;gap:11px;font-size:14px;line-height:1.3;color:rgba(255,246,230,.9)}
 .tnSteps b{flex:none;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;background:rgba(243,213,138,.18);color:#F3D58A;font-size:13px}.tnSteps b svg{width:16px;height:16px}.tnSteps b.plus{background:#FFF;color:#3A3A3A;box-shadow:0 0 0 3px rgba(170,170,170,.55)}.tnSteps b.aa{font-family:"DM Serif Display",serif;font-weight:400;font-size:15px}
@@ -855,7 +856,7 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
     <button class="pwClose nwClose" id="wnClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="tnArt wnArt" id="wnArt" aria-hidden="true"></div>
     <div class="nwKicker" id="wnKicker"></div>
-    <h2 id="wnTitle">What's New in<br><i>Studio Typo</i></h2>
+    <h2 id="wnTitle">What's New in<br><span class="wnMark" data-notr>Studio <span>Typo</span></span></h2>
     <ul class="wnList" id="wnList"></ul>
     <button class="pwBtn nwGo" id="wnGo">Continue</button>
   </div>
@@ -2922,10 +2923,14 @@ function restoreTn(){if(!tnOrig)return;const card=$("tnews").querySelector(".tnC
    For the next big update: change key, kicker, art (template ids, the 3rd is the big middle one) and items; every text needs a Dutch entry in i18n.js. */
 const WN_IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg>',
   pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.6 4.4 7 4.4c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.4 3.2 4.3 6.5-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg>',
   globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>',
   glass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="14" width="18" height="6.5" rx="3.25"/><path d="M7.5 17.25h.01M12 17.25h.01M16.5 17.25h.01M12 3.5v6M9 6.5l3 3 3-3"/></svg>'};
-const WHATS_NEW={key:"2.1",kicker:"NEW IN 2.1",art:["tfilmroll","ttips","tview"],items:[
+/* Valentine's templates show from 10 January to 15 February: mention them until then, and put one in the art while they show */
+const wnVal=(n=new Date())=>n.getMonth()===11||n.getMonth()===0||(n.getMonth()===1&&n.getDate()<=15),wnValOn=(n=new Date())=>(n.getMonth()===0&&n.getDate()>=10)||(n.getMonth()===1&&n.getDate()<=15);
+const WHATS_NEW={key:"2.1",kicker:"NEW IN 2.1",art:()=>wnValOn()?["tfilmroll","vlace","tview"]:["tfilmroll","ttips","tview"],items:[
   {ic:"play",t:"Stories that move",d:"Film roll and Photo reel turn 4 to 14 of your photos into a short video. Pick your photos, the template does the rest."},
+  {ic:"heart",t:"Valentine's templates",d:"Six new templates for your Valentine's Story, with lace hearts and a photo wall. They show from 10 January until Valentine's Day.",show:wnVal},
   {ic:"pin",t:"Travel tips",d:"New templates with location bubbles, chats and postcards to share your favourite spots."},
   {ic:"globe",t:"Now in Dutch",d:"Studio Typo follows the language of your iPhone.",show:()=>window.LANG==="nl"},
   {ic:"glass",t:"A new tool bar",d:"The Story Builder tools now sit in a Liquid Glass bar at the bottom.",show:()=>document.documentElement.classList.contains("native")}]};
@@ -2935,7 +2940,7 @@ function whatsNewMaybe(){const force=/[?&]whatsnew/.test(location.search);let se
   setTimeout(()=>{if(!force&&(!$("news").classList.contains("hidden")||!$("tnews").classList.contains("hidden")))return;openWhatsNew()},1200);return true}
 function openWhatsNew(){const W=WHATS_NEW,tr=window.tr||String;$("wnKicker").textContent=tr(W.kicker);
   $("wnList").innerHTML=W.items.filter(it=>!it.show||it.show()).slice(0,4).map(it=>`<li><div class="ic">${WN_IC[it.ic]||""}</div><div><b>${tr(it.t)}</b><span>${tr(it.d)}</span></div></li>`).join("");
-  const art=$("wnArt");art.innerHTML="";if(window.STORY&&STORY.tplShot){const ids=STORY.tplIds;for(const t of W.art){const i=ids.indexOf(t);if(i<0)continue;const im=new Image();im.alt="";art.appendChild(im);STORY.tplShot(i,264).then(u=>{if(u)im.src=u}).catch(()=>{})}}
+  const art=$("wnArt");art.innerHTML="";if(window.STORY&&STORY.tplShot){const ids=STORY.tplIds;for(const t of (typeof W.art==="function"?W.art():W.art)){const i=ids.indexOf(t);if(i<0)continue;const im=new Image();im.alt="";art.appendChild(im);STORY.tplShot(i,264).then(u=>{if(u)im.src=u}).catch(()=>{})}}
   $("wnews").classList.remove("hidden");syncGlass();track("whatsnew");wnSeen()}
 function closeWhatsNew(){$("wnews").classList.add("hidden");syncGlass();nyeNewsMaybe()}
 $("wnGo").onclick=()=>{hapt();closeWhatsNew()};$("wnClose").onclick=()=>closeWhatsNew();$("wnews").addEventListener("click",e=>{if(e.target.id==="wnews")closeWhatsNew()});
