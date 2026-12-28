@@ -1371,15 +1371,20 @@ MOTION.envelope={dur(){const n=S.layers.filter(L=>L.ep&&!L.hidden).length;return
       if(L.et){const q=(t-tt-(L.et-1)*.25)/.5;if(q<=0)return{px:L.x,py:L.y,al:0};const e=easeO(q);return{px:L.x,py:L.y,dy:24*(1-e),sc:1,al:Math.min(1,q*1.5)}}
       return null}})}};
 /* film: the canister drops in, the strip unrolls and every frame develops, then the words appear */
-MOTION.film={dur(){return 5.6},
-  frame(ctx,W,H,t){const back=q=>{q=Math.min(1,Math.max(0,q));const c1=1.4,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)},
-    st=S.layers.find(L=>L.fs===1&&!L.hidden),cn=S.layers.find(L=>L.fc&&!L.hidden),slot=cn?cn.x+cn.w*.36:222,right=st?st.x+st.w/2:1180,
-    T0=.8,T1=3.6,pull=q=>{q=Math.min(1,Math.max(0,q));return 1-Math.pow(1-q,2.4)},dx=tt=>-(right-slot+20)*(1-pull((tt-T0)/(T1-T0))),cur=dx(t);
+/* film: big close-up on the cassette, the strip slowly slides out of the light trap and each frame develops, the camera pulls back to the whole story, the words appear */
+MOTION.film={dur(){return 10.2},
+  frame(ctx,W,H,t){const back=q=>{q=Math.min(1,Math.max(0,q));const c1=1.2,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)},cl=q=>Math.min(1,Math.max(0,q)),
+    st=S.layers.find(L=>L.fs===1&&!L.hidden),cn=S.layers.find(L=>L.fc&&!L.hidden),slot=cn?cn.x+cn.w*.4:222,right=st?st.x+st.w/2:1180,
+    T0=1.1,T1=7.4,pull=q=>{q=cl(q);return q<.12?.5*q*q/.12:q<.8?.06+(q-.12)*(.8-.06)/(.8-.12)*1.0:1-(1-.86)*Math.pow((1-q)/.2,2)},dx=tt=>-(right-slot+20)*(1-pull((tt-T0)/(T1-T0))),cur=dx(t);
     const outAt=need=>{if(need<=dx(T0))return T0;let a=T0,b=T1;for(let i=0;i<24;i++){const c=(a+b)/2;if(dx(c)>=need)b=c;else a=c}return b};
-    render(ctx,W,H,{lfx:L=>{if(L.fc){const q=back(t/.75),pulling=t>T0&&t<T1?Math.sin(t*31)*(1-pull((t-T0)/(T1-T0))):0;return{px:L.x,py:L.y,dy:-640*(1-q),dx:pulling*1.6,rot:-9*(1-Math.min(1,q))+pulling*.6,sc:1,al:Math.min(1,t*3)}}
-      if(L.fs){const r={px:L.x,py:L.y,dx:cur,sc:1,al:1,clip:[slot,0,SW+400,SH]};if(L.t==="photo"){const tr=outAt(slot-(L.x-L.w/2));r.dev=Math.max(0,Math.min(.9,1-(t-tr)/1.2))}return r}
-      if(L.ft){const q=(t-3.5-(L.ft-1)*.25)/.45;if(q<=0)return{px:L.x,py:L.y,al:0};const e2=easeO(q);return{px:L.x,py:L.y,sc:1+.35*(1-e2),al:Math.min(1,q*2)}}
-      return null}})}};
+    /* camera: close on the cassette and the first frame, opens up a little while the film rolls, then back to the full story */
+    const k=W/SW,cy0=st?st.y:904,left0=cn?Math.max(0,cn.x-cn.w/2-40):0,z1=2.05,z2=1.6,zp=easeIO(cl((t-1.4)/(T1-1.4))),zb=easeIO(cl((t-T1-.2)/1.4)),
+      zc=(z1+(z2-z1)*zp)*(1-zb)+zb,cx=Math.min(SW-SW/2/zc,left0+SW/2/zc)*(1-zb)+SW/2*zb,cyc=Math.max(SH/2/zc,Math.min(SH-SH/2/zc,cy0))*(1-zb)+SH/2*zb;
+    ctx.save();ctx.translate(W/2,H/2);ctx.scale(zc,zc);ctx.translate(-cx*k,-cyc*k);
+    render(ctx,W,H,{lfx:L=>{if(L.fc){const q=back(t/.9),pulling=t>T0&&t<T1?Math.sin(t*19)*(1-pull((t-T0)/(T1-T0))):0;return{px:L.x,py:L.y,dy:-520*(1-q),dx:pulling*1.1,rot:-7*(1-Math.min(1,q))+pulling*.4,sc:1,al:Math.min(1,t*3)}}
+      if(L.fs){const r={px:L.x,py:L.y,dx:cur,sc:1,al:1,clip:[slot,0,SW+400,SH]};if(L.t==="photo"){const tr=outAt(slot-(L.x-L.w/2));r.dev=Math.max(0,Math.min(.9,1-(t-tr)/1.8))}return r}
+      if(L.ft){const q=(t-T1-1.2-(L.ft-1)*.3)/.5;if(q<=0)return{px:L.x,py:L.y,al:0};const e2=easeO(q);return{px:L.x,py:L.y,sc:1+.35*(1-e2),al:Math.min(1,q*2)}}
+      return null}});ctx.restore()}};
 /* simple editing for moving templates: pick photos, the template places them; titles stay editable; no stickers or layers */
 const MFLAGS=["mg","md","ep","eb","ef","efr","fs","fc"];
 function motionPart(L){return motionPlayable()&&L.t!=="title"&&MFLAGS.some(f=>L[f])}

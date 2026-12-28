@@ -1051,25 +1051,24 @@ envfront:{name:"Envelope front",cat:"trip",hidden:true,r:.66,w:.82,paper:"#D3AB7
     x.fillStyle="rgba(0,0,0,.07)";x.beginPath();x.moveTo(0,H);x.lineTo(W/2,H*.5);x.lineTo(W,H);x.closePath();x.fill();
     x.strokeStyle="rgba(60,35,15,.18)";x.lineWidth=.35*u;x.beginPath();x.moveTo(0,H);x.lineTo(W/2,H*.5);x.lineTo(W,H);x.stroke();x.restore();grainOver(x,W,H,.35)}},
 canister:{name:"Film canister",cat:"trip",r:1.9,w:.19,paper:"#F08A1C",ink:"#141210",f:{side:"MOMENTS",title:"35mm Film",iso:"400"},big:[],rot:0,noShadow:true,clean:true,
-  /* upright 35 mm cassette, seen from the front: spool knob, metal end caps, printed label, DX code, felt light trap on the right where the film comes out */
-  draw(x,W,H,L){const u=W/100,k=L.ink,by=H*.11,bh=H*.8,bx=6*u,bw=88*u;
-    const metal=(x0,w)=>{const g=x.createLinearGradient(x0,0,x0+w,0);g.addColorStop(0,"#3B3834");g.addColorStop(.22,"#8E8A84");g.addColorStop(.34,"#D9D5CE");g.addColorStop(.5,"#9C9891");g.addColorStop(.85,"#55514C");g.addColorStop(1,"#2C2926");return g};
-    const shade=(x0,y0,w,h)=>{const g=x.createLinearGradient(x0,0,x0+w,0);g.addColorStop(0,"rgba(0,0,0,.5)");g.addColorStop(.16,"rgba(0,0,0,.08)");g.addColorStop(.3,"rgba(255,255,255,.26)");g.addColorStop(.42,"rgba(255,255,255,0)");g.addColorStop(.78,"rgba(0,0,0,.16)");g.addColorStop(1,"rgba(0,0,0,.55)");x.fillStyle=g;x.fillRect(x0,y0,w,h)};
-    x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=W*.09;x.shadowOffsetX=W*.03;x.shadowOffsetY=W*.05;x.fillStyle="#2C2926";x.beginPath();RR(x,4*u,H*.06,92*u,H*.9,3*u);x.fill();x.restore();
-    x.fillStyle=metal(35*u,30*u);x.beginPath();RR(x,35*u,0,30*u,H*.075,2*u);x.fill();x.fillStyle="rgba(0,0,0,.35)";x.fillRect(35*u,H*.055,30*u,H*.012);
-    x.fillStyle="#1E1C1A";x.beginPath();RR(x,46*u,H*.012,8*u,H*.03,1*u);x.fill();
-    x.fillStyle=metal(4*u,92*u);x.beginPath();RR(x,4*u,H*.06,92*u,H*.065,2.5*u);x.fill();x.beginPath();RR(x,4*u,H*.895,92*u,H*.065,2.5*u);x.fill();
-    x.fillStyle=metal(40*u,20*u);x.beginPath();RR(x,40*u,H*.955,20*u,H*.045,1.5*u);x.fill();
+  /* upright 35 mm cassette, seen from the front: black spool tube and end caps, a label with upright type, a black band with the light trap on the right where the film comes out */
+  draw(x,W,H,L){const u=W/100,k=L.ink,by=H*.12,bh=H*.79,bx=6*u,bw=88*u,band=bx+bw*.66;
+    const plastic=(x0,w)=>{const g=x.createLinearGradient(x0,0,x0+w,0);g.addColorStop(0,"#050505");g.addColorStop(.2,"#2A2826");g.addColorStop(.32,"#5C5955");g.addColorStop(.42,"#1E1D1B");g.addColorStop(.85,"#121110");g.addColorStop(1,"#030303");return g};
+    const shade=(x0,y0,w,h)=>{const g=x.createLinearGradient(x0,0,x0+w,0);g.addColorStop(0,"rgba(0,0,0,.42)");g.addColorStop(.14,"rgba(0,0,0,.06)");g.addColorStop(.28,"rgba(255,255,255,.22)");g.addColorStop(.4,"rgba(255,255,255,0)");g.addColorStop(.8,"rgba(0,0,0,.14)");g.addColorStop(1,"rgba(0,0,0,.5)");x.fillStyle=g;x.fillRect(x0,y0,w,h)};
+    const up=(txt,font,px,cx,cy,maxW,col,o)=>{x.save();x.translate(cx,cy);x.rotate(-Math.PI/2);x.fillStyle=col;T(x,txt,font,px,0,0,maxW,o);x.restore()};
+    x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=W*.09;x.shadowOffsetX=W*.03;x.shadowOffsetY=W*.05;x.fillStyle="#111";x.beginPath();RR(x,3*u,H*.07,94*u,H*.88,4*u);x.fill();x.restore();
+    x.fillStyle=plastic(31*u,38*u);x.beginPath();RR(x,31*u,0,38*u,H*.085,2*u);x.fill();x.fillStyle="#000";x.beginPath();x.ellipse(50*u,H*.012,15*u,1.6*u,0,0,Math.PI*2);x.fill();
+    x.fillStyle=plastic(3*u,94*u);x.beginPath();RR(x,3*u,H*.07,94*u,H*.06,3*u);x.fill();x.beginPath();RR(x,3*u,H*.9,94*u,H*.06,3*u);x.fill();
+    x.fillStyle="rgba(255,255,255,.18)";x.fillRect(6*u,H*.073,88*u,H*.006);x.fillRect(6*u,H*.903,88*u,H*.006);
+    x.fillStyle=plastic(38*u,24*u);x.beginPath();RR(x,38*u,H*.95,24*u,H*.05,1.5*u);x.fill();
     x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();x.fillStyle=L.paper;x.fillRect(bx,by,bw,bh);
-    x.fillStyle=k;x.fillRect(bx,by,bw,bh*.15);x.fillStyle="#F7F1E6";T(x,String(L.f.side||"").toUpperCase(),BLK,9*u,bx+bw*.46,by+bh*.075,bw*.72);
-    x.fillStyle="#F6C445";x.fillRect(bx,by+bh*.18,bw,bh*.035);x.fillStyle="#D9412B";x.fillRect(bx,by+bh*.225,bw,bh*.02);
-    x.fillStyle="#FFFFFF";T(x,String(L.f.iso||""),BLK,34*u,bx+bw*.46,by+bh*.43,bw*.76,{stroke:k,sw:2.6*u});
-    x.fillStyle=k;T(x,String(L.f.title||"").toUpperCase(),SANS,7*u,bx+bw*.46,by+bh*.6,bw*.74);T(x,"36 EXP  ·  ISO "+String(L.f.iso||""),ff(500,"DM Mono"),4.6*u,bx+bw*.46,by+bh*.67,bw*.74);
-    x.fillStyle="#D9412B";x.fillRect(bx,by+bh*.75,bw,bh*.02);x.fillStyle="#F6C445";x.fillRect(bx,by+bh*.775,bw,bh*.035);
-    const dy=by+bh*.89,dh=bh*.07,cw=bw/26;x.fillStyle="#B9B4AC";x.fillRect(bx,dy,bw,dh);x.fillStyle="#1A1816";for(let i=0;i<26;i++)for(let j=0;j<2;j++)if((i*7+j*3+i*i)%5<2)x.fillRect(bx+i*cw,dy+j*dh/2,cw,dh/2);
-    shade(bx,by,bw,bh);x.restore();shade(4*u,H*.06,92*u,H*.065);shade(4*u,H*.895,92*u,H*.065);shade(35*u,0,30*u,H*.075);
-    x.fillStyle="#141210";x.beginPath();RR(x,86*u,H*.15,11*u,H*.72,2.5*u);x.fill();x.fillStyle="#2B2622";x.beginPath();RR(x,90*u,H*.16,5*u,H*.70,2*u);x.fill();
-    x.fillStyle="rgba(255,255,255,.12)";x.fillRect(87*u,H*.16,1*u,H*.7);grainOver(x,W,H,.28)}},
+    const iso=String(L.f.iso||""),side=String(L.f.side||"");
+    up(iso,BLK,30*u,bx+bw*.36,by+bh*.62,bh*.62,k);
+    up(String(L.f.title||"").toLowerCase()+"  ·  color film",SANS,6.4*u,bx+bw*.58,by+bh*.5,bh*.86,k);
+    up("135 / 36",ff(500,"DM Mono"),5.6*u,bx+bw*.1,by+bh*.62,bh*.6,k);up(side.toUpperCase(),SANS,4.6*u,bx+bw*.1,by+bh*.18,bh*.3,k);
+    x.fillStyle=k;x.fillRect(band,by,bx+bw-band,bh);up(side.charAt(0)+side.slice(1).toLowerCase()+" "+iso,BLK,10*u,band+(bx+bw-band)*.52,by+bh*.5,bh*.82,"#F7F1E6");
+    shade(bx,by,bw,bh);x.restore();
+    x.fillStyle="#0E0D0C";x.beginPath();RR(x,88*u,H*.11,9*u,H*.8,2.5*u);x.fill();x.fillStyle="rgba(255,255,255,.1)";x.fillRect(89*u,H*.12,.8*u,H*.78);grainOver(x,W,H,.22)}},
 filmstrip35:{name:"Film strip",cat:"trip",hidden:true,r:.2602,w:.9074,paper:"#1E1813",ink:"#E8A04A",f:{edge:"STUDIO TYPO 400"},big:[],rot:0,noShadow:true,clean:true,
   /* horizontal 35 mm strip: starts inside the cassette, 3 frames of 36 x 24 mm, KS perforations, edge print, leader tongue at the far end */
   draw(x,W,H,L){const m=H/35,Lm=W/m,tg=Lm-11;x.save();x.scale(m,m);
