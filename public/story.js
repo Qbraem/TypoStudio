@@ -706,7 +706,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("envback",SW/2,1250,.82,{eb:1}),K("envflap",SW/2,754,.82,{ef:1}),
     ...[["valencia",360,770,-10],["tower",540,740,2],["beach",720,780,11]].map(([k,x,y,r],i)=>P("b:"+k,x,y,330,{frame:"polaroid",aspect:"4:5",rot:r,shadow:true,ep:i+1})),
     K("envfront",SW/2,1250,.82,{efr:1}),
-    Object.assign(T(D("te1","Story","Greetings from",[L("GREETINGS FROM","DM Sans",30,0,-78,{weight:700,spacing:22}),L("Valencia","Italiana",118,0,8,{spacing:10,upper:true}),L("SUMMER  ·  2026","DM Sans",26,0,92,{weight:700,spacing:18})],{colors:{main:"#2B1E14",accent:"#2B1E14"}}),SW/2,1400,1),{et:1})]},
+    Object.assign(T(D("te1","Story","Greetings from",[L("GREETINGS FROM","DM Sans",30,0,-78,{weight:700,spacing:22}),L("Valencia","DM Serif Display",150,0,6,{spacing:3,upper:true}),L("SUMMER  ·  2026","DM Sans",26,0,92,{weight:700,spacing:18})],{colors:{main:"#2B1E14",accent:"#2B1E14"}}),SW/2,1400,1),{et:1})]},
   {id:"tfilmroll",grp:"trip",name:"Film roll",motion:"film",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:false},layers:[
     K("filmstrip35",2260,960,3.5685,{fs:1}),
     ...["street","umbrellas","boat","beach","italy","tower","alley"].map((k,i)=>P("b:"+k,688.9+(6-i)*510.3,960,483.4,{aspect:"3:2",fs:i+2})),
