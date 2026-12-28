@@ -1034,6 +1034,36 @@ viewreel:{name:"Photo reel",cat:"trip",r:1,w:.9,paper:"#EFE9DE",ink:"#1C3A6E",f:
     x.fillStyle=L.ink;x.font=DMS(2.8*u);arcT(x,String(L.f.top||"").toUpperCase(),c,c,21*u,-PI/2,.5*u,false);arcT(x,String(L.f.sub||"").toUpperCase(),c,c,21*u,PI/2,.5*u,true);
     x.fillStyle="#1A1714";T(x,L.f.title,SAT,7*u,c,c-3*u,30*u,{lh:1.05,maxH:15*u});x.beginPath();x.arc(c,c+9*u,1.7*u,0,7);x.fill()}}
 });
+
+/* ---- 2.1 motion templates: envelope (back / lining flap / front pocket), film canister and 35 mm strip ---- */
+function grainOver(x,W,H,a){x.save();x.globalAlpha=a;x.globalCompositeOperation="multiply";const sc=Math.max(.5,W/420);x.scale(sc,sc);x.fillStyle=x.createPattern(noiseTile(),"repeat");x.fillRect(0,0,W/sc,H/sc);x.restore()}
+Object.assign(TRIP,{
+envback:{name:"Envelope back",cat:"trip",hidden:true,r:.66,w:.82,paper:"#B58A60",ink:"#8E6846",f:{},big:[],rot:0,noShadow:true,clean:true,
+  draw(x,W,H,L){const u=W/100;x.save();x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=W*.04;x.shadowOffsetY=W*.012;x.fillStyle=L.paper;x.beginPath();RR(x,0,0,W,H,1.2*u);x.fill();x.restore();
+    const g=x.createLinearGradient(0,0,0,H*.5);g.addColorStop(0,"rgba(0,0,0,.18)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,W,H*.5);grainOver(x,W,H,.35)}},
+envflap:{name:"Envelope flap",cat:"trip",hidden:true,r:.46,w:.82,paper:"#F1ECE3",ink:"#8C6A4E",f:{},big:[],rot:0,noShadow:true,clean:true,
+  draw(x,W,H,L){const u=W/100,tri=()=>{x.beginPath();x.moveTo(0,H);x.lineTo(W/2-5*u,5*u);x.quadraticCurveTo(W/2,0,W/2+5*u,5*u);x.lineTo(W,H);x.closePath()};
+    x.fillStyle="#B58A60";tri();x.fill();x.save();x.translate(W/2,H*.62);x.scale(.94,.94);x.translate(-W/2,-H*.62);tri();x.clip();x.fillStyle=L.paper;x.fillRect(0,0,W,H);
+    x.strokeStyle=L.ink;x.globalAlpha=.45;x.lineWidth=.45*u;const st=6*u;for(let yy=0;yy<H+st;yy+=st)for(let xx=(Math.round(yy/st)%2)*st/2;xx<W+st;xx+=st){x.strokeRect(xx-1.4*u,yy-1.4*u,2.8*u,2.8*u);x.beginPath();x.moveTo(xx-1.4*u,yy);x.lineTo(xx+1.4*u,yy);x.stroke()}x.restore();grainOver(x,W,H,.25)}},
+envfront:{name:"Envelope front",cat:"trip",hidden:true,r:.66,w:.82,paper:"#D3AB7E",ink:"#2B1E14",f:{},big:[],rot:0,noShadow:true,clean:true,
+  draw(x,W,H,L){const u=W/100,shape=()=>{x.beginPath();x.moveTo(0,0);x.lineTo(W/2,H*.46);x.lineTo(W,0);x.lineTo(W,H-1.2*u);x.quadraticCurveTo(W,H,W-1.2*u,H);x.lineTo(1.2*u,H);x.quadraticCurveTo(0,H,0,H-1.2*u);x.closePath()};
+    x.save();x.shadowColor="rgba(0,0,0,.22)";x.shadowBlur=W*.025;x.shadowOffsetY=-W*.004;x.fillStyle=L.paper;shape();x.fill();x.restore();x.save();shape();x.clip();
+    x.fillStyle="rgba(0,0,0,.07)";x.beginPath();x.moveTo(0,H);x.lineTo(W/2,H*.5);x.lineTo(W,H);x.closePath();x.fill();
+    x.strokeStyle="rgba(60,35,15,.18)";x.lineWidth=.35*u;x.beginPath();x.moveTo(0,H);x.lineTo(W/2,H*.5);x.lineTo(W,H);x.stroke();x.restore();grainOver(x,W,H,.35)}},
+canister:{name:"Film canister",cat:"trip",r:1.3,w:.36,paper:"#F08A1C",ink:"#141210",f:{side:"MOMENTS",title:"35mm Film",iso:"400"},big:[],rot:0,noShadow:true,clean:true,
+  draw(x,W,H,L){const u=W/100,k=L.ink;x.save();x.shadowColor="rgba(0,0,0,.3)";x.shadowBlur=W*.06;x.shadowOffsetY=W*.02;x.fillStyle=k;x.beginPath();RR(x,0,9*u,W,H-9*u,6*u);x.fill();x.restore();
+    x.fillStyle=k;x.beginPath();RR(x,32*u,0,36*u,12*u,3*u);x.fill();x.fillStyle="#3A3633";x.fillRect(34*u,2*u,32*u,2*u);
+    x.fillStyle=L.paper;x.fillRect(15*u,17*u,70*u,H-34*u);x.fillStyle="#EFE6D6";x.fillRect(19*u,17*u,10*u,H-34*u);
+    x.strokeStyle="rgba(20,18,16,.75)";x.lineWidth=.6*u;[66,72,77].forEach(px=>{x.beginPath();x.moveTo(px*u,17*u);x.lineTo(px*u+Math.sin(px)*1.2*u,H-17*u);x.stroke()});
+    x.save();x.translate(8*u,H/2);x.rotate(-PI/2);x.fillStyle="#F4EEE4";x.font=`700 ${7*u}px "DM Mono", monospace`;x.textAlign="center";x.textBaseline="middle";spaced(x,String(L.f.side||"").toUpperCase(),0,0,1.2*u);x.restore();
+    x.save();x.translate(44*u,H*.36);x.rotate(PI/2);x.fillStyle=k;T(x,L.f.title,p=>`700 ${p}px Caveat, cursive`,11*u,0,0,H*.4);x.restore();
+    x.save();x.translate(73*u,H*.64);x.rotate(PI/2);x.fillStyle="#FFFFFF";T(x,L.f.iso,BLK,20*u,0,0,H*.4,{stroke:k,sw:2.4*u});x.restore();grainOver(x,W,H,.3)}},
+filmstrip35:{name:"Film strip",cat:"trip",hidden:true,r:1.73,w:.54,paper:"#151311",ink:"#E8A04A",f:{edge:"STUDIO TYPO 400"},big:[],rot:0,noShadow:true,clean:true,
+  draw(x,W,H,L){const u=W/100;x.save();x.shadowColor="rgba(0,0,0,.3)";x.shadowBlur=W*.03;x.shadowOffsetY=W*.01;x.fillStyle=L.paper;x.fillRect(0,0,W,H);x.restore();
+    x.fillStyle="#E9E2D6";for(let yy=2*u;yy<H-2*u;yy+=6*u){x.beginPath();RR(x,3*u,yy,4*u,3.2*u,.8*u);x.fill();x.beginPath();RR(x,W-7*u,yy,4*u,3.2*u,.8*u);x.fill()}
+    for(let i=0;i<3;i++){const y0=4*u+i*56.3*u;x.fillStyle="#2A2622";x.fillRect(10*u,y0,80*u,53.3*u);x.save();x.translate(W-1.3*u,y0+26*u);x.rotate(PI/2);x.fillStyle=L.ink;x.font=`${2.6*u}px "DM Mono", monospace`;x.textAlign="center";x.textBaseline="middle";x.fillText(`${String(L.f.edge||"")}   ${i*2+1}  ▸  ${i*2+1}A`,0,0);x.restore()}
+    grainOver(x,W,H,.25)}}
+});
 const SHOW=new Set(window.STK_CATS.map(c=>c[0])),SUMMER=new Set(["takehike","donorth","ooo","retrostripe"]);
 for(const k in P){const d=P[k];if(!SHOW.has(d.cat)||SUMMER.has(k))d.hidden=true}
 for(const k in TRIP)TRIP[k].cat="trip";

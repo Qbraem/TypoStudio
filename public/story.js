@@ -701,6 +701,18 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"trecap",grp:"trip",name:"Trip recap",motion:"drop",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:kraft",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:true},layers:[
     Object.assign(T(D("tr1","Story","Trip recap",[L("Valencia","Great Vibes",190,0,-30,{rotate:-4}),L("TRIP RECAP  ·  JULY '26","DM Sans",34,0,110,{weight:700,spacing:14})],{colors:{main:"#2B1E14",accent:"#2B1E14"}}),SW/2,350,1),{md:7}),
     ...[["valencia",310,770,-5,"the city"],["beach",770,750,4,"beach days"],["alley",300,1200,3,"old town"],["umbrellas",780,1180,-4,"umbrella rows"],["tower",320,1630,-3,"market square"],["boat",770,1620,5,"boat trip"]].map(([k,x,y,r,c],i)=>P("b:"+k,x,y,370,{frame:"polaroid",aspect:"1:1",rot:r,shadow:true,cap:c,md:i+1})).reverse()]},
+  {id:"tenvelope",grp:"trip",name:"Open me",motion:"envelope",place:{name:"Valencia",region:"Spain"},bg:{type:"color",color:"#E7E1D7",dim:0},fx:{name:"warm",amount:.2,grain:true,vig:false},layers:[
+    Object.assign(T(D("te0","Story","Open me",[L("postcards from my summer","Caveat",86,0,0,{weight:700})],{colors:{main:"#4A3626",accent:"#4A3626"}}),SW/2,430,1),{et:3}),
+    K("envback",SW/2,1250,.82,{eb:1}),K("envflap",SW/2,754,.82,{ef:1}),
+    ...[["valencia",360,770,-10],["tower",540,740,2],["beach",720,780,11]].map(([k,x,y,r],i)=>P("b:"+k,x,y,330,{frame:"polaroid",aspect:"4:5",rot:r,shadow:true,ep:i+1})),
+    K("envfront",SW/2,1250,.82,{efr:1}),
+    Object.assign(T(D("te1","Story","Greetings from",[L("GREETINGS FROM","DM Sans",30,0,-78,{weight:700,spacing:22}),L("Valencia","Italiana",118,0,8,{spacing:10,upper:true}),L("SUMMER  ·  2026","DM Sans",26,0,92,{weight:700,spacing:18})],{colors:{main:"#2B1E14",accent:"#2B1E14"}}),SW/2,1400,1),{et:1})]},
+  {id:"tfilmroll",grp:"trip",name:"Film roll",motion:"film",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:false},layers:[
+    K("filmstrip35",700,884.5,.54,{fs:1}),
+    ...["street","umbrellas","boat"].map((k,i)=>P("b:"+k,700,558.7+i*328.3,466.6,{aspect:"3:2",fs:i+2})),
+    K("canister",240,560,.36,{rot:-4,fc:1,f:{side:"MOMENTS",title:"35mm Film",iso:"400"}}),
+    Object.assign(T(D("tf1","Story","Moments",[L("moments","Caveat",170,0,0,{weight:700,rotate:-4})],{colors:{main:"#1E1A16",accent:"#1E1A16"}}),SW/2,1520,1),{ft:1}),
+    Object.assign(T(D("tf2","Story","Shot on film",[L("SHOT ON 35MM  ·  SUMMER '26","DM Mono",28,0,0,{spacing:6})],{colors:{main:"#4A4036",accent:"#4A4036"}}),SW/2,1625,1),{ft:2})]},
   /* Travel tips, postcard style */
   {id:"tview",grp:"trip",name:"Photo reel",motion:"reel",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:farm",ph:true,dim:.5,blur:8,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:true},layers:[
     T(D("tv1","Story","This is",[L("THIS IS","Playfair Display",50,0,-95,{weight:400,spacing:8}),L("Valencia","Playfair Display",190,0,40,{weight:400,upper:true})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:10}),SW/2,420,1),
@@ -756,7 +768,7 @@ let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.
 function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
   d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;d.motion=t.motion||null;if(!raw)igFit(d,t.id);return d}
 /* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
-const IGFIT={trecap:[204,1871],twhere:[663,1654],tstay:[963,1654],tgoals:[421,699],tooo:[431,1489],tsearch:[288,1685],tcard:[463,1477],tspy:[560,1480],ttips:[541,1681],tchat:[493,1740],tview:[302,1662],tpost:[394,1588],tcity:[377,1543],tposter:[361,1559],tstamp:[310,1284],vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
+const IGFIT={tenvelope:[391,1542],tfilmroll:[294,1637],trecap:[204,1871],twhere:[663,1654],tstay:[963,1654],tgoals:[421,699],tooo:[431,1489],tsearch:[288,1685],tcard:[463,1477],tspy:[560,1480],ttips:[541,1681],tchat:[493,1740],tview:[302,1662],tpost:[394,1588],tcity:[377,1543],tposter:[361,1559],tstamp:[310,1284],vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
 function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10-(d.motion?112:0); /* moving templates keep a band free for the free-video badge */if(y0>=T&&y1<=Bt)return;
   const k=Math.min(1,(Bt-T)/(y1-y0)),c0=(y0+y1)/2,c1=k<1?(T+Bt)/2:Math.min(Bt-(y1-y0)/2,Math.max(T+(y1-y0)/2,c0));
   d.layers.forEach(L=>{if(igSkip(L))return;L.x=SW/2+(L.x-SW/2)*k;L.y=c1+(L.y-c0)*k;if(L.t==="title")L.s*=k;else if(L.w)L.w*=k})}
@@ -806,7 +818,7 @@ async function applyTpl(i){const t=sTpls()[i];if(!t)return;
   changed();renderPanel();if(had)toast("Template added · tap ↶ to get your story back");
   const b=$s("stSlot");if(b){b.classList.remove("nudge");void b.offsetWidth;b.classList.add("nudge")}
   /* a template that moves plays once right away, so you see it's an animation (and where the play button is) */
-  if(motionPlayable()){setTimeout(()=>{if(ST.open&&!ST.playing&&S.tpl===t.id)playMotion()},450);let k=0;try{k=+localStorage.getItem("typoStudio.motionTip")||0}catch(e){}
+  if(motionPlayable()&&!ST.noAuto){setTimeout(()=>{if(ST.open&&!ST.playing&&S.tpl===t.id)playMotion()},450);let k=0;try{k=+localStorage.getItem("typoStudio.motionTip")||0}catch(e){}
     if(k<2){try{localStorage.setItem("typoStudio.motionTip",String(k+1))}catch(e){}setTimeout(()=>toast("This template moves · tap ▶ to play it again, save it as a video"),900)}}}
 const TPL_PREV=new Map();
 async function tplThumbs(){const els=[...document.querySelectorAll("#stPanel canvas[data-tplth]")];
@@ -852,9 +864,12 @@ function render(ctx,W,H,o={}){PHUI=!!o.sel;camSync(o.doc||S);
   if(b.dim>0&&(bc||b.type!=="color")){ctx.fillStyle=`rgba(0,0,0,${b.dim})`;ctx.fillRect(0,0,W,H)}
   if(PHUI&&bc&&b.ph&&!ST.editing){phLook(ctx,0,0,W,H);const r=Math.min(W,H)*.075;ctx.save();ctx.font=`600 ${r*.42}px system-ui,-apple-system,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="rgba(255,255,255,.95)";ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=r*.3;const sp=b.phx?null:bgPhSpot(),px=b.phx||sp[0],py=b.phx?(S.bg.phy||BGB.y):sp[1];if(!b.phx)ctx.fillText((window.tr||String)("Tap + for your photo"),W*px,H*py+r*1.65);ctx.restore();phBadge(ctx,W*px,H*py,b.phx?r*.75:r)}
   // layers
-  for(const L of S.layers){if(L.hidden)continue;if(L.t==="cut"){drawCut(ctx,L,W,H);continue}ctx.save();const mf=o.lfx&&o.lfx(L);if(mf){if(mf.al<=0){ctx.restore();continue}ctx.globalAlpha=mf.al;ctx.translate((mf.px+(mf.dx||0))*k,(mf.py+(mf.dy||0))*k);ctx.rotate(mf.rot*Math.PI/180);ctx.scale(mf.sc,mf.sc);ctx.translate(-mf.px*k,-mf.py*k)}ctx.translate(L.x*k,L.y*k);ctx.rotate((L.rot||0)*Math.PI/180);
-    if(L.t==="photo")drawPhoto(ctx,L,k);else if(L.t==="stk")drawStk(ctx,L,k);else drawTitle(ctx,L,k);
-    if(mf&&mf.dev>0&&L.t==="photo"){const B=photoBox(L);ctx.shadowColor="transparent";ctx.fillStyle=`rgba(244,240,231,${mf.dev})`;ctx.fillRect((-B.W/2+B.l)*k,(-B.H/2+B.t)*k,B.w*k,B.h*k)}ctx.restore()}
+  const late=[];
+  const drawL=(L,mf)=>{ctx.save();if(mf){if(mf.clip){ctx.beginPath();ctx.rect(mf.clip[0]*k,mf.clip[1]*k,(mf.clip[2]-mf.clip[0])*k,(mf.clip[3]-mf.clip[1])*k);ctx.clip()}ctx.globalAlpha=mf.al;ctx.translate((mf.px+(mf.dx||0))*k,(mf.py+(mf.dy||0))*k);ctx.rotate((mf.rot||0)*Math.PI/180);ctx.scale(mf.sc*(mf.sx||1),mf.sc*(mf.sy||1));ctx.translate(-mf.px*k,-mf.py*k)}ctx.translate(L.x*k,L.y*k);ctx.rotate((L.rot||0)*Math.PI/180);
+    if(L.t==="photo")drawPhoto(ctx,L,k);else if(L.t==="stk"){if(mf&&mf.paper){const op=L.paper,oi=L.ink;L.paper=mf.paper;L.ink=mf.ink||L.ink;drawStk(ctx,L,k);L.paper=op;L.ink=oi}else drawStk(ctx,L,k)}else drawTitle(ctx,L,k);
+    if(mf&&mf.dev>0&&L.t==="photo"){const B=photoBox(L);ctx.shadowColor="transparent";ctx.fillStyle=`rgba(244,240,231,${mf.dev})`;ctx.fillRect((-B.W/2+B.l)*k,(-B.H/2+B.t)*k,B.w*k,B.h*k)}ctx.restore()};
+  for(const L of S.layers){if(L.hidden)continue;if(L.t==="cut"){drawCut(ctx,L,W,H);continue}const mf=o.lfx&&o.lfx(L);if(mf&&mf.al<=0)continue;if(mf&&mf.late){late.push([L,mf]);continue}drawL(L,mf)}
+  late.forEach(([L,mf])=>drawL(L,mf));
   if(o.over)o.over(ctx,W,H,k);
   // finishing
   if(S.fx.leak){const g=ctx.createRadialGradient(W*.05,H*.08,0,W*.05,H*.08,W*.95);g.addColorStop(0,"rgba(255,140,60,.55)");g.addColorStop(.45,"rgba(255,90,60,.18)");g.addColorStop(1,"rgba(255,90,60,0)");ctx.globalCompositeOperation="screen";ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="source-over"}
@@ -945,7 +960,7 @@ function draw(){if(rq||!ST.open||ST.playing)return;rq=true;requestAnimationFrame
   cv.style.width=cw+"px";cv.style.height=ch+"px";
   const dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(cw*dpr),H=Math.round(ch*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   const box=$s("stCanvasBox");box.style.width=cw+"px";box.style.height=ch+"px";
-  render(cv.getContext("2d"),W,H,{sel:true,dpr,guideX:guide,safe:ST.tool===null&&!ST.gesture&&!ST.sel});syncPlay();
+  render(cv.getContext("2d"),W,H,{sel:true,dpr,guideX:guide,safe:ST.tool===null&&!ST.gesture&&!ST.sel});syncPlay();syncMotionEd();
   placeChrome(cw,ch,dpr)})}
 const fontReady=new Set();
 function fontsFor(L){const k=L.id+"|"+JSON.stringify(L.d);if(fontReady.has(k))return true;
@@ -980,7 +995,7 @@ function drawLineSel(ctx,L,k,dpr){const t=ttCache.get(L.id),i=sel,Ly=L.d.layers[
 function hit(px,py){const cv=$s("stCanvas"),k=cv.clientWidth/SW;
   // the grey + of an empty photo slot always wins, even under text or stickers
   for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden||L.t!=="photo"||!L.ph)continue;const B=photoBox(L),r=Math.max(70,Math.min(B.w,B.h)*.2);if(Math.hypot(px-L.x,py-L.y)<=r)return L}
-  for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden||L.t==="cut"||(L.t==="stk"&&STK[L.kind]&&STK[L.kind].overlay))continue;const B=bounds(L,k*Math.min(2,window.devicePixelRatio||1)),a=-(L.rot||0)*Math.PI/180,dx=px-L.x,dy=py-L.y;
+  for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden||L.t==="cut"||(L.t==="stk"&&STK[L.kind]&&STK[L.kind].overlay)||motionPart(L))continue;const B=bounds(L,k*Math.min(2,window.devicePixelRatio||1)),a=-(L.rot||0)*Math.PI/180,dx=px-L.x,dy=py-L.y;
     const lx=dx*Math.cos(a)-dy*Math.sin(a)-B.dx,ly=dx*Math.sin(a)+dy*Math.cos(a)-B.dy,pad=18;
     if(Math.abs(lx)<=B.hw+pad&&Math.abs(ly)<=B.hh+pad)return L}return null}
 function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:0,id:null};
@@ -1166,6 +1181,7 @@ function renderPanel0(){setTimeout(()=>{placeGrab();if(typeof syncGlass==="funct
     const sw=(a,b,c)=>[...new Set([b,c,...a].filter(Boolean))];if(def.paper)h+=row(L.kind==="tape"?"Colour":"Paper",`<div class="sSw">${sw(PAPERS,def.paper,L.paper).map(c=>`<button class="sDot${L.paper===c?" on":""}" data-paper="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}${pickDot("paper",L.paper)}</div>`);
     if(!def.noInk&&!["frame","tape"].includes(L.kind))h+=row("Ink",`<div class="sSw">${sw(INKS,def.ink,L.ink).map(c=>`<button class="sDot${L.ink===c?" on":""}" data-ink="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}${pickDot("ink",L.ink)}</div>`);
     h+=`<div class="sRow sTogRow"><span>${svg("shadow")}Shadow</span><button class="sTog${L.shadow?" on":""}" role="switch" aria-checked="${L.shadow}" data-act="shadow" aria-label="Shadow"><i></i></button></div>`}
+  else if(t==="photo"&&motionPlayable()){h+=motionPanel()}
   else if(t==="photo"){
     if(L&&L.t==="photo"){h+=`<div class="sHead"><b>Photo sticker</b><div class="sChips">${nativeCut()&&!L.cutout?chip(svg("cut")+(ST.cutting?"Cutting…":"Cut out"),false,'data-act="cutSel"'):""}${chip(svg("swap")+"Replace",false,'data-act="replace"')}${chip(svg("trash")+"Delete",false,'data-act="del" class="warn"')}</div></div>`;
       if(L.cutout)h+=`<p class="sHint">Cut-out: only the person is kept. Pinch to resize, twist to rotate, and move it up or down under Layers.</p><div class="sRow sTogRow"><span>${svg("cut")}Paper edge</span><button class="sTog${L.paper?" on":""}" role="switch" aria-checked="${!!L.paper}" data-act="paper" aria-label="Paper edge"><i></i></button></div>`;
@@ -1201,7 +1217,7 @@ function renderPanel0(){setTimeout(()=>{placeGrab();if(typeof syncGlass==="funct
         <button data-lup="${x.id}" aria-label="Move up">${svg("up")}</button><button data-ldn="${x.id}" aria-label="Move down">${svg("dn")}</button>
         <button data-lvis="${x.id}" aria-label="${x.hidden?"Show":"Hide"}">${svg(x.hidden?"eyeOff":"eye")}</button></div>`});
     h+=`</div><button class="sReset" data-act="reset">Start a new story</button>`;p.innerHTML=h;layerThumbs();p.querySelectorAll("[data-lstk]").forEach(el=>el.appendChild(stkThumb(el.dataset.lstk)));return}
-  p.innerHTML=h;if(t==="text"){curThumb();titleThumbs()}if(t==="photo"){stkThumbs();stkGallery()}}
+  p.innerHTML=h;if(t==="text"){curThumb();titleThumbs()}if(t==="photo"&&!motionPlayable()){stkThumbs();stkGallery()}}
 let stkIO=null;
 function stkThumbs(){const p=$s("stPanel"),els=[...document.querySelectorAll("#stPanel [data-stkth]")];if(!els.length)return;
   const fill=el=>{if(el.dataset.done)return;el.dataset.done="1";el.innerHTML="";el.appendChild(stkThumb(el.dataset.stkth))};
@@ -1223,7 +1239,7 @@ function fxPreviews(key){const o=key&&IMG.get(key);document.querySelectorAll("#s
   if(o){const cv=cover(o.src,o.w,o.h,96,128);applyMatrix(cv,fxMatrix(c.dataset.fxprev,c.dataset.fxprev==="none"?0:.85));x.drawImage(cv,0,0)}
   else{const g=x.createLinearGradient(0,0,96,128);g.addColorStop(0,"#E9B77C");g.addColorStop(1,"#3B2416");x.fillStyle=g;x.fillRect(0,0,96,128);const m=fxMatrix(c.dataset.fxprev,.85);if(m)applyMatrix(c,m)}})}
 
-async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b)return;const L=selL(),d=b.dataset;hapt();
+async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b)return;const L=selL(),d=b.dataset;hapt();if(d.mslot!=null)return motionReplace(+d.mslot);
   if(d.own)return buildOwn();
   if(d.mysave)return saveMyTpl();
   if(d.mydel){const t=b;if(!t.classList.contains("sure")){t.classList.add("sure");t.textContent="Delete";setTimeout(()=>{if(t.isConnected){t.classList.remove("sure");t.innerHTML="&times;"}},2600);return}return delMyTpl(d.mydel)}
@@ -1252,6 +1268,7 @@ async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b
     case"addCut":return addCutout();
     case"cutSel":return L&&cutSelected(L);
     case"placeLoc":return placeFromLocation();
+    case"mpick":return motionPick();
     case"bgUpload":return addBgPhoto();
     case"replace":{if(!L||photoGate())return;const f=await pickFile();if(!f)return;const k=await importFile(f);if(L.cutout){ST.cutting=true;renderPanel();const ck=await visionCut(IMG.get(k));ST.cutting=false;if(!ck){renderPanel();toast("No person found in this photo");return}snapS();L.key=ck;invalidate();changed();renderPanel();return}snapS();L.key=k;L.ph=false;L.px=0;L.py=0;invalidate();changed();renderPanel();return}
     case"del":{if(!L)return;snapS();S.layers=S.layers.filter(x=>x!==L);ST.sel=null;changed();renderPanel();return}
@@ -1344,11 +1361,53 @@ function madeWith(ctx,W,H){const k=W/SW,w=330*k,h=88*k,x=(W-w)/2,y=1482*k;ctx.sa
   ctx.fillStyle="#FFFFFF";ctx.textAlign="left";ctx.textBaseline="alphabetic";const tx=ix+s+15*k;
   ctx.font=`500 ${21*k}px -apple-system, "SF Pro Text", "DM Sans", sans-serif`;ctx.fillText((window.tr||String)("Made with"),tx,y+38*k);
   ctx.font=`600 ${35*k}px -apple-system, "SF Pro Display", "DM Sans", sans-serif`;ctx.fillText("Studio Typo",tx,y+72*k,w-(tx-x)-16*k);ctx.restore()}
-function motionDraw(ctx,W,H,t){const M=MOTION[S.motion];M.frame(ctx,W,H,t);if(!canUse())madeWith(ctx,W,H)}
+function motionDraw(ctx,W,H,t){const M=MOTION[S.motion];if(!M)return;M.frame(ctx,W,H,t);if(!canUse())madeWith(ctx,W,H)}
+/* envelope: the envelope slides up, the flap opens, the photos come out one by one, the words appear */
+MOTION.envelope={dur(){const n=S.layers.filter(L=>L.ep&&!L.hidden).length;return 1.75+n*.45+2},
+  frame(ctx,W,H,t){const back=q=>{q=Math.min(1,Math.max(0,q));const c1=1.3,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)},inE=easeO(t/.75),fl=easeIO((t-.9)/.75),n=S.layers.filter(L=>L.ep&&!L.hidden).length,tt=1.75+n*.45+.2;
+    render(ctx,W,H,{lfx:L=>{if(L.eb||L.efr)return{px:L.x,py:L.y,dy:720*(1-inE),al:Math.min(1,t*3)};
+      if(L.ef){const h=L.w*(STK[L.kind]?STK[L.kind].r:.46),hy=L.y+h/2,sy=-1+2*fl;return Object.assign({px:L.x,py:hy,dy:720*(1-inE),sx:1,sy:Math.abs(sy)<.02?.02*Math.sign(sy||1):sy,sc:1,al:Math.min(1,t*3),late:sy<0},sy<0?{paper:"#C49B70",ink:"#C49B70"}:{})}
+      if(L.ep){const q=(t-1.75-(L.ep-1)*.45)/.6;if(q<=0)return{px:L.x,py:L.y,al:0};const e=back(q);return{px:L.x,py:L.y,dy:520*(1-e),rot:-(L.rot||0)*(1-Math.min(1,e)),sc:1,al:1}}
+      if(L.et){const q=(t-tt-(L.et-1)*.25)/.5;if(q<=0)return{px:L.x,py:L.y,al:0};const e=easeO(q);return{px:L.x,py:L.y,dy:24*(1-e),sc:1,al:Math.min(1,q*1.5)}}
+      return null}})}};
+/* film: the canister drops in, the strip unrolls and every frame develops, then the words appear */
+MOTION.film={dur(){return 5.2},
+  frame(ctx,W,H,t){const back=q=>{q=Math.min(1,Math.max(0,q));const c1=1.5,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)},st=S.layers.find(L=>L.fs===1&&!L.hidden);
+    const top=st?st.y-st.w*(STK[st.kind]?STK[st.kind].r:1.73)/2:380,len=st?st.w*(STK[st.kind]?STK[st.kind].r:1.73):1009,e=easeIO((t-.7)/2.2),y1=top-50+e*(len+80),tReveal=y=>.7+2.2*Math.min(1,Math.max(0,(y-top+50)/(len+80)));
+    render(ctx,W,H,{lfx:L=>{if(L.fc){const q=back(t/.7);return{px:L.x,py:L.y,dy:-560*(1-q),rot:-12*(1-Math.min(1,q))+(t>.7&&t<2.9?Math.sin(t*22)*1.6*(1-e):0),sc:1,al:Math.min(1,t*3)}}
+      if(L.fs){const r={px:L.x,py:L.y,sc:1,al:1,clip:[0,0,SW,y1]};if(L.t==="photo"){const b=L.y+L.w/1.5/2,tr=tReveal(b);r.dev=Math.max(0,Math.min(.9,1-(t-tr)/1.3))}return r}
+      if(L.ft){const q=(t-3.05-(L.ft-1)*.25)/.45;if(q<=0)return{px:L.x,py:L.y,al:0};const e2=easeO(q);return{px:L.x,py:L.y,sc:1+.35*(1-e2),al:Math.min(1,q*2)}}
+      return null}})}};
+/* simple editing for moving templates: pick photos, the template places them; titles stay editable; no stickers or layers */
+const MFLAGS=["mg","md","ep","eb","ef","efr","fs","fc"];
+function motionPart(L){return motionPlayable()&&L.t!=="title"&&MFLAGS.some(f=>L[f])}
+function motionSlots(){return S.layers.filter(L=>L.t==="photo"&&!L.hidden&&MFLAGS.some(f=>L[f]))}
+function motionGroups(){const g=[],seen=new Map();motionSlots().forEach(L=>{const k=L.grpKey||L.key;if(!seen.has(k)){seen.set(k,g.length);g.push([])}g[seen.get(k)].push(L)});return g}
+function pickFiles(limit){if(nativePick())return new Promise(res=>{const id="m"+Date.now();
+    window.__photosPicked=(i,arr)=>{if(i!==id)return;window.__photosPicked=null;Promise.all((arr||[]).map(d=>fetch(d).then(r=>r.blob()).catch(()=>null))).then(b=>res(b.filter(Boolean)))};
+    try{nativePick().postMessage({id,limit})}catch(e){res([])}});
+  return new Promise(res=>{const old=$s("stFileIn");if(old)old.remove();const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;i.id="stFileIn";
+    i.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";document.body.appendChild(i);
+    i.onchange=()=>{const f=[...(i.files||[])].slice(0,limit);i.remove();res(f)};i.addEventListener("cancel",()=>{i.remove();res([])});i.click()})}
+async function motionPick(){const groups=motionGroups(),slots=motionSlots();if(!slots.length)return;const files=await pickFiles(slots.length);if(!files.length)return;snapS();
+  let keys=[];for(const f of files){try{keys.push(await importFile(f))}catch(e){}}if(!keys.length){toast("Couldn't open that photo");return}
+  const put=(L,key)=>{L.grpKey=L.grpKey||L.key;L.key=key;L.ph=false;L.px=0;L.py=0;L.pz=1};
+  if(keys.length>groups.length)slots.forEach((L,j)=>put(L,keys[j%keys.length]));else groups.forEach((g,i)=>{if(keys[i])g.forEach(L=>put(L,keys[i]))});
+  invalidate();changed();renderPanel();draw();hapt("MEDIUM");setTimeout(()=>{if(motionPlayable()&&!ST.playing)playMotion()},350)}
+function motionPanel(){const groups=motionGroups(),slots=motionSlots(),n=groups.length,max=slots.length;
+  return `<div class="sHead"><b>Your photos</b><span class="sSub">${n===max?`Pick ${n} photos`:`Pick ${n} to ${max} photos`} · the template does the rest</span></div>
+  <button class="sMotionPick" data-act="mpick">${svg("photo",2)}<span>Choose photos</span></button>
+  <div class="sMotionThumbs">${groups.map((g,i)=>`<button data-mslot="${i}" aria-label="Photo ${i+1}"><img src="${thumbOf(g[0].key)}" alt=""><i>${i+1}</i></button>`).join("")}</div>
+  <p class="sHint">Tap a photo to change only that one. Tap a title on your story to change the words.</p>`}
+async function motionReplace(i){const g=motionGroups()[i];if(!g)return;const f=await pickFile();if(!f)return;snapS();let key;try{key=await importFile(f)}catch(e){toast("Couldn't open that photo");return}
+  g.forEach(L=>{L.grpKey=L.grpKey||L.key;L.key=key;L.ph=false;L.px=0;L.py=0;L.pz=1});invalidate();changed();renderPanel();draw()}
+function syncMotionEd(){const on=motionPlayable(),r=document.documentElement;if(r.classList.contains("motionEd")===on)return;r.classList.toggle("motionEd",on);
+  const b=document.querySelector('#storyEd .sDockTools [data-tool="photo"]');if(b){const ic=b.querySelector("svg");if(ic)ic.outerHTML=svg(on?"photo":"stk");b.querySelectorAll(".lg,.sm").forEach(e=>e.textContent=on?"Photos":"Stickers");b.setAttribute("aria-label",on?"Photos":"Stickers")}
+  if(on&&(ST.tool==="layers"))ST.tool=null;if(typeof syncGlass==="function")setTimeout(syncGlass,0)}
 function motionPlayable(){return !!(S.motion&&MOTION[S.motion])}
 function syncPlay(){const b=$s("stPlay");if(b)b.classList.toggle("hidden",!motionPlayable()||ST.editing);if(b)b.classList.toggle("on",!!ST.playing)}
 async function playMotion(){if(ST.playing){ST.stop=true;return}const M=MOTION[S.motion];if(!M)return;const cv=$s("stCanvas");if(!cv)return;ST.sel=null;ST.playing=true;ST.stop=false;syncPlay();
-  const x=cv.getContext("2d"),D=M.dur(),t0=performance.now();await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;if(ST.stop||!ST.open||t>D){res();return}motionDraw(x,cv.width,cv.height,t);requestAnimationFrame(step)};requestAnimationFrame(step)});
+  const x=cv.getContext("2d"),D=M.dur(),t0=performance.now(),doc=S;await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;if(ST.stop||!ST.open||t>D||S!==doc||!motionPlayable()){res();return}motionDraw(x,cv.width,cv.height,t);requestAnimationFrame(step)};requestAnimationFrame(step)});
   ST.playing=false;ST.stop=false;syncPlay();draw()}
 async function recordMotion(){const M=MOTION[S.motion];await Promise.all(S.layers.filter(L=>L.t==="title").map(L=>ensureFonts(L.d)).concat([ensureFonts(STK_FONTS)]));stCache.clear();
   const types=["video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"],type=window.MediaRecorder&&MediaRecorder.isTypeSupported?types.find(t=>MediaRecorder.isTypeSupported(t)):null;if(!type)throw new Error("novideo");
@@ -1448,7 +1507,7 @@ async function igAudit(){const out=[];for(const t of sTpls()){const d=tplDoc(t);
 async function igExtents(){const out={};for(const t of storyTemplates()){const d=tplDoc(t,true);await igPrep(d);let y0=1e9,y1=-1e9;
     for(const L of d.layers){if(igSkip(L))continue;let y;try{y=igYs(L)}catch(e){continue}y0=Math.min(y0,y[0]);y1=Math.max(y1,y[1])}if(y1>y0)out[t.id]=[Math.round(y0),Math.round(y1)]}return out}
 /* test hooks for store screenshots: a template with its sample photos shown as real photos, panel state, selection */
-async function shotTpl(id){await applyTpl(sTpls().findIndex(t=>t.id===id));S.layers.forEach(L=>{if(L.t==="photo")L.ph=false});if(S.bg)S.bg.ph=false;ST.sel=null;invalidate();draw()}
+async function shotTpl(id){ST.noAuto=true;await applyTpl(sTpls().findIndex(t=>t.id===id));ST.noAuto=false;S.layers.forEach(L=>{if(L.t==="photo")L.ph=false});if(S.bg)S.bg.ph=false;ST.sel=null;invalidate();draw()}
 function shotState(tool,selPhoto){ST.tool=tool||null;if(tool)ST.lastTool=tool;ST.sel=selPhoto?(S.layers.find(L=>L.t==="photo")||{}).id||null:null;renderPanel();show()}
 /* the advent designs can arrive after the template list was built (first launch): rebuild it so "Today's sticker" shows up */
 function refreshTpl(){TPL=null;if(ST.open&&ST.tool==="tpl")renderPanel()}

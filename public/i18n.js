@@ -143,6 +143,8 @@
   "Made with":"Gemaakt met","Free videos carry a small “Made with Studio Typo” badge. Pro saves them without it.":"Gratis video's krijgen een kleine badge “Gemaakt met Studio Typo”. Met Pro bewaar je ze zonder.",
   "HOW IT WORKS":"ZO WERKT HET","starts here":"begint hier","1 · pick a template":"1 · kies een template","2 · tap + for photos":"2 · tik op + voor foto's","3 · TEXT & STICKERS":"3 · TEKST & STICKERS",
   "4 · Filters & effects":"4 · Filters & effecten","5 · save to your Story":"5 · bewaar voor je story","THEN SHARE IT":"EN DEEL HEM",
+  "Your photos":"Je foto's","Choose photos":"Kies foto's","Tap a photo to change only that one. Tap a title on your story to change the words.":"Tik op een foto om alleen die te wisselen. Tik op een titel in je story om de woorden aan te passen.",
+  "Photos":"Foto's",
   "Slow":"Traag","Watch":"Bekijk","Next":"Volgende","Back":"Terug","Settings":"Instellingen","Language":"Taal"
   };
   /* sentences with a number or a name in them */
@@ -150,6 +152,7 @@
     [/^(\d+) days free$/,(m,n)=>`${n} dagen gratis`],[/^SAVE (\d+)%$/,(m,n)=>`BESPAAR ${n}%`],[/^(\d+)\+ designs$/,(m,n)=>`${n}+ designs`],
     [/^🎁 This one opens on (\d+) December$/,(m,n)=>`🎁 Deze gaat open op ${n} december`],[/^Free: (\d+) designs, the full editor, Build your own and (\d+) Story templates\. Pro: everything\.$/,(m,a,b)=>`Gratis: ${a} designs, de volledige editor, Maak je eigen en ${b} storytemplates. Pro: alles.`],
     [/^(\d+) days of$/,(m,n)=>`${n} dagen`],
+    [/^Pick (\d+) photos · the template does the rest$/,(m,n)=>`Kies ${n} foto's · de template doet de rest`],[/^Pick (\d+) to (\d+) photos · the template does the rest$/,(m,a,b)=>`Kies ${a} tot ${b} foto's · de template doet de rest`],[/^Photo (\d+)$/,(m,n)=>`Foto ${n}`],
     [/^Add your photos · (\d+) to go$/,(m,n)=>`Voeg je foto's toe · nog ${n}`],[/^Day (\d+) of (\d+) is ready$/,(m,a,b)=>`Dag ${a} van ${b} staat klaar`]
   ];
   function tr(s){if(LANG!=="nl"||s==null)return s;const t=String(s),k=t.trim();if(!k)return t;let v=NL[k];

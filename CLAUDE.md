@@ -61,6 +61,8 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 ## Motion (2.1)
 - A template with `motion:"reel"` (now `tview`, Photo reel) plays an animation: layers with `mg:1` (the `viewreel` disc + its 14 photo windows) spin in around the disc, then every different photo shows as a slide, then the story settles. Engine: `MOTION` in `story.js` (`render()` takes `o.lfx(L)` for per-layer motion and `o.over` for overlays).
 - The canvas gets a play button (`#stPlay`) when the story moves. Save asks Video / Photo; video = `MediaRecorder` on a canvas stream (mp4/H.264 on iOS), saved with `NP.Media.saveVideo`. Test hooks: `STORY.motionFrame(t,w)`, `STORY.motionDur()`, `STORY.recordMotion()`.
+- More moving templates: `tenvelope` (`MOTION.envelope`, flags eb/ef/ep/efr/et: the flap opens, photos slide out) and `tfilmroll` (`MOTION.film`, flags fc/fs/ft: the canister drops, the strip unrolls with `clip`).
+- Moving templates have a simple edit mode (`syncMotionEd()`, `html.motionEd`): the Stickers tool becomes "Photos" (`motionPanel()`: "Choose photos" picks several at once, in order, and spreads them over the photo groups; tap a numbered thumb to swap one). Layers is hidden, stickers can't be added, titles stay editable. Native: `photoPicker` with `limit` > 1 → PHPicker `.ordered`, answer `window.__photosPicked(id,[dataURLs])`.
 - Travel tips bubbles with `glass()` in `stickers.js` are drawn on frosted glass: `glassUnder()` blurs what is under them (needs `ctx.filter`; otherwise a downscale blur).
 
 ## Fonts

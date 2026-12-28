@@ -432,3 +432,11 @@ html.storyOpen .shell{visibility:hidden}
 .sTpl:has(.sTplMove){container-type:inline-size}
 .sTplMove{position:absolute;left:7px;top:calc(100cqw * 16 / 9 - 26px);z-index:2;display:inline-flex;align-items:center;gap:3px;height:19px;box-sizing:border-box;font-family:-apple-system,"SF Pro Text","DM Sans",sans-serif;font-size:9px;font-weight:600;line-height:1;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#FFF8F0;background:rgba(18,13,10,.5);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border:.5px solid rgba(255,255,255,.28);border-radius:999px;padding:0 7px 0 5px;pointer-events:none}
 .sTplMove svg{width:9px;height:9px;stroke:none}
+/* 2.1 moving templates: simple photo panel; stickers and layers are off */
+.motionEd #storyEd .sDockTools [data-tool="layers"]{display:none}
+.sMotionPick{width:100%;height:48px;border-radius:16px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;margin:2px 0 12px}
+.sMotionPick svg{width:20px;height:20px}
+.sMotionThumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.sMotionThumbs button{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:rgba(var(--ink),.08)}
+.sMotionThumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.sMotionThumbs i{position:absolute;left:5px;top:5px;min-width:18px;height:18px;border-radius:9px;background:rgba(18,13,10,.6);color:#fff;font:600 10px/18px -apple-system,"DM Sans",sans-serif;font-style:normal;text-align:center}

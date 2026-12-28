@@ -37,6 +37,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
     private var glassBar: GlassBarView?
     private var pickId = ""
+    fileprivate var pickLimit = 1
     private var topView: GlassTopView?
 
     override func capacitorDidLoad() {
@@ -118,7 +119,7 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
         if message.name == "remind" { handleRemind((message.body as? [String: Any]) ?? [:]); return }
         if message.name == "pickPhoto" {
             let body = (message.body as? [String: Any]) ?? [:]
-            presentPhotoPicker((body["id"] as? String) ?? "")
+            presentPhotoPicker((body["id"] as? String) ?? "", limit: (body["limit"] as? Int) ?? 1)
             return
         }
         if message.name == "igStory" {
@@ -538,11 +539,14 @@ extension MainViewController {
 
 // MARK: - Studio Typo: photo picker straight into the photo library (no "Photo Library / Take Photo / Choose File" menu)
 extension MainViewController: PHPickerViewControllerDelegate {
-    func presentPhotoPicker(_ id: String) {
+    // 2.1: limit > 1 = pick several photos at once (moving templates); they come back in the order they were picked
+    func presentPhotoPicker(_ id: String, limit: Int = 1) {
         pickId = id.replacingOccurrences(of: "'", with: "")
+        pickLimit = max(1, limit)
         var config = PHPickerConfiguration()
         config.filter = .images
-        config.selectionLimit = 1
+        config.selectionLimit = pickLimit
+        if pickLimit > 1, #available(iOS 15.0, *) { config.selection = .ordered }
         config.preferredAssetRepresentationMode = .current
         let picker = PHPickerViewController(configuration: config)
         picker.delegate = self
@@ -552,6 +556,7 @@ extension MainViewController: PHPickerViewControllerDelegate {
     func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
         picker.dismiss(animated: true)
         let id = pickId
+        if pickLimit > 1 { loadMany(results, id); return }
         guard let provider = results.first?.itemProvider, provider.canLoadObject(ofClass: UIImage.self) else {
             photoPicked(id, nil)
             return
@@ -571,6 +576,33 @@ extension MainViewController: PHPickerViewControllerDelegate {
                 image.draw(in: CGRect(origin: .zero, size: size))
             }
             self.photoPicked(id, resized.jpegData(compressionQuality: 0.9)?.base64EncodedString())
+        }
+    }
+
+    private func loadMany(_ results: [PHPickerResult], _ id: String) {
+        var out = [String?](repeating: nil, count: results.count)
+        let lock = NSLock()
+        let group = DispatchGroup()
+        for (i, r) in results.enumerated() {
+            let p = r.itemProvider
+            guard p.canLoadObject(ofClass: UIImage.self) else { continue }
+            group.enter()
+            p.loadObject(ofClass: UIImage.self) { object, _ in
+                defer { group.leave() }
+                guard let image = object as? UIImage, image.size.width > 0, image.size.height > 0 else { return }
+                let maxSide: CGFloat = 1800
+                let scale = min(1, maxSide / max(image.size.width, image.size.height))
+                let size = CGSize(width: floor(image.size.width * scale), height: floor(image.size.height * scale))
+                let format = UIGraphicsImageRendererFormat.default()
+                format.scale = 1
+                let resized = UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+                let b64 = resized.jpegData(compressionQuality: 0.88)?.base64EncodedString()
+                lock.lock(); out[i] = b64; lock.unlock()
+            }
+        }
+        group.notify(queue: .main) {
+            let list = out.compactMap { $0 }.map { "'data:image/jpeg;base64,\($0)'" }.joined(separator: ",")
+            self.webView?.evaluateJavaScript("window.__photosPicked&&window.__photosPicked('\(id)',[\(list)])", completionHandler: nil)
         }
     }
 
