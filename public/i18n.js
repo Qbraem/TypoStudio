@@ -143,7 +143,12 @@
   "Made with":"Gemaakt met","Free videos carry a small “Made with Studio Typo” badge. Pro saves them without it.":"Gratis video's krijgen een kleine badge “Gemaakt met Studio Typo”. Met Pro bewaar je ze zonder.",
   "HOW IT WORKS":"ZO WERKT HET","starts here":"begint hier","1 · pick a template":"1 · kies een template","2 · tap + for photos":"2 · tik op + voor foto's","3 · TEXT & STICKERS":"3 · TEKST & STICKERS",
   "4 · Filters & effects":"4 · Filters & effecten","5 · save to your Story":"5 · bewaar voor je story","THEN SHARE IT":"EN DEEL HEM",
-  "Your photos":"Je foto's","Choose at least 4 photos":"Kies minstens 4 foto's","Choose photos":"Kies foto's","Tap a photo to change only that one. Tap a title on your story to change the words.":"Tik op een foto om alleen die te wisselen. Tik op een titel in je story om de woorden aan te passen.",
+  "Your photos":"Je foto's","NEW IN 2.1":"NIEUW IN 2.1","What's New in":"Nieuw in","Stories that move":"Stories die bewegen",
+  "Film roll and Photo reel turn 4 to 14 of your photos into a short video. Pick your photos, the template does the rest.":"Film roll en Photo reel maken van 4 tot 14 van je foto's een korte video. Kies je foto's, de template doet de rest.",
+  "New templates with location bubbles, chats and postcards to share your favourite spots.":"Nieuwe templates met locatiebubbels, chats en postkaarten om je favoriete plekjes te delen.",
+  "Now in Dutch":"Nu ook in het Nederlands","Studio Typo follows the language of your iPhone.":"Studio Typo volgt de taal van je iPhone.",
+  "A new tool bar":"Een nieuwe werkbalk","The Story Builder tools now sit in a Liquid Glass bar at the bottom.":"De tools van de Story Builder staan nu onderaan in een balk van Liquid Glass.",
+"Choose at least 4 photos":"Kies minstens 4 foto's","Choose photos":"Kies foto's","Tap a photo to change only that one. Tap a title on your story to change the words.":"Tik op een foto om alleen die te wisselen. Tik op een titel in je story om de woorden aan te passen.",
   "Photos":"Foto's",
   "Slow":"Traag","Watch":"Bekijk","Next":"Volgende","Back":"Terug","Settings":"Instellingen","Language":"Taal"
   };

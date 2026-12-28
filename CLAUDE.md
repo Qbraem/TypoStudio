@@ -28,6 +28,10 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 - `ios/App/ci_scripts/ci_post_clone.sh`: what Xcode Cloud runs (npm install + `cap sync ios`).
 - `appstore/`: metadata, review notes and screenshots.
 
+## What's New (from 2.1)
+- `WHATS_NEW` in `index.html` (`key`, `kicker`, `art` = 3 template ids with the big one last, `items` with `ic` play/pin/globe/glass, `t`, `d`, optional `show()`). Shown once per `key` to people who used the app before (`onbSeen`); new installs mark it seen when the onboarding closes (`wnSeen()`). After it closes the New Year's Eve splash may follow. Preview with `?whatsnew`.
+- **For every big update:** bump `key` and `kicker`, rewrite the items and art, and add the Dutch texts to `i18n.js`.
+
 ## IDs
 - Render service `srv-dbtd9ejm8hqs73aj3lvg`, workspace `tea-dbqoj6ec6qcc73fvj85g`, URL studio-typo.onrender.com.
 - Apple ID `6835602280`, bundle `be.qbraem.studiotypo.app`, contact qbraem@gmail.com.
