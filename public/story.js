@@ -708,11 +708,11 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("envfront",SW/2,1250,.82,{efr:1}),
     Object.assign(T(D("te1","Story","Greetings from",[L("GREETINGS FROM","DM Sans",30,0,-78,{weight:700,spacing:22}),L("Valencia","Italiana",118,0,8,{spacing:10,upper:true}),L("SUMMER  ·  2026","DM Sans",26,0,92,{weight:700,spacing:18})],{colors:{main:"#2B1E14",accent:"#2B1E14"}}),SW/2,1400,1),{et:1})]},
   {id:"tfilmroll",grp:"trip",name:"Film roll",motion:"film",bg:{type:"photo",photo:"b:paper",dim:0},fx:{name:"warm",amount:.25,grain:true,vig:false},layers:[
-    K("filmstrip35",700,884.5,.54,{fs:1}),
-    ...["street","umbrellas","boat"].map((k,i)=>P("b:"+k,700,558.7+i*328.3,466.6,{aspect:"3:2",fs:i+2})),
-    K("canister",240,560,.36,{rot:-4,fc:1,f:{side:"MOMENTS",title:"35mm Film",iso:"400"}}),
-    Object.assign(T(D("tf1","Story","Moments",[L("moments","Caveat",170,0,0,{weight:700,rotate:-4})],{colors:{main:"#1E1A16",accent:"#1E1A16"}}),SW/2,1520,1),{ft:1}),
-    Object.assign(T(D("tf2","Story","Shot on film",[L("SHOT ON 35MM  ·  SUMMER '26","DM Mono",28,0,0,{spacing:6})],{colors:{main:"#4A4036",accent:"#4A4036"}}),SW/2,1625,1),{ft:2})]},
+    K("filmstrip35",690,904,.9074,{fs:1}),
+    ...["street","umbrellas","boat"].map((k,i)=>P("b:"+k,393.1+i*276.9,904,262.3,{aspect:"3:2",fs:i+2})),
+    K("canister",140,900,.19,{fc:1,f:{side:"MOMENTS",title:"35mm Film",iso:"400"}}),
+    Object.assign(T(D("tf1","Story","Moments",[L("moments","Caveat",170,0,0,{weight:700,rotate:-4})],{colors:{main:"#1E1A16",accent:"#1E1A16"}}),SW/2,600,1),{ft:1}),
+    Object.assign(T(D("tf2","Story","Shot on film",[L("SHOT ON 35MM  ·  SUMMER '26","DM Mono",28,0,0,{spacing:6})],{colors:{main:"#4A4036",accent:"#4A4036"}}),SW/2,1210,1),{ft:2})]},
   /* Travel tips, postcard style */
   {id:"tview",grp:"trip",name:"Photo reel",motion:"reel",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:farm",ph:true,dim:.5,blur:8,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:true},layers:[
     T(D("tv1","Story","This is",[L("THIS IS","Playfair Display",50,0,-95,{weight:400,spacing:8}),L("Valencia","Playfair Display",190,0,40,{weight:400,upper:true})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:10}),SW/2,420,1),
@@ -768,7 +768,7 @@ let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.
 function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
   d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;d.motion=t.motion||null;if(!raw)igFit(d,t.id);return d}
 /* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
-const IGFIT={tenvelope:[391,1542],tfilmroll:[294,1637],trecap:[204,1871],twhere:[663,1654],tstay:[963,1654],tgoals:[421,699],tooo:[431,1489],tsearch:[288,1685],tcard:[463,1477],tspy:[560,1480],ttips:[541,1681],tchat:[493,1740],tview:[302,1662],tpost:[394,1588],tcity:[377,1543],tposter:[361,1559],tstamp:[310,1284],vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
+const IGFIT={tenvelope:[391,1542],tfilmroll:[532,1222],trecap:[204,1871],twhere:[663,1654],tstay:[963,1654],tgoals:[421,699],tooo:[431,1489],tsearch:[288,1685],tcard:[463,1477],tspy:[560,1480],ttips:[541,1681],tchat:[493,1740],tview:[302,1662],tpost:[394,1588],tcity:[377,1543],tposter:[361,1559],tstamp:[310,1284],vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
 function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10-(d.motion?112:0); /* moving templates keep a band free for the free-video badge */if(y0>=T&&y1<=Bt)return;
   const k=Math.min(1,(Bt-T)/(y1-y0)),c0=(y0+y1)/2,c1=k<1?(T+Bt)/2:Math.min(Bt-(y1-y0)/2,Math.max(T+(y1-y0)/2,c0));
   d.layers.forEach(L=>{if(igSkip(L))return;L.x=SW/2+(L.x-SW/2)*k;L.y=c1+(L.y-c0)*k;if(L.t==="title")L.s*=k;else if(L.w)L.w*=k})}
@@ -1371,12 +1371,14 @@ MOTION.envelope={dur(){const n=S.layers.filter(L=>L.ep&&!L.hidden).length;return
       if(L.et){const q=(t-tt-(L.et-1)*.25)/.5;if(q<=0)return{px:L.x,py:L.y,al:0};const e=easeO(q);return{px:L.x,py:L.y,dy:24*(1-e),sc:1,al:Math.min(1,q*1.5)}}
       return null}})}};
 /* film: the canister drops in, the strip unrolls and every frame develops, then the words appear */
-MOTION.film={dur(){return 5.2},
-  frame(ctx,W,H,t){const back=q=>{q=Math.min(1,Math.max(0,q));const c1=1.5,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)},st=S.layers.find(L=>L.fs===1&&!L.hidden);
-    const top=st?st.y-st.w*(STK[st.kind]?STK[st.kind].r:1.73)/2:380,len=st?st.w*(STK[st.kind]?STK[st.kind].r:1.73):1009,e=easeIO((t-.7)/2.2),y1=top-50+e*(len+80),tReveal=y=>.7+2.2*Math.min(1,Math.max(0,(y-top+50)/(len+80)));
-    render(ctx,W,H,{lfx:L=>{if(L.fc){const q=back(t/.7);return{px:L.x,py:L.y,dy:-560*(1-q),rot:-12*(1-Math.min(1,q))+(t>.7&&t<2.9?Math.sin(t*22)*1.6*(1-e):0),sc:1,al:Math.min(1,t*3)}}
-      if(L.fs){const r={px:L.x,py:L.y,sc:1,al:1,clip:[0,0,SW,y1]};if(L.t==="photo"){const b=L.y+L.w/1.5/2,tr=tReveal(b);r.dev=Math.max(0,Math.min(.9,1-(t-tr)/1.3))}return r}
-      if(L.ft){const q=(t-3.05-(L.ft-1)*.25)/.45;if(q<=0)return{px:L.x,py:L.y,al:0};const e2=easeO(q);return{px:L.x,py:L.y,sc:1+.35*(1-e2),al:Math.min(1,q*2)}}
+MOTION.film={dur(){return 5.6},
+  frame(ctx,W,H,t){const back=q=>{q=Math.min(1,Math.max(0,q));const c1=1.4,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)},
+    st=S.layers.find(L=>L.fs===1&&!L.hidden),cn=S.layers.find(L=>L.fc&&!L.hidden),slot=cn?cn.x+cn.w*.36:222,right=st?st.x+st.w/2:1180,
+    T0=.8,T1=3.6,pull=q=>{q=Math.min(1,Math.max(0,q));return 1-Math.pow(1-q,2.4)},dx=tt=>-(right-slot+20)*(1-pull((tt-T0)/(T1-T0))),cur=dx(t);
+    const outAt=need=>{if(need<=dx(T0))return T0;let a=T0,b=T1;for(let i=0;i<24;i++){const c=(a+b)/2;if(dx(c)>=need)b=c;else a=c}return b};
+    render(ctx,W,H,{lfx:L=>{if(L.fc){const q=back(t/.75),pulling=t>T0&&t<T1?Math.sin(t*31)*(1-pull((t-T0)/(T1-T0))):0;return{px:L.x,py:L.y,dy:-640*(1-q),dx:pulling*1.6,rot:-9*(1-Math.min(1,q))+pulling*.6,sc:1,al:Math.min(1,t*3)}}
+      if(L.fs){const r={px:L.x,py:L.y,dx:cur,sc:1,al:1,clip:[slot,0,SW+400,SH]};if(L.t==="photo"){const tr=outAt(slot-(L.x-L.w/2));r.dev=Math.max(0,Math.min(.9,1-(t-tr)/1.2))}return r}
+      if(L.ft){const q=(t-3.5-(L.ft-1)*.25)/.45;if(q<=0)return{px:L.x,py:L.y,al:0};const e2=easeO(q);return{px:L.x,py:L.y,sc:1+.35*(1-e2),al:Math.min(1,q*2)}}
       return null}})}};
 /* simple editing for moving templates: pick photos, the template places them; titles stay editable; no stickers or layers */
 const MFLAGS=["mg","md","ep","eb","ef","efr","fs","fc"];
