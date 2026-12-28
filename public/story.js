@@ -7,7 +7,7 @@
 "use strict";
 const SW=1080,SH=1920;
 const $s=id=>document.getElementById(id);
-const IC={
+const IC={play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
   tpl:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
   close:'<path d="M6 6l12 12M18 6L6 18"/>',
   undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
@@ -699,10 +699,10 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
     K("chatout",610,860,.8,{f:{text:"Already on it.\nSaving the best spots ✨"}}),
     P("b:italy",SW/2,1380,560,{frame:"rounded",aspect:"4:5",rot:-2,shadow:true})]},
   /* Travel tips, postcard style */
-  {id:"tview",grp:"trip",name:"Photo reel",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:farm",ph:true,dim:.5,blur:8,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:true},layers:[
+  {id:"tview",grp:"trip",name:"Photo reel",motion:"reel",place:{name:"Valencia",region:"Spain"},bg:{type:"photo",photo:"b:farm",ph:true,dim:.5,blur:8,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:true},layers:[
     T(D("tv1","Story","This is",[L("THIS IS","Playfair Display",50,0,-95,{weight:400,spacing:8}),L("Valencia","Playfair Display",190,0,40,{weight:400,upper:true})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:10}),SW/2,420,1),
-    K("viewreel",SW/2,1060,.9,{f:{top:"Travel edition",title:"Reels around\nValencia",sub:"7 places to see"}}),
-    ...["valencia","tower","alley","street","beach","umbrellas","boat"].map((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/7;return P("b:"+k,SW/2+Math.cos(a)*350,1060+Math.sin(a)*350,162,{aspect:"1:1",frame:"rounded",rot:a*180/Math.PI+90})}),
+    K("viewreel",SW/2,1060,.9,{mg:1,f:{top:"Travel edition",title:"Reels around\nValencia",sub:"7 places to see"}}),
+    ...Array.from({length:14},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/14,k=["valencia","tower","alley","street","beach","umbrellas","boat"][i%7];return P("b:"+k,SW/2+Math.cos(a)*SW*.9*.37,1060+Math.sin(a)*SW*.9*.37,SW*.9*.115,{aspect:"1:1",frame:"rounded",rot:a*180/Math.PI+90,mg:1})}),
     T(D("tv2","Story","Reel line",[L("SUN, STREETS AND THE SEA","Playfair Display",38,0,0,{weight:400,spacing:4})],{colors:{main:"#FFFFFF",accent:"#FFFFFF"},shadow:8}),SW/2,1640,1)]},
   {id:"tpost",grp:"trip",name:"Could be us",bg:{type:"photo",photo:"b:street",ph:true,dim:.12,phy:.5},fx:{name:"warm",amount:.3,grain:true,vig:false},layers:[
     K("postback",810,960,.5,{rot:5}),
@@ -751,7 +751,7 @@ const tplPro=id=>!!id&&id!=="welcome"&&(String(id).startsWith("my:")||!FREE_TPL.
 function storyNeedsPro(){return tplPro(S.tpl)||S.layers.some(L=>L.t==="title"&&L.d&&L.d.pro)}
 let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.grp!=="xmas"||xmasTplSeason())&&(t.grp!=="ny"||nyTplSeason())&&(t.grp!=="val"||valTplSeason())));
 function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
-  d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;if(!raw)igFit(d,t.id);return d}
+  d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;d.motion=t.motion||null;if(!raw)igFit(d,t.id);return d}
 /* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
 const IGFIT={twhere:[663,1654],tstay:[963,1654],tgoals:[421,699],tooo:[431,1489],tsearch:[288,1685],tcard:[463,1477],tspy:[560,1480],ttips:[541,1681],tchat:[493,1740],tview:[302,1662],tpost:[394,1588],tcity:[377,1543],tposter:[361,1559],tstamp:[310,1284],vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
 function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10;if(y0>=T&&y1<=Bt)return;
@@ -846,8 +846,9 @@ function render(ctx,W,H,o={}){PHUI=!!o.sel;camSync(o.doc||S);
   if(b.dim>0&&(bc||b.type!=="color")){ctx.fillStyle=`rgba(0,0,0,${b.dim})`;ctx.fillRect(0,0,W,H)}
   if(PHUI&&bc&&b.ph&&!ST.editing){phLook(ctx,0,0,W,H);const r=Math.min(W,H)*.075;ctx.save();ctx.font=`600 ${r*.42}px system-ui,-apple-system,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="rgba(255,255,255,.95)";ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=r*.3;const sp=b.phx?null:bgPhSpot(),px=b.phx||sp[0],py=b.phx?(S.bg.phy||BGB.y):sp[1];if(!b.phx)ctx.fillText("Tap + for your photo",W*px,H*py+r*1.65);ctx.restore();phBadge(ctx,W*px,H*py,b.phx?r*.75:r)}
   // layers
-  for(const L of S.layers){if(L.hidden)continue;if(L.t==="cut"){drawCut(ctx,L,W,H);continue}ctx.save();ctx.translate(L.x*k,L.y*k);ctx.rotate((L.rot||0)*Math.PI/180);
+  for(const L of S.layers){if(L.hidden)continue;if(L.t==="cut"){drawCut(ctx,L,W,H);continue}ctx.save();const mf=o.lfx&&o.lfx(L);if(mf){ctx.globalAlpha=mf.al;ctx.translate(mf.px*k,mf.py*k);ctx.rotate(mf.rot*Math.PI/180);ctx.scale(mf.sc,mf.sc);ctx.translate(-mf.px*k,-mf.py*k)}ctx.translate(L.x*k,L.y*k);ctx.rotate((L.rot||0)*Math.PI/180);
     if(L.t==="photo")drawPhoto(ctx,L,k);else if(L.t==="stk")drawStk(ctx,L,k);else drawTitle(ctx,L,k);ctx.restore()}
+  if(o.over)o.over(ctx,W,H,k);
   // finishing
   if(S.fx.leak){const g=ctx.createRadialGradient(W*.05,H*.08,0,W*.05,H*.08,W*.95);g.addColorStop(0,"rgba(255,140,60,.55)");g.addColorStop(.45,"rgba(255,90,60,.18)");g.addColorStop(1,"rgba(255,90,60,0)");ctx.globalCompositeOperation="screen";ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="source-over"}
   if(S.fx.vig){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)*.56);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.32)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
@@ -931,13 +932,13 @@ function drawTitle(x,L,k){fontsFor(L);const px=L.s*SW*k/FRAME,t=titleBitmap(L,px
 
 /* ---------- on-screen canvas ---------- */
 let rq=false,guide=false;
-function draw(){if(rq||!ST.open)return;rq=true;requestAnimationFrame(()=>{rq=false;const cv=$s("stCanvas"),wrap=$s("stCanvasWrap");if(!cv||!wrap)return;
+function draw(){if(rq||!ST.open||ST.playing)return;rq=true;requestAnimationFrame(()=>{rq=false;const cv=$s("stCanvas"),wrap=$s("stCanvasWrap");if(!cv||!wrap)return;
   const r=wrap.getBoundingClientRect();if(r.width<10||r.height<10)return;
   let cw=r.width,ch=cw*16/9;if(ch>r.height){ch=r.height;cw=ch*9/16}cw=Math.floor(cw);ch=Math.floor(ch);
   cv.style.width=cw+"px";cv.style.height=ch+"px";
   const dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(cw*dpr),H=Math.round(ch*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   const box=$s("stCanvasBox");box.style.width=cw+"px";box.style.height=ch+"px";
-  render(cv.getContext("2d"),W,H,{sel:true,dpr,guideX:guide,safe:ST.tool===null&&!ST.gesture&&!ST.sel});
+  render(cv.getContext("2d"),W,H,{sel:true,dpr,guideX:guide,safe:ST.tool===null&&!ST.gesture&&!ST.sel});syncPlay();
   placeChrome(cw,ch,dpr)})}
 const fontReady=new Set();
 function fontsFor(L){const k=L.id+"|"+JSON.stringify(L.d);if(fontReady.has(k))return true;
@@ -1019,7 +1020,7 @@ function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:
 function build(){if($s("storyEd"))return;
   const el=document.createElement("div");el.className="storyEd hidden";el.id="storyEd";el.setAttribute("role","dialog");el.setAttribute("aria-label","Story editor");
   el.innerHTML=`
-  <div class="sStageCol"><div class="sCanvasWrap" id="stCanvasWrap"><div class="sCanvasBox" id="stCanvasBox"><canvas id="stCanvas" aria-label="Your story"></canvas>
+  <div class="sStageCol"><div class="sCanvasWrap" id="stCanvasWrap"><div class="sCanvasBox" id="stCanvasBox"><canvas id="stCanvas" aria-label="Your story"></canvas><button class="sPlay hidden" id="stPlay" aria-label="Play animation">${svg("play",2.2)}</button>
     <button class="sDel" id="stDel" hidden aria-label="Delete layer"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
     <div class="sMini" id="stMini" hidden role="toolbar" aria-label="Layer tools"></div>
     <button class="sSlotBtn" id="stSlot" hidden>${svg("plus",2.4)}<span>Add your photo</span></button>
@@ -1046,7 +1047,7 @@ function build(){if($s("storyEd"))return;
   $s("stToSticker").onclick=close;$s("stUndo").onclick=undoS;
   $s("stDone").onclick=()=>{hapt();finishEdit()};$s("stLibClose").onclick=()=>{hapt();stopPick()};
   $s("stEdNav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();if(b.dataset.gk){hapt();setToolGrp(b.dataset.gk);renderPanel();draw()}});
-  $s("stSave").onclick=()=>exportStory("save");
+  $s("stSave").onclick=()=>exportStory("save");$s("stPlay").onclick=e=>{e.stopPropagation();playMotion()};
   $s("stDock").addEventListener("click",e=>{const b=e.target.closest("button[data-tool]");if(!b)return;hapt();setTool(ST.tool===b.dataset.tool&&!wide()?null:b.dataset.tool)});
   $s("stDel").addEventListener("click",e=>{e.stopPropagation();const L=selL();if(!L)return;snapS();S.layers=S.layers.filter(x=>x!==L);ST.sel=null;toast("Deleted · tap ↶ to undo");changed();renderPanel()});
   $s("stEmpty").onclick=addBgPhoto;$s("stSlot").onclick=e=>{e.stopPropagation();hapt();slotFill()};
@@ -1299,12 +1300,62 @@ function stopEdit(){if(ST.editing)finishEdit()}
 // the editor's tools call schedulePreview(); while a story title is being edited, redraw the story too
 if(typeof schedulePreview==="function"){const sp=schedulePreview;schedulePreview=function(n){sp(n);if(ST.editing&&ST.open){const L=layerById(ST.editing);if(L){L.d=cur;ttCache.delete(L.id)}draw()}}}
 
+/* ---------- motion (2.1): templates with motion:"reel" play an animation and can be saved as a video ----------
+   reel: the photo reel spins in, then every photo (each different photo once) shows as a slide, then the story settles. */
+const easeO=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3),easeIO=t=>{t=Math.min(1,Math.max(0,t));return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+const MCACHE=new Map();
+function reelParts(){const piv=S.layers.find(L=>L.mg&&L.t==="stk"&&!L.hidden),seen=new Set(),ph=[];S.layers.forEach(L=>{if(L.mg&&L.t==="photo"&&!L.hidden&&IMG.get(L.key)&&!seen.has(L.key)){seen.add(L.key);ph.push(L)}});return{piv,ph}}
+const MOTION={reel:{intro:1.7,hold:.5,step:1.05,outro:1.3,
+  dur(){const n=Math.max(1,reelParts().ph.length);return this.intro+this.hold+n*this.step+this.outro},
+  frame(ctx,W,H,t){const M=this,{piv,ph}=reelParts(),n=Math.max(1,ph.length),T0=M.intro+M.hold,Tend=T0+n*M.step;
+    const e=easeO(t/M.intro),rot=-240*(1-e),sc=.55+.45*e,al=Math.min(1,t/.45);
+    const lfx=L=>L.mg&&piv?{px:piv.x,py:piv.y,rot,sc,al}:null;
+    render(ctx,W,H,{lfx,over:(x,W,H,k)=>{if(t<T0-.25||t>Tend+.6||!ph.length)return;
+      const din=easeIO((t-(T0-.25))/.35),dout=1-easeIO((t-Tend)/.6),da=Math.min(din,dout);x.save();x.fillStyle=`rgba(12,9,7,${.72*da})`;x.fillRect(0,0,W,H);
+      const gl=x.createRadialGradient(W/2,H*.46,0,W/2,H*.46,W*.85);gl.addColorStop(0,`rgba(255,236,200,${.16*da})`);gl.addColorStop(1,"rgba(255,236,200,0)");x.fillStyle=gl;x.fillRect(0,0,W,H);
+      const m=W*.8,win=m*.8;ph.forEach((L,i)=>{const s0=T0+i*M.step,s=t-s0;if(s<-.05||s>M.step+.35)return;const last=i===n-1;
+        let dx=0,r=(i%2?-2.2:2.4);if(s<.32){const q=easeO(s/.32);dx=(1-q)*W*1.05;r+=(1-q)*9}else if(!last&&s>M.step){const q=easeIO((s-M.step)/.32);dx=-q*W*1.1;r-=q*7}else if(last&&s>M.step){const q=easeIO((s-M.step)/.35);x.globalAlpha=Math.max(0,1-q)}
+        const key=L.id+"|"+Math.round(win)+"|"+L.key+"|"+(L.px||0)+(L.py||0)+(L.pz||1)+S.fx.name+S.fx.amount;let pc=MCACHE.get(key);if(!pc){pc=photoCanvas(L,win,win);if(MCACHE.size>40)MCACHE.clear();MCACHE.set(key,pc)}
+        x.save();x.translate(W/2+dx,H*.47);x.rotate(r*Math.PI/180);x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=W*.05;x.shadowOffsetY=W*.02;x.fillStyle="#F2EDE3";rrect(x,-m/2,-m/2,m,m*1.08,m*.035);x.fill();x.shadowColor="transparent";
+        x.save();rrect(x,-win/2,-m/2+m*.09,win,win,m*.02);x.clip();if(pc)x.drawImage(pc,-win/2,-m/2+m*.09,win,win);x.restore();
+        x.fillStyle="#6B5F52";x.font=`${m*.03}px "DM Mono", monospace`;x.textAlign="left";x.textBaseline="middle";const pl=(S.place&&S.place.name?String(S.place.name).toUpperCase()+"  ·  ":"");x.fillText(pl+"NO. "+String(i+1).padStart(2,"0"),-win/2,m/2+m*.0);
+        x.textAlign="right";x.fillText(String(i+1)+"/"+n,win/2,m/2);x.restore();
+        if(s>.3&&s<.42){x.fillStyle=`rgba(255,250,240,${.22*(1-(s-.3)/.12)})`;x.fillRect(0,0,W,H)}});x.restore()}})}}};
+function motionPlayable(){return !!(S.motion&&MOTION[S.motion])}
+function syncPlay(){const b=$s("stPlay");if(b)b.classList.toggle("hidden",!motionPlayable()||ST.editing);if(b)b.classList.toggle("on",!!ST.playing)}
+async function playMotion(){if(ST.playing){ST.stop=true;return}const M=MOTION[S.motion];if(!M)return;const cv=$s("stCanvas");if(!cv)return;ST.sel=null;ST.playing=true;ST.stop=false;syncPlay();
+  const x=cv.getContext("2d"),D=M.dur(),t0=performance.now();await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;if(ST.stop||!ST.open||t>D){res();return}M.frame(x,cv.width,cv.height,t);requestAnimationFrame(step)};requestAnimationFrame(step)});
+  ST.playing=false;ST.stop=false;syncPlay();draw()}
+async function recordMotion(){const M=MOTION[S.motion];await Promise.all(S.layers.filter(L=>L.t==="title").map(L=>ensureFonts(L.d)).concat([ensureFonts(STK_FONTS)]));stCache.clear();
+  const types=["video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"],type=window.MediaRecorder&&MediaRecorder.isTypeSupported?types.find(t=>MediaRecorder.isTypeSupported(t)):null;if(!type)throw new Error("novideo");
+  const c=document.createElement("canvas");c.width=SW;c.height=SH;c.style.cssText="position:fixed;left:-30000px;top:0;width:9px;height:16px;pointer-events:none";document.body.appendChild(c);const x=c.getContext("2d");
+  const cv=$s("stCanvas"),cx=cv&&cv.getContext("2d"),D=M.dur();ST.sel=null;ST.playing=true;syncPlay();M.frame(x,SW,SH,0);
+  const stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:12e6}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);rec.start(500);
+  try{const t0=performance.now();await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;M.frame(x,SW,SH,Math.min(t,D));if(cx)try{cx.drawImage(c,0,0,cv.width,cv.height)}catch(e){}if(t<D+.2)requestAnimationFrame(step);else res()};requestAnimationFrame(step)})}
+  finally{rec.stop();await stopped;stream.getTracks().forEach(t=>t.stop());c.remove();ST.playing=false;syncPlay();draw()}
+  return new Blob(chunks,{type:type.split(";")[0]})}
+function askFormat(){return new Promise(r=>{const w=document.createElement("div");w.className="sSaved";w.innerHTML=`<div class="sSavedBox sAsk"><div><b>Save your story</b><span>This template moves. Save it as a video for your Story, or as a photo.</span><div class="sSavedBtns"><button class="pri" id="stAskV">${svg("play",2)}Video</button><button id="stAskP">Photo</button></div></div></div>`;
+  document.body.appendChild(w);const done=v=>{w.remove();r(v)};w.onclick=e=>{if(e.target===w)done(null)};$s("stAskV").onclick=()=>done("video");$s("stAskP").onclick=()=>done("photo")})}
+async function saveVideo(){const btn=$s("stSave");if(btn.classList.contains("busy"))return;btn.classList.add("busy");if(typeof toast==="function")toast("Recording your video…");
+  try{const blob=await recordMotion();if(!blob||!blob.size)throw new Error("rec");const ext=/mp4/.test(blob.type)?"mp4":"webm",name=`studio-typo-story-${Date.now().toString(36)}.${ext}`;if(typeof track==="function")track("video");
+    if(NATIVE&&NP.Filesystem){const w=await NP.Filesystem.writeFile({path:name,data:await blobToBase64(blob),directory:"CACHE"});
+      try{await NP.Media.saveVideo({path:w.uri});hapt("MEDIUM");savedVideo(blob,()=>NP.Share.share({files:[w.uri]}))}catch(e){await NP.Share.share({files:[w.uri]}).catch(()=>{})}}
+    else{const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}}
+      else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);savedVideo(blob,null,"Downloaded ✓")}}}
+  catch(e){toast(e&&e.message==="novideo"?"Video isn't supported on this device yet.":"Couldn't save your video. Please try again.")}
+  finally{btn.classList.remove("busy")}}
+function savedVideo(blob,share,title){const u=URL.createObjectURL(blob);const w=document.createElement("div");w.className="sSaved";w.id="stSaved";
+  w.innerHTML=`<div class="sSavedBox"><video src="${u}" autoplay loop muted playsinline></video><div><b>${title||"Saved to Photos ✓"}</b><span>Your video is ready to post.</span>
+    <div class="sSavedBtns">${share?`<button id="stShare">${svg("share",2)}Share</button>`:""}<button class="pri" id="stSavedOk">Done</button></div></div></div>`;
+  document.body.appendChild(w);const done=()=>{w.remove();URL.revokeObjectURL(u)};w.onclick=e=>{if(e.target===w)done()};$s("stSavedOk").onclick=done;if(share)$s("stShare").onclick=()=>{done();share()}}
+
 /* ---------- export ---------- */
 async function renderExport(){await Promise.all(S.layers.filter(L=>L.t==="title").map(L=>ensureFonts(L.d)).concat([ensureFonts(STK_FONTS)]));stCache.clear();
   const c=document.createElement("canvas");c.width=SW;c.height=SH;ttCache.clear();render(c.getContext("2d"),SW,SH,{});ttCache.clear();
   return new Promise(r=>c.toBlob(b=>r(b),"image/jpeg",.93))}
 async function exportStory(mode){
   if(!canUse()&&storyNeedsPro()){ST.pending=mode;openPaywall(tplPro(S.tpl)?"story":"save");return}
+  if(motionPlayable()&&mode==="save"&&!ST.playing){const f=await askFormat();if(!f)return;if(f==="video")return saveVideo()}
   const btn=$s("stSave");if(btn.classList.contains("busy"))return;btn.classList.add("busy");
   try{const blob=await renderExport();if(!blob)throw new Error("render");const name=`studio-typo-story-${Date.now().toString(36)}.jpg`;
     if(NATIVE&&NP.Filesystem){const w=await NP.Filesystem.writeFile({path:name,data:await blobToBase64(blob),directory:"CACHE"});
@@ -1378,7 +1429,7 @@ function shotState(tool,selPhoto){ST.tool=tool||null;if(tool)ST.lastTool=tool;ST
 /* the advent designs can arrive after the template list was built (first launch): rebuild it so "Today's sticker" shows up */
 function refreshTpl(){TPL=null;if(ST.open&&ST.tool==="tpl")renderPanel()}
 async function showNY(){await open();ST.tool="tpl";ST.lastTool="tpl";show();setTimeout(()=>{const p=document.getElementById("stPanel");const r=p&&p.querySelector(".sTplRow"),s=r&&[...r.children].find(x=>/New Year/.test(x.dataset.gl||""));if(s){r.scrollLeft+=s.getBoundingClientRect().left-r.getBoundingClientRect().left-14;return}const g=p&&[...p.querySelectorAll(".sTplGrp")].find(x=>/New Year/.test(x.textContent));if(g)p.scrollTop=g.offsetTop-8},120)}
-window.STORY={refreshTpl,showNY,get doc(){return S},redraw(){invalidate();draw()},shotTpl,shotState,igAudit,igExtents,coach:()=>coach(),tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
+window.STORY={motionFrame:(t,w=540)=>{const M=MOTION[S.motion];if(!M)return null;const c=document.createElement("canvas");c.width=w;c.height=Math.round(w*16/9);M.frame(c.getContext("2d"),c.width,c.height,t);return c.toDataURL("image/jpeg",.85)},motionDur:()=>MOTION[S.motion]?MOTION[S.motion].dur():0,recordMotion:async()=>{const b=await recordMotion();return{size:b.size,type:b.type,url:URL.createObjectURL(b)}},refreshTpl,showNY,get doc(){return S},redraw(){invalidate();draw()},shotTpl,shotState,igAudit,igExtents,coach:()=>coach(),tplShot,get tplIds(){return sTpls().map(t=>t.id)},open,close,get picking(){return ST.picking&&ST.open},addPicked,get open_(){return ST.open},onPro,
   stkPreview(kind,w){const L=newStk(kind);L.id="pv_"+kind;const t=stkBitmap(L,w);return t&&t.c},
   sheet(cat,bg){return ensureFonts(STK_FONTS).then(()=>{const ks=cat?stkOf(cat):STK_ORDER,cols=4,cw=300,c=document.createElement("canvas");c.width=cols*cw;c.height=Math.ceil(ks.length/cols)*cw;const x=c.getContext("2d");x.fillStyle=bg||"#7a5a40";x.fillRect(0,0,c.width,c.height);
     ks.forEach((k,i)=>{const L=newStk(k),d=STK[k],W=200,H=W*d.r,sc=Math.min(1,240/H);x.save();x.translate((i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw/2-10);x.scale(sc,sc);x.rotate((L.rot||0)*Math.PI/180);if(L.shadow){x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=12;x.shadowOffsetY=5}const t=document.createElement("canvas");t.width=W;t.height=H;d.draw(t.getContext("2d"),W,H,L);x.drawImage(t,-W/2,-H/2);x.restore();x.fillStyle="#fff";x.font="14px sans-serif";x.textAlign="center";x.fillText(d.name,(i%cols)*cw+cw/2,Math.floor(i/cols)*cw+cw-8)});return c.toDataURL("image/png")})}};
