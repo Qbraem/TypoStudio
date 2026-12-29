@@ -980,7 +980,9 @@ function placeChrome(cw,ch,dpr){const L=selL(),del=$s("stDel"),mini=$s("stMini")
   const cx=B.dx+B.hw+p,cy=B.dy-B.hh-p;const X=(L.x+cx*co-cy*si)*k,Y=(L.y+cx*si+cy*co)*k;
   del.hidden=false;del.style.left=clamp(X,14,cw-14)+"px";del.style.top=clamp(Y,14,ch-14)+"px";
   // floating mini toolbar: just above the dock (iPhone / cover screen) or at the top of the canvas (Duo open)
-  renderMini(L);const panelOpen=!!ST.tool&&!wide();mini.hidden=ST.gesture||panelOpen;if(mini.hidden)return;
+  renderMini(L);const panelOpen=!!ST.tool&&!wide();mini.hidden=ST.gesture||panelOpen;del.hidden=!mini.hidden;if(mini.hidden)return;
+  // too wide for the screen (narrow phones, Dutch labels): only the first button keeps its label, then none do
+  {const room=(wide()?innerWidth*.7:Math.min(cw,innerWidth-24))-12;mini.classList.remove("tight","tight2");if(mini.offsetWidth>room)mini.classList.add("tight");if(mini.offsetWidth>room)mini.classList.add("tight2")}
   const mh=mini.offsetHeight||46,mw=mini.offsetWidth||220,box=$s("stCanvasBox").getBoundingClientRect();
   let my=10;if(!wide()){const d=$s("stDock").getBoundingClientRect();my=Math.min(ch-mh-10,d.top-box.top-mh-12)}
   // keep clear of the selected layer. Duo open / iPad: sit right above it (or below). iPhone: above the dock, else just above/below the layer
@@ -1094,13 +1096,17 @@ function updTop(){if(!$s("stUndo"))return;$s("stUndo").disabled=ST.editing?!hist
 function syncEmpty(){syncSlot();const e=$s("stEmpty");if(e)e.hidden=!!bgSource()||S.layers.some(L=>L.t==="photo")||S.bg.type!=="gradient"||!!ST.editing}
 function setTool(t){ST.tool=t;setTimeout(syncSlot);if(t)ST.lastTool=t;renderPanel();draw()}
 function renderMini(L){const m=$s("stMini");const key=L.id+L.t+(L.shadow?1:0)+(L.glow?1:0)+(L.paper?1:0)+(L.kind||"")+(ST.reframe===L.id?"r":"")+(L.ph?"p":"");if(m.dataset.k===key)return;m.dataset.k=key;
-  const b=(a,ic,l,on)=>`<button data-a="${a}"${on?' class="on"':""}>${svg(ic)}<span>${l}</span></button>`;
+  // labels translated here (not later by the i18n observer), so the bar is measured at its real width
+  const b=(a,ic,l,on)=>`<button data-a="${a}"${on?' class="on"':""}>${svg(ic)}<span>${(window.tr||String)(l)}</span></button>`;
   const i=(a,ic,l)=>`<button data-a="${a}" class="io" aria-label="${l}">${svg(ic)}</button>`;
-  if(L.t==="stk"){m.innerHTML=b("sedit","edit",STK[L.kind]&&Object.keys(STK[L.kind].f).length?"Edit":"Colour")+b("shadow","shadow","Shadow",L.shadow)+i("dup","copy","Duplicate")+i("front","front","Bring to front")+i("back","back","Send to back");return}
+  if(L.t==="stk"){m.innerHTML=b("sedit","edit",STK[L.kind]&&Object.keys(STK[L.kind].f).length?"Edit":"Colour")+b("shadow","shadow","Shadow",L.shadow)+i("dup","copy","Duplicate")+i("front","front","Bring to front")+i("back","back","Send to back")+DEL_B();return}
   m.innerHTML=L.t==="photo"&&L.cutout?b("paper","cut","Paper edge",!!L.paper)+b("shadow","shadow","Shadow",L.shadow)+i("front","front","Bring to front")+i("back","back","Send to back")
     :L.t==="photo"?b("frame","frame","Frame")+b("crop","crop","Crop")+(L.lock||L.ph||L.cutout?"":b("reframe",ST.reframe===L.id?"check":"move",ST.reframe===L.id?"Done":L.slot?"Move frame":"Move",ST.reframe===L.id))+b("shadow","shadow","Shadow",L.shadow)+i("front","front","Bring to front")+(L.lock||L.ph?i("back","back","Send to back"):"")
-    :b("edit","edit","Edit text")+b("glow","glow","Glow",!!L.glow)+i("dup","copy","Duplicate")+i("front","front","Bring to front")+i("back","back","Send to back")}
+    :b("edit","edit","Edit text")+b("glow","glow","Glow",!!L.glow)+i("dup","copy","Duplicate")+i("front","front","Bring to front")+i("back","back","Send to back");m.innerHTML+=DEL_B()}
+/* delete sits in the tool bar (so the bar never covers it); the red corner × only shows while the bar is hidden */
+const DEL_B=()=>`<button data-a="del" class="io del" aria-label="Delete layer">${svg("trash")}</button>`;
 function miniAction(a){const L=selL();if(!L)return;hapt();
+  if(a==="del"){$s("stDel").click();return}
   if(a==="frame"||a==="crop"){setTool("photo");setTimeout(()=>{const s=$s("stPanel").querySelector(a==="crop"?"[data-sec=aspect]":"[data-sec=frame]");s&&s.scrollIntoView({block:"nearest"})},30);return}
   if(a==="reframe"){setReframe(ST.reframe===L.id?null:L.id);return}
   if(a==="edit"){editTitle(L.id);return}
@@ -1454,24 +1460,90 @@ function syncPlay(){const b=$s("stPlay");if(b)b.classList.toggle("hidden",!motio
 async function playMotion(){if(ST.playing){ST.stop=true;return}const M=MOTION[S.motion];if(!M)return;const cv=$s("stCanvas");if(!cv)return;ST.sel=null;ST.playing=true;ST.stop=false;syncPlay();
   const x=cv.getContext("2d"),D=M.dur(),t0=performance.now(),doc=S;await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;if(ST.stop||!ST.open||t>D||S!==doc||!motionPlayable()){res();return}motionDraw(x,cv.width,cv.height,t);requestAnimationFrame(step)};requestAnimationFrame(step)});
   ST.playing=false;ST.stop=false;syncPlay();draw()}
-async function recordMotion(){const M=MOTION[S.motion];await Promise.all(S.layers.filter(L=>L.t==="title").map(L=>ensureFonts(L.d)).concat([ensureFonts(STK_FONTS)]));stCache.clear();
+/* ---------- smooth video: draw every frame, then encode it at a fixed 30 fps (WebCodecs) ----------
+   Real-time MediaRecorder drops frames whenever a frame takes longer than 33 ms to draw, so the video stutters.
+   Here each frame gets its own timestamp, so the video is smooth however slow the phone draws. Falls back to MediaRecorder. */
+function mp4Mux(samples,avcC,W,H,FPS){
+  const TS=FPS*1000,DUR=1000,N=samples.length;
+  const u32=v=>[v>>>24&255,v>>>16&255,v>>>8&255,v&255],u16=v=>[v>>8&255,v&255],str=s=>[...s].map(c=>c.charCodeAt(0));
+  const box=(type,...parts)=>{const body=[];parts.forEach(p=>{if(p instanceof Uint8Array)body.push(...p);else body.push(...p)});return[...u32(8+body.length),...str(type),...body]};
+  const full=(type,v,f,...parts)=>box(type,[v,...u32(f).slice(1)],...parts);
+  const matrix=[0x10000,0,0,0,0x10000,0,0,0,0x40000000].flatMap(u32);
+  const total=N*DUR,mvDur=Math.round(total/TS*1000);
+  // decode order = output order; presentation time from each chunk's timestamp
+  const pts=samples.map(s=>Math.round(s.ts*TS/1e6)),offs=pts.map((p,i)=>p-i*DUR),needCtts=offs.some(o=>o!==0);
+  const sizes=samples.map(s=>s.b.length),dataLen=sizes.reduce((a,b)=>a+b,0);
+  const ftyp=box("ftyp",str("isom"),u32(512),str("isomiso2avc1mp41"));
+  const mdatOff=ftyp.length+8;
+  const avc1=box("avc1",[0,0,0,0,0,0],u16(1),new Array(16).fill(0),u16(W),u16(H),u32(0x480000),u32(0x480000),u32(0),u16(1),new Array(32).fill(0),u16(0x18),u16(0xffff),box("avcC",avcC));
+  const stbl=box("stbl",
+    full("stsd",0,0,u32(1),avc1),
+    full("stts",0,0,u32(1),u32(N),u32(DUR)),
+    needCtts?full("ctts",1,0,u32(N),offs.flatMap(o=>[...u32(1),...u32(o>>>0)])):[],
+    full("stss",0,0,u32(samples.filter(s=>s.key).length),samples.flatMap((s,i)=>s.key?u32(i+1):[])),
+    full("stsc",0,0,u32(1),u32(1),u32(N),u32(1)),
+    full("stsz",0,0,u32(0),u32(N),sizes.flatMap(u32)),
+    full("stco",0,0,u32(1),u32(mdatOff)));
+  const moov=box("moov",
+    full("mvhd",0,0,u32(0),u32(0),u32(1000),u32(mvDur),u32(0x10000),u16(0x100),new Array(10).fill(0),matrix,new Array(24).fill(0),u32(2)),
+    box("trak",
+      full("tkhd",0,3,u32(0),u32(0),u32(1),u32(0),u32(mvDur),new Array(8).fill(0),u16(0),u16(0),u16(0),u16(0),matrix,u32(W<<16),u32(H<<16)),
+      box("mdia",
+        full("mdhd",0,0,u32(0),u32(0),u32(TS),u32(total),u16(0x55c4),u16(0)),
+        full("hdlr",0,0,u32(0),str("vide"),new Array(12).fill(0),str("VideoHandler"),[0]),
+        box("minf",full("vmhd",0,1,new Array(8).fill(0)),box("dinf",full("dref",0,0,u32(1),full("url ",0,1))),stbl))));
+  const out=new Uint8Array(ftyp.length+8+dataLen+moov.length);let o=0;
+  out.set(ftyp,o);o+=ftyp.length;out.set([...u32(8+dataLen),...str("mdat")],o);o+=8;
+  samples.forEach(s=>{out.set(s.b,o);o+=s.b.length});out.set(moov,o);return out}
+async function encodeMotion(prog){
+  if(typeof VideoEncoder==="undefined"||typeof VideoFrame==="undefined")return null;
+  const M=MOTION[S.motion],D=M.dur(),FPS=30,N=Math.ceil((D+.2)*FPS);
+  const base={width:SW,height:SH,bitrate:10e6,framerate:FPS,latencyMode:"quality",avc:{format:"avc"}};let cfg=null;
+  for(const codec of["avc1.640028","avc1.4d0028","avc1.42e028","avc1.640033"]){try{const r=await VideoEncoder.isConfigSupported(Object.assign({},base,{codec}));if(r&&r.supported){cfg=r.config||Object.assign({},base,{codec});break}}catch(e){}}
+  if(!cfg)return null;
+  await Promise.all(S.layers.filter(L=>L.t==="title").map(L=>ensureFonts(L.d)).concat([ensureFonts(STK_FONTS)]));stCache.clear();
+  const samples=[];let avcC=null,err=null;
+  const enc=new VideoEncoder({output:(chunk,meta)=>{if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!avcC){const d=meta.decoderConfig.description;avcC=new Uint8Array(d.buffer?d.buffer.slice(d.byteOffset||0,(d.byteOffset||0)+d.byteLength):d)}
+    const b=new Uint8Array(chunk.byteLength);chunk.copyTo(b);samples.push({b,key:chunk.type==="key",ts:chunk.timestamp})},error:e=>{err=e}});
+  enc.configure(cfg);
+  const c=document.createElement("canvas");c.width=SW;c.height=SH;const x=c.getContext("2d");
+  const cv=$s("stCanvas"),cx=cv&&cv.getContext("2d");ST.sel=null;ST.playing=true;syncPlay();
+  try{for(let k=0;k<N;k++){if(err)throw err;
+      motionDraw(x,SW,SH,Math.min(k/FPS,D));
+      const f=new VideoFrame(c,{timestamp:Math.round(k*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(f,{keyFrame:k%(FPS*2)===0});f.close();
+      if(cx&&k%3===0)try{cx.drawImage(c,0,0,cv.width,cv.height)}catch(e){}
+      if(prog)prog(k/N);
+      while(enc.encodeQueueSize>3&&!err)await new Promise(r=>setTimeout(r,4));
+      if(k%2===0)await new Promise(r=>setTimeout(r,0))}
+    await enc.flush()}
+  finally{try{enc.close()}catch(e){}ST.playing=false;syncPlay();draw()}
+  if(err)throw err;if(!avcC||!samples.length)return null;
+  return new Blob([mp4Mux(samples,avcC,SW,SH,FPS)],{type:"video/mp4"})}
+async function recordMotion(prog){try{const v=await encodeMotion(prog);if(v&&v.size)return v}catch(e){console.warn("encodeMotion",e)}
+  const M=MOTION[S.motion];await Promise.all(S.layers.filter(L=>L.t==="title").map(L=>ensureFonts(L.d)).concat([ensureFonts(STK_FONTS)]));stCache.clear();
   const types=["video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"],type=window.MediaRecorder&&MediaRecorder.isTypeSupported?types.find(t=>MediaRecorder.isTypeSupported(t)):null;if(!type)throw new Error("novideo");
   const c=document.createElement("canvas");c.width=SW;c.height=SH;c.style.cssText="position:fixed;left:-30000px;top:0;width:9px;height:16px;pointer-events:none";document.body.appendChild(c);const x=c.getContext("2d");
   const cv=$s("stCanvas"),cx=cv&&cv.getContext("2d"),D=M.dur();ST.sel=null;ST.playing=true;syncPlay();motionDraw(x,SW,SH,0);
   const stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:12e6}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);rec.start(500);
-  try{const t0=performance.now();await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;motionDraw(x,SW,SH,Math.min(t,D));if(cx)try{cx.drawImage(c,0,0,cv.width,cv.height)}catch(e){}if(t<D+.2)requestAnimationFrame(step);else res()};requestAnimationFrame(step)})}
+  try{const t0=performance.now();await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;if(prog)prog(Math.min(1,t/(D+.2)));motionDraw(x,SW,SH,Math.min(t,D));if(cx)try{cx.drawImage(c,0,0,cv.width,cv.height)}catch(e){}if(t<D+.2)requestAnimationFrame(step);else res()};requestAnimationFrame(step)})}
   finally{rec.stop();await stopped;stream.getTracks().forEach(t=>t.stop());c.remove();ST.playing=false;syncPlay();draw()}
   return new Blob(chunks,{type:type.split(";")[0]})}
 function askFormat(){return new Promise(r=>{const w=document.createElement("div");w.className="sSaved";w.innerHTML=`<div class="sSavedBox sAsk"><div><b>Save your story</b><span>${!canUse()?"Free videos carry a small “Made with Studio Typo” badge. Pro saves them without it.":"This template moves. Save it as a video for your Story, or as a photo."}</span><div class="sSavedBtns"><button class="pri" id="stAskV">${svg("play",2)}Video</button><button id="stAskP">Photo${!canUse()&&storyNeedsPro()?svg("lock",2.2):""}</button></div></div></div>`;
   document.body.appendChild(w);const done=v=>{w.remove();r(v)};w.onclick=e=>{if(e.target===w)done(null)};$s("stAskV").onclick=()=>done("video");$s("stAskP").onclick=()=>done("photo")})}
-async function saveVideo(){const btn=$s("stSave");if(btn.classList.contains("busy"))return;btn.classList.add("busy");if(typeof toast==="function")toast("Recording your video…");
-  try{const blob=await recordMotion();if(!blob||!blob.size)throw new Error("rec");const ext=/mp4/.test(blob.type)?"mp4":"webm",name=`studio-typo-story-${Date.now().toString(36)}.${ext}`;if(typeof track==="function")track("video");
+/* while a video is made: a sheet with a progress bar (recording runs in real time, so it takes as long as the animation) */
+function recSheet(){const w=document.createElement("div");w.className="sSaved sRec";w.id="stRec";
+  w.innerHTML=`<div class="sSavedBox sRecBox"><div class="sRecTop"><b id="stRecT">Making your video…</b><span class="sRecPct" id="stRecP">0%</span></div><div class="sRecBar"><i id="stRecI"></i></div><span>Keep the app open until it's done.</span></div>`;
+  document.body.appendChild(w);let last=-1;
+  return{set(p){const v=Math.round(p*100);if(v===last)return;last=v;const i=$s("stRecI"),t=$s("stRecP");if(i)i.style.transform=`scaleX(${p})`;if(t)t.textContent=v+"%"},
+    saving(){this.set(1);const t=$s("stRecT");if(t)t.textContent=(window.tr||String)("Saving to Photos…");w.classList.add("saving")},close(){w.remove()}}}
+async function saveVideo(){const btn=$s("stSave");if(btn.classList.contains("busy"))return;btn.classList.add("busy");const rs=recSheet();
+  try{const blob=await recordMotion(p=>rs.set(p));rs.saving();if(!blob||!blob.size)throw new Error("rec");const ext=/mp4/.test(blob.type)?"mp4":"webm",name=`studio-typo-story-${Date.now().toString(36)}.${ext}`;if(typeof track==="function")track("video");
     if(NATIVE&&NP.Filesystem){const w=await NP.Filesystem.writeFile({path:name,data:await blobToBase64(blob),directory:"CACHE"});
-      try{await NP.Media.saveVideo({path:w.uri});hapt("MEDIUM");savedVideo(blob,()=>NP.Share.share({files:[w.uri]}))}catch(e){await NP.Share.share({files:[w.uri]}).catch(()=>{})}}
-    else{const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}}
+      try{await NP.Media.saveVideo({path:w.uri});hapt("MEDIUM");rs.close();savedVideo(blob,()=>NP.Share.share({files:[w.uri]}))}catch(e){await NP.Share.share({files:[w.uri]}).catch(()=>{})}}
+    else{rs.close();const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}}
       else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);savedVideo(blob,null,"Downloaded ✓")}}}
-  catch(e){toast(e&&e.message==="novideo"?"Video isn't supported on this device yet.":"Couldn't save your video. Please try again.")}
-  finally{btn.classList.remove("busy")}}
+  catch(e){rs.close();toast(e&&e.message==="novideo"?"Video isn't supported on this device yet.":"Couldn't save your video. Please try again.")}
+  finally{rs.close();btn.classList.remove("busy")}}
 function savedVideo(blob,share,title){const u=URL.createObjectURL(blob);const w=document.createElement("div");w.className="sSaved";w.id="stSaved";
   w.innerHTML=`<div class="sSavedBox"><video src="${u}" autoplay loop muted playsinline></video><div><b>${title||"Saved to Photos ✓"}</b><span>Your video is ready to post.</span>
     <div class="sSavedBtns">${share?`<button id="stShare">${svg("share",2)}Share</button>`:""}<button class="pri" id="stSavedOk">Done</button></div></div></div>`;

@@ -446,3 +446,19 @@ html.storyOpen .shell{visibility:hidden}
 @container stop (max-width: 420px){.sProL{display:none}.sTop .sPro{width:42px;padding:0;justify-content:center}}
 .sTitleBtn{position:relative}
 .sTitleBtn .proTag{position:absolute;top:4px;right:4px;width:20px;height:20px;padding:0;justify-content:center;border-radius:10px}
+/* video progress sheet */
+.sRec{background:rgba(10,7,5,.35)}
+.sRecBox{flex-direction:column;align-items:stretch;gap:10px}
+.sRecTop{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sRecPct{font-size:15px!important;font-weight:700;color:var(--text)!important;font-variant-numeric:tabular-nums;margin:0!important}
+.sRecBar{height:8px;border-radius:4px;background:rgba(var(--ink),.14);overflow:hidden}
+.sRecBar i{display:block;height:100%;background:var(--accent);border-radius:4px;transform-origin:left;transform:scaleX(0);transition:transform .15s linear}
+.sRec.saving .sRecBar i{animation:sRecPulse 1s ease-in-out infinite alternate}
+@keyframes sRecPulse{from{opacity:1}to{opacity:.45}}
+/* delete in the layer tool bar */
+.sMini button.del{color:#FF7A6B!important;margin-left:2px;position:relative}
+.sMini button.del::before{content:"";position:absolute;left:-3px;top:9px;bottom:9px;width:1px;background:rgba(var(--ink),.18)}
+.sMini.tight button:not(:first-child) span{display:none}
+.sMini.tight button:not(:first-child){width:38px;padding:0!important;justify-content:center}
+.sMini.tight2 button span{display:none}
+.sMini.tight2 button{width:38px;padding:0!important;justify-content:center}

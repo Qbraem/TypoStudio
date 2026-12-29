@@ -63,7 +63,7 @@
   "Save to Photos":"Bewaar in Foto's","Saved to Photos ✓":"Bewaard in Foto's ✓","Downloaded ✓":"Gedownload ✓","Your story is ready to post.":"Je story is klaar om te posten.",
   "Your video is ready to post.":"Je video is klaar om te posten.","Post to Story":"Post op je story","Open Instagram":"Open Instagram","Post to Instagram Story":"Post op je Instagram-story",
   "Save your story":"Bewaar je story","This template moves. Save it as a video for your Story, or as a photo.":"Deze template beweegt. Bewaar hem als video voor je story, of als foto.",
-  "Recording your video…":"Je video wordt opgenomen…","Couldn't save your story. Please try again.":"Je story kon niet bewaard worden. Probeer het opnieuw.",
+  "Recording your video…":"Je video wordt opgenomen…","Making your video…":"Je video wordt gemaakt…","Saving to Photos…":"Bewaren in Foto's…","Keep the app open until it's done.":"Laat de app open tot hij klaar is.","Couldn't save your story. Please try again.":"Je story kon niet bewaard worden. Probeer het opnieuw.",
   "Couldn't save your video. Please try again.":"Je video kon niet bewaard worden. Probeer het opnieuw.","Video isn't supported on this device yet.":"Video wordt op dit toestel nog niet ondersteund.",
   "This template moves · tap ▶ to play it again, save it as a video":"Deze template beweegt · tik op ▶ om hem opnieuw af te spelen, bewaar hem als video",
   "Could not save":"Bewaren lukte niet","Save as copy":"Bewaar als kopie","Save your own":"Bewaar je eigen","Save it to your Camera Roll":"Bewaar hem in je Filmrol",
