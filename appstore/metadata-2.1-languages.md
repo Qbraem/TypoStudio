@@ -1,4 +1,5 @@
 # App Store Connect: Studio Typo 2.1, alle talen
+> **Keywords (29 dec 2026, nieuw):** geen woorden uit naam of subtitle (die telt Apple al mee), enkelvoudige woorden zonder spaties, geen merknamen. Woorden combineren alleen binnen dezelfde taal: "collage" + "maker" uit de naam = "collage maker". In België en Nederland telt Apple English (U.K.) mee, niet English (U.S.); daarom heeft en-GB dezelfde kernset. Na Valentijn (vanaf de volgende update): "valentine" vervangen door "slideshow" of "travel".
 > Klaar om te kopiëren. Elke taal voeg je toe via App Store Connect > App > versie 2.1 > taalmenu rechtsboven > Add Language. Naam, subtitle en keywords staan onder App Information (per taal), de rest bij de versie. Geen emoji en geen Instagram. Tussen haakjes: aantal tekens / limiet.
 
 **Screenshots:** je mag per taal dezelfde Engelstalige screenshots gebruiken (App Store Connect neemt de primaire set over als je niets uploadt).
@@ -17,9 +18,9 @@ Studio Typo: Story Maker
 Story templates & photo text
 ```
 
-**Keywords** (99/100)
+**Keywords** (96/100)
 ```
-fonts,typography,collage,caption,overlay,sticker,quotes,lettering,valentine,winter,ski,workout,edit
+reels,video,animated,collage,art,editor,fonts,aesthetic,layout,vintage,typography,valentine,film
 ```
 
 **Promotional text** (152/170)
@@ -100,7 +101,7 @@ Story templates & photo text
 
 **Keywords** (97/100)
 ```
-fonts,typography,collage,caption,overlay,sticker,quotes,lettering,valentines,colour,customise,ski
+reels,video,animated,collage,art,editor,fonts,aesthetic,layout,vintage,typography,valentines,film
 ```
 
 **Promotional text** (152/170)
@@ -179,9 +180,9 @@ Studio Typo: Story Maker
 Story-templates en fototekst
 ```
 
-**Keywords** (98/100)
+**Keywords** (93/100)
 ```
-lettertypes,typografie,tekst,foto,bewerken,collage,sticker,quote,valentijn,kerst,wintersport,titel
+foto,tekst,maken,bewerken,collage,lettertypes,video,valentijn,reis,filmrol,typografie,vintage
 ```
 
 **Promotional text** (154/170)
@@ -260,9 +261,9 @@ Studio Typo: Story Maker
 Modèles de story & texte photo
 ```
 
-**Keywords** (98/100)
+**Keywords** (99/100)
 ```
-polices,typographie,texte,photo,montage,collage,autocollant,citation,saint-valentin,noël,ski,titre
+polices,typographie,montage,saint-valentin,voyage,vacances,vidéo,animé,collage,diaporama,esthétique
 ```
 
 **Promotional text** (167/170)
@@ -341,9 +342,9 @@ Studio Typo: Story Maker
 Story-Vorlagen & Text auf Foto
 ```
 
-**Keywords** (98/100)
+**Keywords** (100/100)
 ```
-schriftarten,typografie,text,bild,collage,sticker,zitate,valentinstag,weihnachten,ski,titel,design
+schriftarten,typografie,bearbeiten,valentinstag,reise,urlaub,video,animiert,collage,diashow,ästhetik
 ```
 
 **Promotional text** (147/170)
