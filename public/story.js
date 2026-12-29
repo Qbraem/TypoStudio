@@ -787,7 +787,7 @@ const tplPro=id=>!!id&&id!=="welcome"&&(String(id).startsWith("my:")||!FREE_TPL.
 function storyNeedsPro(){return tplPro(S.tpl)||S.layers.some(L=>L.t==="title"&&L.d&&L.d.pro)}
 let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.grp!=="xmas"||xmasTplSeason())&&(t.grp!=="ny"||nyTplSeason())&&(t.grp!=="val"||valTplSeason())));
 function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
-  d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;d.motion=t.motion||null;if(!raw)igFit(d,t.id);return d}
+  d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false,tp:1},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;d.motion=t.motion||null;if(!raw)igFit(d,t.id);return d}
 /* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
 const IGFIT={vopen:[316,1379],vbooth:[297,1449],tenvelope:[391,1542],tfilmroll:[382,1452],trecap:[204,1871],twhere:[663,1654],tstay:[963,1654],tgoals:[421,699],tooo:[431,1489],tsearch:[288,1685],tcard:[463,1477],tspy:[560,1480],ttips:[541,1681],tchat:[493,1740],tview:[302,1662],tpost:[394,1588],tcity:[377,1543],tposter:[361,1559],tstamp:[310,1284],vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
 function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10-(d.motion?112:0); /* moving templates keep a band free for the free-video badge */if(y0>=T&&y1<=Bt)return;
@@ -1017,11 +1017,14 @@ function drawLineSel(ctx,L,k,dpr){const t=ttCache.get(L.id),i=sel,Ly=L.d.layers[
 
 /* ---------- hit test & gestures ---------- */
 function hit(px,py){const cv=$s("stCanvas"),k=cv.clientWidth/SW;
-  // the grey + of an empty photo slot always wins, even under text or stickers
-  for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden||L.t!=="photo"||!L.ph)continue;const B=photoBox(L),r=Math.max(70,Math.min(B.w,B.h)*.2);if(Math.hypot(px-L.x,py-L.y)<=r)return L}
-  for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden||L.t==="cut"||(L.t==="stk"&&STK[L.kind]&&STK[L.kind].overlay)||motionPart(L))continue;const B=bounds(L,k*Math.min(2,window.devicePixelRatio||1)),a=-(L.rot||0)*Math.PI/180,dx=px-L.x,dy=py-L.y;
-    const lx=dx*Math.cos(a)-dy*Math.sin(a)-B.dx,ly=dx*Math.sin(a)+dy*Math.cos(a)-B.dy,pad=18;
-    if(Math.abs(lx)<=B.hw+pad&&Math.abs(ly)<=B.hh+pad)return L}return null}
+  const over=(L,pad)=>{const B=bounds(L,k*Math.min(2,window.devicePixelRatio||1)),a=-(L.rot||0)*Math.PI/180,dx=px-L.x,dy=py-L.y,lx=dx*Math.cos(a)-dy*Math.sin(a)-B.dx,ly=dx*Math.sin(a)+dy*Math.cos(a)-B.dy;return Math.abs(lx)<=B.hw+pad&&Math.abs(ly)<=B.hh+pad};
+  const can=L=>!(L.hidden||L.t==="cut"||(L.t==="stk"&&STK[L.kind]&&STK[L.kind].overlay)||motionPart(L));
+  // the layer you're working on keeps the tap, so you can always move it again
+  const sel=ST.sel&&S.layers.find(L=>L.id===ST.sel);if(sel&&can(sel)&&sel.t!=="photo"&&over(sel,18))return sel;
+  // the grey + of an empty photo slot wins over the template's own text and stickers, but not over things you added on top of it
+  for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(L.hidden||L.t!=="photo"||!L.ph)continue;const B=photoBox(L),r=Math.max(70,Math.min(B.w,B.h)*.2);if(Math.hypot(px-L.x,py-L.y)>r)continue;
+    if(S.layers.slice(i+1).some(o=>!o.tp&&o.t!=="photo"&&can(o)&&over(o,0)))break;return L}
+  for(let i=S.layers.length-1;i>=0;i--){const L=S.layers[i];if(!can(L))continue;if(over(L,18))return L}return null}
 function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:0,id:null};
   const unit=e=>{const r=cv.getBoundingClientRect(),k=SW/r.width;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k}};
   const two=()=>{const [a,b]=[...pts.values()];return{d:Math.hypot(b.x-a.x,b.y-a.y),a:Math.atan2(b.y-a.y,b.x-a.x),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}};

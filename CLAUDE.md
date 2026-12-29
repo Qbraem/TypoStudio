@@ -99,5 +99,6 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 - Advent snow pattern: changing the background `x` by 1 gives a new snow layout without a visible shift.
 - `offset.paper` shows cross seams on light, flat sticker backgrounds. Use `paper:false` there.
 - Template photos get `slot:true`: drag and pinch work inside the frame, and "Move frame" moves the frame itself.
+- Tapping: the selected layer always keeps the tap; the + of an empty photo slot wins over the template's own text and stickers (`tp:1`, set in `tplDoc`) but not over stickers or text you added on top of it (`hit()`).
 - When the panel re-renders, keep the scroll position anchored (see the Templates panel).
 - The app is dark-only (Swift forces `.dark`, one dark app icon). Light mode was tried for 2.0 and dropped: it needs every overlay (paywall, How to, splashes, advent) checked, not just the editor. The colour tokens (`--ink`, `--glass`, `--hi`, `--edbg`) are still in place if it comes back.
