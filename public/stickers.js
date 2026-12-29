@@ -1073,7 +1073,7 @@ filmframe:{name:"Film frame",cat:"trip",hidden:true,r:35/38,w:.4725,paper:"#1E18
   /* one 38 mm piece of a horizontal 35 mm strip, so a strip can hold any number of frames: ff "lead" (perforations only), "frame" (36 x 24 mm image, edge print, number fi+1) or "tongue" (the cut leader at the end); pieces sit side by side at 38 mm */
   draw(x,W,H,L){const m=H/35,ff=L.f.ff||"frame",n=(+L.f.fi||0)+1;x.save();x.scale(m,m);
     const body=()=>{x.beginPath();if(ff==="tongue"){x.moveTo(-.2,0);x.lineTo(3,0);x.bezierCurveTo(7,0,6.5,16,10.5,16.5);x.lineTo(36.8,16.5);x.quadraticCurveTo(38,16.5,38,17.7);x.lineTo(38,33.8);x.quadraticCurveTo(38,35,36.8,35);x.lineTo(-.2,35)}else{x.rect(-.2,0,38.6,35)}x.closePath()};
-    const sh=x.createLinearGradient(0,35,0,37.6);sh.addColorStop(0,"rgba(0,0,0,.24)");sh.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=sh;x.fillRect(ff==="tongue"?-.2:-.2,35,ff==="tongue"?37:38.6,2.6);
+    const sh=x.createLinearGradient(0,35,0,37.6);sh.addColorStop(0,"rgba(0,0,0,.24)");sh.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=sh;x.fillRect(0,35,ff==="tongue"?37:38,2.6);
     x.fillStyle=L.paper;body();x.fill();x.save();body();x.clip();
     const g=x.createLinearGradient(0,0,0,35);g.addColorStop(0,"rgba(255,220,170,.10)");g.addColorStop(.12,"rgba(255,220,170,0)");g.addColorStop(.88,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.25)");x.fillStyle=g;x.fillRect(-1,0,40,35);
     if(ff==="frame"){x.fillStyle="#2A2420";x.beginPath();RR(x,1,5.5,36,24,.6);x.fill();x.fillStyle=L.ink;x.font=`500 1.15px "DM Mono", monospace`;x.textBaseline="middle";x.textAlign="left";x.fillText(String(L.f.edge||""),3,4.7);x.textAlign="center";x.fillText(`${n}  ▸  ${n}A`,19,30.3)}
