@@ -57,6 +57,35 @@ const loginPage = msg => `<!DOCTYPE html><html lang="en"><head><meta charset="ut
 input,button{font:inherit;padding:14px 16px;border-radius:14px;border:1px solid #3a2c22;background:#1f1712;color:inherit}button{background:#f6ece0;color:#2a1810;font-weight:700;border:0}p{color:#e9a08a;margin:0;min-height:1.2em}</style></head>
 <body><form method="post" action="/login"><b style="font-size:20px">Studio Typo</b><input type="password" name="pw" placeholder="Password" autocomplete="current-password" autofocus><button>Open the web app</button><p>${msg || ""}</p></form></body></html>`;
 
+// ---- New Year Giveaway 2027 (form on qbraem.be/StudioTypo/newyear): one entry per email, winners = right answer + closest guess ----
+const GW = { key: KEY + ":ny27", end: Date.UTC(2027, 0, 4, 22, 59, 59), answer: "builder", prizes: 7 }, gwMem = {}, gwHits = new Map();
+async function gwAdd(email, entry) {
+  if (!UP_URL) { if (gwMem[email]) return false; gwMem[email] = JSON.stringify(entry); return true; }
+  return (await redis(["HSETNX", GW.key, email, JSON.stringify(entry)])) === 1;
+}
+async function gwAll() {
+  let raw = gwMem;
+  if (UP_URL) { const flat = await redis(["HGETALL", GW.key]) || []; raw = {}; for (let i = 0; i < flat.length; i += 2) raw[flat[i]] = flat[i + 1]; }
+  return Object.entries(raw).map(([email, v]) => { try { return Object.assign({ email }, JSON.parse(v)); } catch (e) { return null; } }).filter(Boolean).sort((a, b) => a.ts - b.ts);
+}
+function gwResult(all) {
+  const n = all.length, right = all.filter(e => e.answer === GW.answer);
+  const ranked = right.map(e => Object.assign({ diff: Math.abs(e.guess - n) }, e)).sort((a, b) => a.diff - b.diff || a.ts - b.ts);
+  return { n, right: right.length, nl: all.filter(e => e.nl).length, ranked };
+}
+async function gwSection() {
+  const all = await gwAll(), r = gwResult(all), open = Date.now() <= GW.end;
+  const row = (e, i) => `<tr><td class=c>${i + 1}</td><td>${esc(e.name)}<div class=c>${esc(e.email)}</div></td><td class=n>${e.guess}</td><td class=n>${e.diff}</td><td class=n>${new Date(e.ts).toISOString().slice(5, 16).replace("T", " ")}</td></tr>`;
+  return `<h2>New Year Giveaway</h2><div class=cards><div class=card><b>${r.n}</b><span>entries ${open ? "so far" : "(closed)"}</span></div><div class=card><b>${r.right}</b><span>right answer</span></div><div class=card><b>${r.nl}</b><span>want news</span></div></div>
+<p class=sub style="margin-top:10px">${open ? "Still open until 4 Jan 23:59 (Belgian time). The ranking below changes until then." : "Closed. These are the winners."} Winners = right answer, guess closest to ${r.n} entries, earlier entry wins a tie. <a href="?key=${esc(STATS_KEY)}&giveaway=csv" style="color:#e9b77c">Download all entries (CSV)</a></p>
+<table><tr class=c><td>#</td><td>Name</td><td class=n>Guess</td><td class=n>Off by</td><td class=n>Entered (UTC)</td></tr>${r.ranked.slice(0, GW.prizes).map(row).join("") || `<tr><td colspan=5 class=c>No entries yet</td></tr>`}</table>
+${r.ranked.length > GW.prizes ? `<details style="margin-top:10px"><summary>Reserves (next in line)</summary><table>${r.ranked.slice(GW.prizes, GW.prizes + 10).map((e, i) => row(e, i + GW.prizes)).join("")}</table></details>` : ""}`;
+}
+async function gwCsv() {
+  const all = await gwAll(), r = gwResult(all), rank = new Map(r.ranked.map((e, i) => [e.email, i + 1])), q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  return "rank,name,email,answer,guess,news,entered_utc\n" + all.map(e => [rank.get(e.email) || "", q(e.name), q(e.email), e.answer, e.guess, e.nl ? "yes" : "no", new Date(e.ts).toISOString()].join(",")).join("\n");
+}
+
 // ---- private stats page: /stats?key=STATS_KEY ----
 const STATS_KEY = process.env.STATS_KEY || "";
 let DESIGNS = [];
@@ -95,7 +124,7 @@ details{background:#241a14;border-radius:14px;padding:10px 14px}summary{cursor:p
 .never{columns:2;font-size:13px;color:#cdbba7;margin-top:8px}
 </style></head><body><h1>Studio Typo – design stats</h1><div class=sub>Saves per design (web + app), anonymous. Updated ${esc(now.toISOString().slice(0, 16).replace("T", " "))} UTC</div>
 <div class=cards><div class=card><b>${tot}</b><span>saves in total</span></div><div class=card><b>${wk}</b><span>saves last 7 days</span></div><div class=card><b>${rows.length}</b><span>designs used</span></div><div class=card><b>${never.length}</b><span>never used (of ${DESIGNS.length})</span></div></div>
-<h2>Daily users</h2><div class=cards><div class=card><b>${users(today)}</b><span>users today</span></div><div class=card><b>${Math.round(s7(users) / 7 * 10) / 10}</b><span>avg per day (7 days)</span></div><div class=card><b>${s7(o => ev(o, "new"))}</b><span>new users (7 days)</span></div><div class=card><b>${users(today) ? Math.round(ev(today, "active", "ios") + ev(today, "new", "ios")) : 0}<small style="font-size:14px;color:#a8957f"> iOS</small> · ${ev(today, "active", "web") + ev(today, "new", "web")}<small style="font-size:14px;color:#a8957f"> web</small></b><span>today by platform</span></div></div>
+${await gwSection().catch(e => `<h2>New Year Giveaway</h2><p class=sub>error: ${esc(e.message)}</p>`)}<h2>Daily users</h2><div class=cards><div class=card><b>${users(today)}</b><span>users today</span></div><div class=card><b>${Math.round(s7(users) / 7 * 10) / 10}</b><span>avg per day (7 days)</span></div><div class=card><b>${s7(o => ev(o, "new"))}</b><span>new users (7 days)</span></div><div class=card><b>${users(today) ? Math.round(ev(today, "active", "ios") + ev(today, "new", "ios")) : 0}<small style="font-size:14px;color:#a8957f"> iOS</small> · ${ev(today, "active", "web") + ev(today, "new", "web")}<small style="font-size:14px;color:#a8957f"> web</small></b><span>today by platform</span></div></div>
 <div class=days style="margin-top:18px">${days.slice().reverse().map(x => { const u = users(x.e), i = ev(x.e, "active", "ios") + ev(x.e, "new", "ios"); return `<div style="height:${Math.max(2, u / umax * 100)}%;background:linear-gradient(#e9b77c ${u ? 100 - i / u * 100 : 100}%,#f26b50 0)" title="${x.d}: ${u} users (${i} iOS)"><small>${x.d.slice(8)}</small></div>`; }).join("")}</div><div class=sub style="margin-top:26px"><span style="color:#f26b50">■</span> iOS app <span style="color:#e9b77c;margin-left:10px">■</span> website · one count per device per day, no personal data</div>
 <h2>Actions</h2><table><tr class=c><td></td><td class=n>Today</td><td class=n>7 days</td><td class=n>Total</td></tr>${[["help", "Help (?) opened"], ["paywall", "Paywall shown"], ["story", "Story Builder opened"], ["igshare", "Post to Story tapped"], ["news", "Christmas splash shown"], ["tplnews", "Templates splash shown"], ["advent", "Advent calendar opened"]].map(([e, l]) => `<tr><td>${l}</td><td class=n>${ev(today, e)}</td><td class=n>${s7(o => ev(o, e))}</td><td class=n><b>${ev(evTot, e)}</b></td></tr>`).join("")}</table>
 <h2>Saves, last 14 days</h2><div class=days>${days.slice().reverse().map(x => `<div style="height:${Math.max(2, sum(x.c) / dmax * 100)}%" title="${x.d}: ${sum(x.c)}"><small>${x.d.slice(8)}</small></div>`).join("")}</div>
@@ -159,6 +188,30 @@ http.createServer((req, res) => {
       list.push(now); recent.set(ip, list);
       addEvent(e, p).finally(() => json(res, 200, { ok: true }));
     });
+    return;
+  }
+  if (url.pathname === "/api/giveaway" && req.method === "POST") {
+    let body = "";
+    req.on("data", c => { body += c; if (body.length > 2000) req.destroy(); });
+    req.on("end", () => {
+      if (Date.now() > GW.end) return json(res, 410, { ok: false, closed: true });
+      let j = {}; try { j = JSON.parse(body); } catch (e) {}
+      const name = String(j.name || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 60), email = String(j.email || "").trim().toLowerCase().slice(0, 120);
+      const answer = ["booth", "builder", "reel"].includes(j.answer) ? j.answer : "", guess = Math.floor(Number(j.guess));
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !answer || !(guess >= 1 && guess <= 1e6) || j.ok !== true) return json(res, 400, { ok: false });
+      const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim(), now = Date.now();
+      const list = (gwHits.get(ip) || []).filter(t => now - t < 3600e3);
+      if (list.length >= 8) return json(res, 429, { ok: false });
+      list.push(now); gwHits.set(ip, list);
+      gwAdd(email, { name, answer, guess, nl: !!j.nl, ts: now }).then(added => json(res, added ? 200 : 409, { ok: added, dup: !added }))
+        .catch(e => { console.error("giveaway", e.message); json(res, 500, { ok: false }); });
+    });
+    return;
+  }
+  if (url.pathname === "/stats" && url.searchParams.get("giveaway") === "csv") {
+    if (!STATS_KEY || url.searchParams.get("key") !== STATS_KEY) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("Niet gevonden"); }
+    gwCsv().then(csv => { res.writeHead(200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=studio-typo-giveaway.csv", "Cache-Control": "no-store" }); res.end("\ufeff" + csv); })
+      .catch(e => { res.writeHead(500, { "Content-Type": "text/plain" }); res.end("error: " + e.message); });
     return;
   }
   if (url.pathname === "/stats") {
