@@ -47,6 +47,11 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
         webView?.configuration.userContentController.add(self, name: "appReview")
         webView?.configuration.userContentController.add(self, name: "remind")
         webView?.configuration.userContentController.add(self, name: "cutout")
+        // TestFlight builds carry a sandbox receipt: tell the page, so seasonal content (Valentine's) can be tested early
+        if Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" {
+            webView?.configuration.userContentController.addUserScript(WKUserScript(source: "window.__TESTFLIGHT=true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            webView?.evaluateJavaScript("window.__TESTFLIGHT=true;window.STORY&&STORY.refreshTpl&&STORY.refreshTpl()", completionHandler: nil)
+        }
     }
 
     // MARK: App Store rating prompt (iOS decides whether it actually shows, at most 3x a year)

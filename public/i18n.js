@@ -45,7 +45,7 @@
   /* --- text --- */
   "Font":"Lettertype","Style":"Stijl","Size & position":"Grootte en plaats","Colours & finish":"Kleuren en afwerking","Main":"Hoofdkleur","Accent":"Accent","Main colour":"Hoofdkleur","Accent colour":"Accentkleur",
   "Ink":"Inkt","Paper":"Papier","Edit text":"Tekst bewerken","Edit this text":"Deze tekst bewerken","Delete this text":"Deze tekst verwijderen","Tap again to edit":"Tik nog eens om te bewerken",
-  "+ Text":"+ Tekst","+ Paragraph":"+ Alinea","+ Ornament":"+ Ornament","Ornament":"Ornament","Paragraph layout":"Alinea-opmaak","Story titles":"Storytitels",
+  "+ Text":"+ Tekst","+ Paragraph":"+ Alinea","+ Ornament":"+ Ornament","Ornament":"Ornament","Paragraph layout":"Alinea-opmaak","Story titles":"Storytitels","More titles":"Meer titels","Travel titles":"Reistitels","Wintersport titles":"Wintersporttitels","Workout titles":"Workouttitels","Christmas titles":"Kersttitels","New Year titles":"Nieuwjaarstitels","Valentine's titles":"Valentijnstitels","Studio Typo Pro is active":"Studio Typo Pro is actief",
   "No text. Tap “+ Text”.":"Geen tekst. Tik op “+ Tekst”.","Tap a line on your story, then pick a tool":"Tik op een regel in je story en kies dan een tool",
   "Tap a text · drag to move · pinch to resize and rotate":"Tik op een tekst · sleep om te verplaatsen · knijp om de grootte en draaiing aan te passen",
   "Tip: double-tap a title on your story to edit its text.":"Tip: tik twee keer op een titel in je story om de tekst te bewerken.",

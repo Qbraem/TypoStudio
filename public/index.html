@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="/i18n.js?v=7"></script>
+<script src="/i18n.js?v=8"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Studio Typo</title>
@@ -238,6 +238,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .delX{position:absolute;z-index:6;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #fff;background:#E5483A;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.4);touch-action:manipulation}.delX[hidden]{display:none}.delX svg{width:12px;height:12px;stroke:#fff;stroke-width:3;stroke-linecap:round}
 .delX::after{content:"";position:absolute;inset:-10px}
 .chip.bfri{background:#0d0d0d;border-color:#F26B50;color:#fff;font-weight:700}.chip.bfri.on{background:#F26B50;border-color:#fff}
+.chip.ny{background:linear-gradient(135deg,#2A2140,#14101F);border-color:#E9C46A;color:#F6ECE0;font-weight:700;box-shadow:0 0 0 1px rgba(233,196,106,.35),0 4px 14px rgba(233,196,106,.22)}
+.chip.ny.on{background:linear-gradient(135deg,#F6DE9C,#C9963A);color:#3a2408;border-color:#fff}
+.chip.ny.on .catIco{filter:brightness(0) saturate(100%) opacity(.75)}
 .chip.fall{background:linear-gradient(135deg,#C9652B,#8A3A17);border-color:#E9B77C88;color:#fff;font-weight:700}
 .chip.fall.on{background:linear-gradient(135deg,#F2B266,#D98236);color:#4a1f08;border-color:#fff}
 .card.bfri{background:radial-gradient(120% 90% at 20% 10%,#2a2a2a 0%,#111 55%,#050505 100%)!important;border-color:#F26B5055}
@@ -696,7 +699,7 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
 @media not all and (min-aspect-ratio: 1/1){@media (max-width:899px){.top .brand{display:none}}}
 @media (max-width:430px){#saveImgBtn .saveL{display:none}#saveImgBtn.iconbtn.pri{padding:0;width:44px}.top{gap:6px}}
 </style>
-<link rel="stylesheet" href="/story.css?v=47">
+<link rel="stylesheet" href="/story.css?v=48">
 </head>
 <body>
 <div class="shell">
@@ -1420,6 +1423,9 @@ function adventPreview(){return /[?&]advent=all/.test(location.search)}
 function adventDay(n=new Date()){if(adventPreview())return 24;const m=n.getMonth(),d=n.getDate();return m===11?Math.min(24,d):(m===0&&d<=6)?24:0}
 function adventSeason(n=new Date()){const m=n.getMonth(),d=n.getDate();return adventPreview()||(m===10&&d>=20)||m===11||(m===0&&d<=6)}
 function adventOpen(d){return d.day<=adventDay()}
+// Advent is promoted until Christmas Day; from 26 December to the end of January the New Year typos take its place
+function adventLive(n=new Date()){const m=n.getMonth(),d=n.getDate();return adventPreview()||(m===10&&d>=20)||(m===11&&d<=25)}
+function nyTypoOn(n=new Date()){if(/[?&]nyepromo/.test(location.search))return true;const m=n.getMonth(),d=n.getDate();return (m===11&&d>=26)||m===0}
 function setAdvent(j){const src=JSON.stringify(j);if(src===ADVENT_SRC)return;const l=adventOk(j);if(!l.length)return;ADVENT=l;ADVENT_SRC=src;l.forEach(d=>THUMB.delete(d.id));
   try{localStorage.setItem("typoStudio.advent",src)}catch(e){}if(activeCat==="Advent")renderLibrary();if(window.STORY&&STORY.refreshTpl)STORY.refreshTpl()}
 function loadAdvent(){if(!adventSeason())return Promise.resolve();const get=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject());
@@ -2241,6 +2247,7 @@ function momentPicks(now=new Date()){
 function suggestions(){
   const now=new Date(),m=now.getMonth(),VIS=SEEDS.filter(d=>!seasonHidden(d)),byId=Object.fromEntries(VIS.map(d=>[d.id,d])),by={};VIS.forEach(d=>(by[d.cat]=by[d.cat]||[]).push(d));
   let seasonal=SEASON_PICKS[m];
+  if(m===11&&now.getDate()>=26)seasonal=["y2","y1","y5","y3","y4","cs1"];
   if(m===10)seasonal=thanksgivingVisible(now)?["tg1","tg16","tg19","tg3","tg18","xm1"]:["xm1","xm17","hd1","xm18","xm6","tg2"];
   const moment=momentPicks(now).map(id=>byId[id]).filter(Boolean);
   const lead=(seasonal||[]).map(id=>byId[id]).filter(Boolean);
@@ -2260,18 +2267,19 @@ const _ci={};function catIcon(sh){if(_ci[sh])return _ci[sh];const c=document.cre
 function renderLibrary(){
   if(!$("cats"))return;
   const cats=$("cats");cats.innerHTML="";
-  const mk=(label,val)=>{const b=document.createElement("button");b.className="chip"+(activeCat===val?" on":"")+(val==="Holidays"||val==="Advent"?" xmas":val==="Thanksgiving"?" fall":val==="Black Friday"?" bfri":"");const ic=val==="Advent"?"gift":val==="Holidays"?"snowflake":val==="Thanksgiving"?"turkey":val==="Live"?"pin":val==="Widgets"?"tile":val==="Black Friday"?"burst":val==="Evening"?"star":null;if(ic){b.innerHTML=`<img class="catIco" src="${catIcon(ic)}" alt="">`;b.appendChild(document.createTextNode(label))}else b.textContent=label;b.onclick=()=>{if(val==="Advent"&&activeCat!=="Advent")track("advent");activeCat=val;renderLibrary()};cats.appendChild(b)};
+  const mk=(label,val)=>{const b=document.createElement("button");b.className="chip"+(activeCat===val?" on":"")+(val==="Holidays"||val==="Advent"?" xmas":val==="New Year"&&nyTypoOn()?" ny":val==="Thanksgiving"?" fall":val==="Black Friday"?" bfri":"");const ic=val==="Advent"?"gift":val==="New Year"&&nyTypoOn()?"sparkles":val==="Holidays"?"snowflake":val==="Thanksgiving"?"turkey":val==="Live"?"pin":val==="Widgets"?"tile":val==="Black Friday"?"burst":val==="Evening"?"star":null;if(ic){b.innerHTML=`<img class="catIco" src="${catIcon(ic)}" alt="">`;b.appendChild(document.createTextNode(label))}else b.textContent=label;b.onclick=()=>{if(val==="Advent"&&activeCat!=="Advent")track("advent");activeCat=val;renderLibrary()};cats.appendChild(b)};
   const fr=document.createElement("button");fr.className="chip freeSw"+(freeOnly?" on":"");fr.setAttribute("role","switch");fr.setAttribute("aria-checked",freeOnly);
   fr.innerHTML='<span class="sw"><i></i></span>Free';fr.onclick=()=>{freeOnly=!freeOnly;try{localStorage.setItem("typoStudio.freeOnly",freeOnly?"1":"0")}catch(e){}renderLibrary()};cats.appendChild(fr);
   mk("Trending","Suggestions");{const t=cats.lastChild;t.innerHTML=`<svg class="catIco" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2.5c.6 3.1-1.2 4.8-2.7 6.4C8.2 10.6 7 12.2 7 14.6A5 5 0 0 0 12 19.6a5 5 0 0 0 5-5c0-2.2-1-3.7-1.9-4.8-.2 1.3-.9 2.2-1.9 2.6.5-3.4-.1-6.6-.7-9.9z"/></svg>Trending`}
-  if(adventSeason()&&ADVENT.length)mk("Advent","Advent");else if(activeCat==="Advent")activeCat="Suggestions";
+  if(adventLive()&&ADVENT.length)mk("Advent","Advent");else if(activeCat==="Advent")activeCat="Suggestions";
+  const nyOn=nyTypoOn();if(nyOn)mk("New Year","New Year");
   const fv=document.createElement("button");fv.className="chip favChip"+(activeCat==="♥"?" on":"");fv.setAttribute("aria-label","Favourites");fv.innerHTML=heartSvg(true)+(favs.size?`<span>${favs.size}</span>`:"");fv.onclick=()=>{activeCat="♥";renderLibrary()};cats.appendChild(fv);
   mk("All","All");if(custom.length)mk("★ My designs","★");
   const now=new Date(),m=now.getMonth(),tgDay=(()=>{const f=new Date(now.getFullYear(),10,1);return 1+((11-f.getDay())%7)+21})();
   const tgSeason=m===9||(m===10&&now.getDate()<=tgDay);
   const bfOn=blackFridayWindow().on;
   if(activeCat==="Thanksgiving"&&!thanksgivingVisible()||activeCat==="Black Friday"&&!bfOn)activeCat="Suggestions";
-  const cl=allCats().filter(c=>(c!=="Thanksgiving"||thanksgivingVisible())&&(c!=="Black Friday"||bfOn)).sort((a,b)=>a.localeCompare(b,"en",{sensitivity:"base",numeric:true}));
+  const cl=allCats().filter(c=>(c!=="Thanksgiving"||thanksgivingVisible())&&(c!=="Black Friday"||bfOn)&&!(nyOn&&c==="New Year")).sort((a,b)=>a.localeCompare(b,"en",{sensitivity:"base",numeric:true}));
   cl.forEach(c=>mk(c+(isCustomCat(c)?" ★":""),c));
 
   let list=allDesigns();if(activeCat==="★")list=custom;else if(activeCat==="Suggestions")list=suggestions();else if(activeCat==="♥")list=list.filter(d=>favs.has(d.id));else if(activeCat==="Advent")list=ADVENT;else if(activeCat!=="All")list=list.filter(d=>d.cat===activeCat);
@@ -2881,7 +2889,7 @@ function storyGlass(){const ed=$("storyEd");if(!vis(ed)||WIDE.matches)return nul
 function glassItems(){const sg=storyGlass();if(sg)return sg;const t=$("tabs");if(t.classList.contains("editBar")){const bs=[...document.querySelectorAll("#toolNav button")];return{bs,pre:"n"}}return{bs:[...t.querySelectorAll(":scope>button")],pre:"t"}}
 function overlayOpen(){return [...document.querySelectorAll(".onb,.paywall,.modal,.asWrap,.news,#splash,.storyEd")].some(e=>!e.classList.contains("hidden")&&!e.classList.contains("out")&&getComputedStyle(e).display!=="none"&&e.getBoundingClientRect().height>0)}
 function glassBlocked(){if(window.visualViewport&&visualViewport.height<innerHeight*.8)return true;
-  if([...document.querySelectorAll(".onb,.paywall,.modal,.asWrap,.news,#splash,.sWelcome")].some(vis))return true;
+  if([...document.querySelectorAll(".onb,.paywall,.modal,.asWrap,.news,#splash,.sWelcome,.sSaved")].some(vis))return true;
   return vis($("storyEd"))&&!storyGlass()}
 function syncGlass(){if(!GLASS_H)return;clearTimeout(glassT);glassT=setTimeout(syncGlassNow,16)}
 function syncGlassNow(){const t=$("tabs");
@@ -2902,7 +2910,7 @@ window.__glassTopAck=()=>document.documentElement.classList.add("ngTop");
 window.__glassTopTap=id=>{const el=$(String(id));if(el&&!el.disabled)el.click();syncGlass()};
 window.__glassAck=()=>document.documentElement.classList.add("ng");
 window.__glassTap=id=>{const i=+String(id).slice(1),{bs,pre}=glassItems();if(String(id)[0]===pre&&bs[i])bs[i].click();syncGlass()};
-if(GLASS_H){new MutationObserver(syncGlass).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class","disabled"]});
+if(GLASS_H){new MutationObserver(syncGlass).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class","disabled"]});new MutationObserver(syncGlass).observe(document.body,{childList:true});
   if(window.ResizeObserver){new ResizeObserver(syncGlass).observe($("tabs"));new ResizeObserver(syncGlass).observe($("stage"))}
   window.addEventListener("resize",syncGlass);if(window.visualViewport)visualViewport.addEventListener("resize",syncGlass);
   [300,1000,2500,5000].forEach(t=>setTimeout(syncGlass,t))}
@@ -2928,7 +2936,7 @@ const WN_IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v
   globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>',
   glass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="14" width="18" height="6.5" rx="3.25"/><path d="M7.5 17.25h.01M12 17.25h.01M16.5 17.25h.01M12 3.5v6M9 6.5l3 3 3-3"/></svg>'};
 /* Valentine's templates show from 10 January to 15 February: mention them until then, and put one in the art while they show */
-const wnVal=(n=new Date())=>n.getMonth()===11||n.getMonth()===0||(n.getMonth()===1&&n.getDate()<=15),wnValOn=(n=new Date())=>(n.getMonth()===0&&n.getDate()>=10)||(n.getMonth()===1&&n.getDate()<=15);
+const wnVal=(n=new Date())=>n.getMonth()===11||n.getMonth()===0||(n.getMonth()===1&&n.getDate()<=15),wnValOn=(n=new Date())=>!!window.__TESTFLIGHT||(n.getMonth()===0&&n.getDate()>=10)||(n.getMonth()===1&&n.getDate()<=15);
 const WHATS_NEW={key:"2.1",kicker:"NEW IN 2.1",art:()=>wnValOn()?["tfilmroll","vlace","tview"]:["tfilmroll","ttips","tview"],items:[
   {ic:"play",t:"Stories that move",d:"Film roll and Photo reel turn 4 to 14 of your photos into a short video. Pick your photos, the template does the rest."},
   {ic:"heart",t:"Valentine's templates",d:"Six new templates for your Valentine's Story, with lace hearts and a photo wall. They show from 10 January until Valentine's Day.",show:wnVal},
@@ -2949,16 +2957,16 @@ $("wnGo").onclick=()=>{hapt();closeWhatsNew()};$("wnClose").onclick=()=>closeWha
 const TPL_NEWS_KEY="story20";
 function tplNewsMaybe(){if(!window.STORY||!STORY.tplShot||/[?&]statsthumbs/.test(location.search))return;const force=/[?&]tplnews/.test(location.search);let seen="",adv="";try{seen=localStorage.getItem("typoStudio.tplnews")||"";adv=localStorage.getItem("typoStudio.news")||""}catch(e){}
   if(!force&&(!onbSeen||seen===TPL_NEWS_KEY))return;
-  setTimeout(()=>{if(!force&&(!$("news").classList.contains("hidden")||(typeof adventSeason==="function"&&adventSeason()&&adv!==NEWS_KEY)||(STORY.open_)))return;openTplNews()},1500)}
+  setTimeout(()=>{if(!force&&(!$("news").classList.contains("hidden")||(typeof adventLive==="function"&&adventLive()&&adv!==NEWS_KEY)||(STORY.open_)))return;openTplNews()},1500)}
 async function openTplNews(){{const lg=$("toStory").querySelector(".lg"),short=lg&&getComputedStyle(lg).display==="none";$("tnSegA").textContent=short?"Typo":"Typo Templates";$("tnSegB").textContent=$("tnStep1").textContent=short?"Story":"Story Builder"}
-  const ids=STORY.tplIds,pick=(typeof adventSeason==="function"&&adventSeason())?["xsanta","svint","ssip"]:["gmood","svint","gstudio"];const art=$("tnArt");art.innerHTML="";
+  const ids=STORY.tplIds,pick=(typeof adventLive==="function"&&adventLive())?["xsanta","svint","ssip"]:["gmood","svint","gstudio"];const art=$("tnArt");art.innerHTML="";
   for(const t of pick){const i=ids.indexOf(t);if(i<0)continue;const im=new Image();im.alt="";art.appendChild(im);STORY.tplShot(i,264).then(u=>{if(u)im.src=u}).catch(()=>{})}
   $("tnews").classList.remove("hidden");syncGlass();track("tplnews");try{localStorage.setItem("typoStudio.tplnews",TPL_NEWS_KEY)}catch(e){}}
 function closeTplNews(go){const nye=$("tnews").dataset.mode==="nye";delete $("tnews").dataset.mode;$("tnews").classList.add("hidden");syncGlass();restoreTn();if(go&&window.STORY){storySeen();if(nye&&STORY.showNY)STORY.showNY();else STORY.open()}}
 $("tnGo").onclick=()=>{hapt();closeTplNews(true)};$("tnLater").onclick=$("tnClose").onclick=()=>closeTplNews(false);$("tnews").addEventListener("click",e=>{if(e.target.id==="tnews")closeTplNews(false)});
 /* "New" splash for the advent calendar: once per season, never on top of onboarding */
 const NEWS_KEY="advent26b";
-function newsMaybe(){if(!adventSeason()||!ADVENT.length||!onbSeen||/[?&]statsthumbs/.test(location.search))return;let seen="";try{seen=localStorage.getItem("typoStudio.news")||""}catch(e){}
+function newsMaybe(){if(!adventLive()||!ADVENT.length||!onbSeen||/[?&]statsthumbs/.test(location.search))return;let seen="";try{seen=localStorage.getItem("typoStudio.news")||""}catch(e){}
   if(seen===NEWS_KEY&&!/[?&]news/.test(location.search))return;setTimeout(openNews,900)}
 function openNews(){if(!ADVENT.length||!$("tnews").classList.contains("hidden"))return;const day=adventDay(),pickDay=Math.max(1,day),byDay=k=>ADVENT.find(d=>d.day===k);
   const centre=byDay(pickDay)||ADVENT[0],side=[5,6,4,3,8,2].map(byDay).filter(d=>d&&d!==centre).slice(0,2);
@@ -2998,7 +3006,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=20").then(()=>add("/story.js?v=75")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=20").then(()=>add("/story.js?v=76")).then(storyFirst)}
 </script>
 </body>
 </html>

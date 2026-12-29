@@ -63,6 +63,13 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 - Always place screenshots with `python3 promo/mockup.py <mockup> <screenshot> <out.png> [scale]`: it finds the screen hole by flood fill, so the screenshot never sits next to the device. Use these mockups for Duo visuals instead of drawing a device.
 - Capture at the screen's ratio: inner screen viewport 951 x 669 (dsf 3). `duo-folded` and `duo-open-back` both show the OUTER (small) screen: only put outer-screen captures on them, 459 x 628 (dsf 3) plus a 40 px (x3) dark status band on top, so the camera hole does not cover the Save button.
 
+## Seasons and context (2.1)
+- Advent (chip, splash, Story "Today's sticker") runs until 25 December (`adventLive()`); from 26 December to the end of January the Typo overview promotes **New Year** instead: a gold "New Year" chip next to Trending and New Year typos leading Trending (`nyTypoOn()`, preview `?nyepromo`).
+- TestFlight builds get `window.__TESTFLIGHT=true` from Swift (sandbox receipt, `capacitorDidLoad`): Valentine's templates and the Valentine What's New art always show there.
+- Text tab: "Travel titles" etc. = the headline titles of the other templates in the story's group + the matching Library category (`ctxTitles()`, `CTX_CAT`). Titles from Pro templates count as Pro designs.
+- Templates panel remembers its scroll (`ST.tplPos`) and brings the picked template into view when reopened (`tplRestore()`).
+- Save while a moving template plays: the preview stops and Video / Photo is still offered.
+
 ## Motion (2.1)
 - A template with `motion:"reel"` (now `tview`, Photo reel) plays an animation: layers with `mg:1` (the `viewreel` disc + its 14 photo windows) spin in around the disc, then every different photo shows as a slide, then the story settles. Engine: `MOTION` in `story.js` (`render()` takes `o.lfx(L)` for per-layer motion and `o.over` for overlays).
 - The canvas gets a play button (`#stPlay`) when the story moves. Save asks Video / Photo; video = `MediaRecorder` on a canvas stream (mp4/H.264 on iOS), saved with `NP.Media.saveVideo`. Test hooks: `STORY.motionFrame(t,w)`, `STORY.motionDur()`, `STORY.recordMotion()`.

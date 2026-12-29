@@ -354,6 +354,16 @@ function storyTitles(){if(typeof L!=="function"||typeof D!=="function")return[];
   D("sx5","Story","Coffee thoughts",[L("Coffee thoughts","DM Sans",40,0,-230,{weight:700,spacing:16,upper:true,color:"accent"}),L("Your urgency","Homemade Apple",105,0,-85),L("isn't always","Homemade Apple",105,0,45),L("their emergency.","Homemade Apple",105,0,175)],{colors:{main:"#FFFFFF",accent:"#E9B77C"}})
 ]}
 let STT=null;const sTitles=()=>STT||(STT=storyTitles());
+/* Text tab: titles that fit the story you're making. The headline titles of the other templates in the same group
+   (travel, ski, …) plus the matching Library category. A title from a Pro template counts as a Pro design. */
+const CTX_CAT={trip:"Travel",ski:"Wintersport",fit:"Workout",xmas:"Holidays",ny:"New Year"},CTX_LBL={trip:"Travel titles",ski:"Wintersport titles",fit:"Workout titles",xmas:"Christmas titles",ny:"New Year titles",val:"Valentine's titles"};
+let CTXT={g:null,l:[]};
+function ctxGroup(){const t=S.tpl&&sTpls().find(x=>x.id===S.tpl);const g=t&&t.grp||"";return CTX_LBL[g]?g:""}
+function ctxTitles(){const g=ctxGroup();if(CTXT.g===g)return CTXT.l;const out=[],seen=new Set(),big=d=>Math.max(0,...(d.layers||[]).map(x=>+x.size||0))>=110;
+  const push=(d,pro)=>{if(!d||!d.layers)return;const k=(d.layers||[]).map(x=>x.text).join("|");if(seen.has(k))return;seen.add(k);const c=clone(d);if(pro)c.pro=true;out.push(c)};
+  if(g){sTpls().filter(x=>x.grp===g).forEach(x=>(x.layers||[]).forEach(L=>{if(L&&L.t==="title"&&L.d&&big(L.d))push(L.d,tplPro(x.id))}));
+    const cat=CTX_CAT[g];if(cat&&typeof allDesigns==="function"){const lib=allDesigns().filter(d=>d.cat===cat&&d.seed);[...lib.filter(d=>!d.pro),...lib.filter(d=>d.pro)].slice(0,12).forEach(d=>push(d,!!d.pro))}}
+  CTXT={g,l:out.slice(0,24)};return CTXT.l}
 /* ---------- story templates: a full layout, you only add your photo(s) ----------
    photo slots are marked ph:true and start with one of our sample photos; lock:true = a fixed cell, drag pans the photo inside it */
 function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return[];
@@ -361,7 +371,7 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   const O=window.O,K=(kind,x,y,w,o={})=>{if(!STK[kind])return null;const k=newStk(kind);Object.assign(k,{x,y,w:SW*w},o);if(o.f)k.f=Object.assign(clone(STK[kind].f),o.f);return k},PR=window.P;
   const cw=(SW-8)/2,ch=(SH-8)/2,cell=(key,c,r)=>P(key,cw/2+c*(cw+8),ch/2+r*(ch+8),cw,{aspect:`${Math.round(cw)}:${Math.round(ch)}`,lock:true});
   /* today's advent sticker (free for everyone): only while the advent calendar runs and today's design is loaded */
-  const advD=(()=>{try{if(typeof ADVENT==="undefined"||typeof adventDay!=="function")return null;const n=adventDay();return n?ADVENT.find(d=>d.day===n)||null:null}catch(e){return null}})();
+  const advD=(()=>{try{if(typeof ADVENT==="undefined"||typeof adventDay!=="function")return null;const n=(typeof adventLive!=="function"||adventLive())?adventDay():0;return n?ADVENT.find(d=>d.day===n)||null:null}catch(e){return null}})();
   return[
   /* drops from the server (index.html DROPS): layers are written as ["K",kind,x,y,w,opts] / ["P",key,x,y,w,opts] / ["T",design,x,y,s]
      with the same helpers as above, or as finished layer objects. A template with a sticker this version doesn't know is skipped. */
@@ -754,8 +764,8 @@ const NY_Y=(n=>n.getMonth()>=10?n.getFullYear()+1:n.getFullYear())(new Date());
 /* 2.0.1: after Christmas (25-31 Dec) New Year's Eve is promoted: its group comes first in Templates */
 const nyePromo=(n=new Date())=>/[?&]nyepromo/.test(location.search)||(n.getMonth()===11&&n.getDate()>=25);
 const nyTplSeason=(n=new Date())=>/[?&](nytpl|advent=all)/.test(location.search)||n.getMonth()===11||n.getMonth()===0;
-/* Valentine's: shown from 10 January to 15 February (?valtpl previews them) */
-const valTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](valtpl|advent=all)/.test(location.search)||(m===0&&d>=10)||(m===1&&d<=15)};
+/* Valentine's: shown from 10 January to 15 February (?valtpl previews them; TestFlight builds always show them) */
+const valTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](valtpl|advent=all)/.test(location.search)||!!window.__TESTFLIGHT||(m===0&&d>=10)||(m===1&&d<=15)};
 const xmasTplSeason=(n=new Date())=>{const m=n.getMonth(),d=n.getDate();return /[?&](xmastpl|advent=all)/.test(location.search)||(m===10&&d>=15)||m===11||(m===0&&d<=6)};
 /* Free: "Build your own" plus 2 templates per collection. Every other template is Pro: try it freely, saving asks for Pro. */
 const FREE_TPL=new Set(["twhere","tooo","vcard","vwall","xadvent","xscrap","xbright","sdisc","ssip","fwod","frun","t4","gmorning"]);
@@ -1052,6 +1062,7 @@ function build(){if($s("storyEd"))return;
       <div class="sSeg sGlass" role="tablist" aria-label="Mode"><button role="tab" aria-selected="false" id="stToSticker"><span class="lg">Typo Templates</span><span class="sm">Typo</span></button><button role="tab" aria-selected="true" class="on"><span class="lg">Story Builder</span><span class="sm">Story</span></button></div>
       <span class="sFlex"></span>
       <button class="sBtn sGlass" id="stUndo" aria-label="Undo" disabled>${svg("undo",2.1)}</button>
+      <button class="proPill sPro" id="stPro" aria-label="Get Studio Typo Pro"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8.5l4.5 3.5L12 5l4.5 7L21 8.5 19 18H5z"/><rect x="5" y="19.2" width="14" height="2" rx="1"/></svg><span class="sProL" id="stProL">GET PRO</span></button>
       <button class="sSave" id="stSave" aria-label="Save story">${svg("down",2.2)}<span class="sSaveL">Save</span><i class="sLock" id="stLock">${svg("lock",2.6)}</i></button>
     </header>
     <div class="sGrab" id="stGrab" hidden aria-hidden="true"></div>
@@ -1068,7 +1079,7 @@ function build(){if($s("storyEd"))return;
   $s("stToSticker").onclick=close;$s("stUndo").onclick=undoS;
   $s("stDone").onclick=()=>{hapt();finishEdit()};$s("stLibClose").onclick=()=>{hapt();stopPick()};
   $s("stEdNav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();if(b.dataset.gk){hapt();setToolGrp(b.dataset.gk);renderPanel();draw()}});
-  $s("stSave").onclick=()=>exportStory("save");$s("stPlay").onclick=e=>{e.stopPropagation();playMotion()};
+  $s("stSave").onclick=()=>exportStory("save");$s("stPro").onclick=()=>{hapt("LIGHT");openPaywall()};$s("stPlay").onclick=e=>{e.stopPropagation();playMotion()};
   $s("stDock").addEventListener("click",e=>{const b=e.target.closest("button[data-tool]");if(!b)return;hapt();setTool(ST.tool===b.dataset.tool&&!wide()?null:b.dataset.tool)});
   $s("stDel").addEventListener("click",e=>{e.stopPropagation();const L=selL();if(!L)return;snapS();S.layers=S.layers.filter(x=>x!==L);ST.sel=null;toast("Deleted · tap ↶ to undo");changed();renderPanel()});
   $s("stEmpty").onclick=addBgPhoto;$s("stSlot").onclick=e=>{e.stopPropagation();hapt();slotFill()};
@@ -1079,7 +1090,7 @@ function build(){if($s("storyEd"))return;
   WIDE.addEventListener&&WIDE.addEventListener("change",()=>{if(ST.open){if(wide()&&!ST.tool)ST.tool="bg";renderPanel();draw()}});
 }
 const wide=()=>WIDE.matches;
-function updTop(){if(!$s("stUndo"))return;$s("stUndo").disabled=ST.editing?!hist.length:!ST.hist.length;$s("stLock").hidden=canUse()||!storyNeedsPro()}
+function updTop(){if(!$s("stUndo"))return;$s("stUndo").disabled=ST.editing?!hist.length:!ST.hist.length;$s("stLock").hidden=canUse()||!storyNeedsPro();const pb=$s("stPro");if(pb){const pro=isPro();pb.classList.toggle("isPro",pro);$s("stProL").textContent=(window.tr||String)(pro?"PRO":"GET PRO");pb.setAttribute("aria-label",(window.tr||String)(pro?"Studio Typo Pro is active":"Get Studio Typo Pro"))}}
 function syncEmpty(){syncSlot();const e=$s("stEmpty");if(e)e.hidden=!!bgSource()||S.layers.some(L=>L.t==="photo")||S.bg.type!=="gradient"||!!ST.editing}
 function setTool(t){ST.tool=t;setTimeout(syncSlot);if(t)ST.lastTool=t;renderPanel();draw()}
 function renderMini(L){const m=$s("stMini");const key=L.id+L.t+(L.shadow?1:0)+(L.glow?1:0)+(L.paper?1:0)+(L.kind||"")+(ST.reframe===L.id?"r":"")+(L.ph?"p":"");if(m.dataset.k===key)return;m.dataset.k=key;
@@ -1154,6 +1165,14 @@ function movePill(){const tools=document.querySelector("#storyEd .sDockTools");i
   const first=!pill.classList.contains("show");if(first)pill.style.transition="none";
   pill.style.width=b.offsetWidth+"px";pill.style.transform=`translateX(${b.offsetLeft}px)`;pill.classList.add("show");if(first){void pill.offsetWidth;pill.style.transition=""}}
 addEventListener("resize",()=>{const pl=document.querySelector("#storyEd .sDockPill");if(pl)pl.classList.remove("show");if(ST.open)movePill()});
+/* reopening Templates: go back to where you were scrolled, and make sure the template you picked is in view */
+function tplRestore(p){const row=p.querySelector(".sTplRow"),pos=ST.tplPos||{},on=p.querySelector(".sTpl.on");
+  if(row&&pos.left)row.scrollLeft=pos.left;if(pos.top)p.scrollTop=pos.top;
+  if(on){const sc=row&&row.contains(on)?row:p,r=on.getBoundingClientRect(),q=sc.getBoundingClientRect();
+    if(sc===row){if(r.left<q.left||r.right>q.right)row.scrollLeft+=r.left-q.left-(q.width-r.width)/2}
+    else if(r.top<q.top||r.bottom>q.bottom)p.scrollTop+=r.top-q.top-12}
+  const save=()=>{if(ST.tool==="tpl")ST.tplPos={top:p.scrollTop,left:row?row.scrollLeft:0}};save();
+  if(row)row.addEventListener("scroll",save,{passive:true});if(!p._tplSave){p._tplSave=1;p.addEventListener("scroll",()=>{if(ST.tool==="tpl"&&p.querySelector(".sTpl"))ST.tplPos=Object.assign(ST.tplPos||{},{top:p.scrollTop})},{passive:true})}}
 function renderPanel0(){setTimeout(()=>{placeGrab();if(typeof syncGlass==="function")syncGlass()});const p=$s("stPanel");if(!p)return;
   const ed=!!ST.editing;if(wide()&&!ed&&!ST.picking&&!ST.tool)ST.tool=ST.lastTool||"bg";$s("stEdit").dataset.g=toolGrp||"";$s("stEdit").hidden=!ed||(!wide()&&!toolGrp);$s("stEdTip").hidden=!ed||wide()||!!toolGrp;$s("stDockEdit").hidden=!ed;document.querySelector("#storyEd .sDockTools").hidden=ed;$s("stLib").hidden=!ST.picking;syncEmpty();
   if(ed||ST.picking){p.hidden=true;return}
@@ -1161,8 +1180,10 @@ function renderPanel0(){setTimeout(()=>{placeGrab();if(typeof syncGlass==="funct
   if(!ST.tool){p.hidden=true;return}p.hidden=false;p.style.maxHeight="";let h="";const t=ST.tool,L=selL();
   if(t==="tpl"){h+=`<div class="sHead"><b>Templates</b><span class="sSub">Tap one to start your story</span></div>${placeRow()}${[["val","Valentine's"]].concat(nyePromo()?[["ny","New Year\u2019s Eve"],["xmas","Christmas"]]:[["xmas","Christmas"],["ny","New Year"]],[["trip","Travel tips"],["ski","Wintersport"],["fit","Workout"],["","Everyday"]]).filter(([g])=>sTpls().some(x=>(x.grp||"")===g)).map(([g,gl])=>`<div class="sTplGrp">${gl}</div><div class="sTpls">${sTpls().map((x,i)=>(x.grp||"")!==g?"":`<button class="sTpl${S.tpl===x.id?" on":""}" data-tpl="${i}"><canvas width="216" height="384" data-tplth="${i}"></canvas>${x.drop?`<i class="sTplNew">New</i>`:""}${x.motion?`<i class="sTplMove">${svg("play",2)}Video</i>`:""}${tplPro(x.id)&&!canUse()?`<i class="sTplLock" aria-label="Pro">${svg("lock",2.2)}</i>`:""}<span>${x.name}</span></button>`).join("")}</div>`).join("")}${myTplHtml()}`;
     // keep the templates you were looking at in place (the Place row appears/disappears above them)
+    const fresh=!p.querySelector(".sTpl");
     const pr=p.getBoundingClientRect().top,vis=[...p.querySelectorAll(".sTpl")].find(b=>b.getBoundingClientRect().bottom>pr+4),aid=vis&&vis.dataset.tpl,aoff=vis?vis.getBoundingClientRect().top-pr:0;
     p.innerHTML=h;tplStrip(p);fitTplPanel(p);if(aid!=null){const nb=p.querySelector(`.sTpl[data-tpl="${aid}"]`);if(nb)p.scrollTop+=nb.getBoundingClientRect().top-p.getBoundingClientRect().top-aoff}
+    if(fresh)tplRestore(p);
     const keep=p.scrollTop,back=()=>{if(ST.tool==="tpl"&&Math.abs(p.scrollTop-keep)>2)p.scrollTop=keep};requestAnimationFrame(back);setTimeout(back,120);tplThumbs();return}
   if(t==="bg"){const b=S.bg;h+=`<div class="sHead"><b>Background</b><div class="sChips">${chip("Photo",b.type==="photo",'data-bgt="photo"')}${chip("Colour",b.type==="color",'data-bgt="color"')}${chip("Gradient",b.type==="gradient",'data-bgt="gradient"')}</div></div>`;
     if(b.type==="photo"){const fp=firstPhoto();let th="";
@@ -1200,7 +1221,8 @@ function renderPanel0(){setTimeout(()=>{placeGrab();if(typeof syncGlass==="funct
   else if(t==="text"){h+=`<div class="sHead"><b>Text</b></div>`;
     if(L&&L.t==="title")h+=`<div class="sBig"><button class="sBigBtn pri" data-act="editT">${svg("edit")}<span><b>Edit this text</b><small>Change words, fonts and colours</small></span></button><button class="sBigBtn" data-act="dupT">${svg("copy")}<span><b>Duplicate</b><small>Use it twice</small></span></button></div>`;
     h+=`<div class="sBig"><button class="sBigBtn" data-act="addCur"><span class="sCurTh" id="stCurTh"></span><span><b>Add current design</b><small>${(cur.name||"Your design").replace(/</g,"&lt;")}</small></span></button><button class="sBigBtn" data-act="pickLib">${svg("lib")}<span><b>Choose from Library</b><small>230+ designs</small></span></button></div>`;
-    h+=`<div class="sLabel">Story titles</div><div class="sStrip sTitles">${sTitles().map((d,i)=>`<button class="sTitleBtn" data-stt="${i}" aria-label="${d.name}"><span data-sttth="${i}"></span></button>`).join("")}</div>`;
+    const cx=ctxTitles();if(cx.length)h+=`<div class="sLabel">${CTX_LBL[ctxGroup()]}</div><div class="sStrip sTitles">${cx.map((d,i)=>`<button class="sTitleBtn" data-ctt="${i}" aria-label="${d.name||""}"><span data-cttth="${i}"></span>${d.pro&&!canUse()?proLabel():""}</button>`).join("")}</div>`;
+    h+=`<div class="sLabel">${cx.length?"More titles":"Story titles"}</div><div class="sStrip sTitles">${sTitles().map((d,i)=>`<button class="sTitleBtn" data-stt="${i}" aria-label="${d.name}"><span data-sttth="${i}"></span></button>`).join("")}</div>`;
     h+=`<p class="sHint">Tip: double-tap a title on your story to edit its text.</p>`}
   else if(t==="fx"){const f=S.fx,src=firstPhoto()||bgSource()&&{key:bgSource().key};
     h+=`<div class="sHead"><b>Effects</b><span class="sSub">On your photos &amp; background</span></div>`;
@@ -1230,7 +1252,7 @@ function stkGallery(){const p=$s("stPanel"),bar=p.querySelector(".sCats");if(!ba
   stkGallery.jump=(c,smooth)=>{const sec=secs.find(x=>x.dataset.sec===c);if(!sec)return;p.scrollTo({top:Math.max(0,top(sec)),behavior:smooth?"smooth":"auto"});mark(c)};
   let raf=0;p.onscroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!p.contains(bar))return;let cur=secs[0];for(const x of secs){if(top(x)<=p.scrollTop+4)cur=x}if(p.scrollTop+p.clientHeight>=p.scrollHeight-4)cur=secs[secs.length-1];mark(cur.dataset.sec)})};
   if(ST.stkCat&&ST.stkCat!==(secs[0]&&secs[0].dataset.sec))stkGallery.jump(ST.stkCat,false)}
-function titleThumbs(){document.querySelectorAll("#stPanel [data-sttth]").forEach(el=>{const d=sTitles()[+el.dataset.sttth];if(!d)return;ensureFonts(d).then(()=>{try{const c=drawExport(d,.07);el.innerHTML="";el.appendChild(c)}catch(e){}})})}
+function titleThumbs(){document.querySelectorAll("#stPanel [data-cttth]").forEach(el=>{const d=ctxTitles()[+el.dataset.cttth];if(!d)return;ensureFonts(d).then(()=>{try{const c=drawExport(d,.07);el.innerHTML="";el.appendChild(c)}catch(e){}})});document.querySelectorAll("#stPanel [data-sttth]").forEach(el=>{const d=sTitles()[+el.dataset.sttth];if(!d)return;ensureFonts(d).then(()=>{try{const c=drawExport(d,.07);el.innerHTML="";el.appendChild(c)}catch(e){}})})}
 function firstText(d){const l=(d.layers||[]).find(x=>x.text);return l?l.text:""}
 function curThumb(){const el=$s("stCurTh");if(!el)return;ensureFonts(cur).then(()=>{try{const c=drawExport(cur,.06);el.innerHTML="";el.appendChild(c)}catch(e){}})}
 function layerThumbs(){document.querySelectorAll("#stPanel canvas[data-tth]").forEach(c=>{const L=layerById(c.dataset.tth);if(!L)return;ensureFonts(L.d).then(()=>{try{const e=drawExport(L.d,.05),x=c.getContext("2d"),f=Math.min(88/e.width,88/e.height);x.clearRect(0,0,88,88);x.drawImage(e,(88-e.width*f)/2,(88-e.height*f)/2,e.width*f,e.height*f)}catch(err){}})})}
@@ -1255,6 +1277,7 @@ async function panelClick(e){const b=e.target.closest("button,[data-lay]");if(!b
   if(d.paper&&L){snapS();L.paper=d.paper;changed();renderPanel();return}
   if(d.ink&&L){snapS();L.ink=d.ink;changed();renderPanel();return}
   if(d.rim&&L){snapS();L.rim=d.rim;changed();renderPanel();return}
+  if(d.ctt!=null){const tt=ctxTitles()[+d.ctt];if(!tt)return;if(tt.pro&&!canUse()){hapt("LIGHT");openPaywall("save");return}snapS();const n=newTitle(tt);n.y=S.layers.some(x=>x.t==="title")?SH*.72:SH*.22;S.layers.push(n);ST.sel=n.id;if(!wide())ST.tool=null;changed();renderPanel();toast("Added to your story");return}
   if(d.stt!=null){const tt=sTitles()[+d.stt];if(!tt)return;snapS();const n=newTitle(tt);n.y=S.layers.some(x=>x.t==="title")?SH*.72:SH*.22;S.layers.push(n);ST.sel=n.id;if(!wide())ST.tool=null;changed();renderPanel();toast("Added to your story");return}
   if(d.selp){ST.sel=d.selp;renderPanel();draw();return}
   if(d.fx){snapS();S.fx.name=d.fx;changed();renderPanel();return}
@@ -1459,7 +1482,10 @@ async function renderExport(){await Promise.all(S.layers.filter(L=>L.t==="title"
   const c=document.createElement("canvas");c.width=SW;c.height=SH;ttCache.clear();render(c.getContext("2d"),SW,SH,{});ttCache.clear();
   return new Promise(r=>c.toBlob(b=>r(b),"image/jpeg",.93))}
 async function exportStory(mode){
-  if(motionPlayable()&&mode==="save"&&!ST.playing){const f=await askFormat();if(!f)return;if(f==="video")return saveVideo()}
+  if(motionPlayable()&&mode==="save"){if($s("stSave").classList.contains("busy"))return;
+    // tapping Save while the preview plays: stop the preview first, then still offer Video / Photo
+    if(ST.playing){ST.stop=true;for(let i=0;i<40&&ST.playing;i++)await new Promise(r=>setTimeout(r,25))}
+    const f=await askFormat();if(!f)return;if(f==="video")return saveVideo()}
   if(!canUse()&&storyNeedsPro()){ST.pending=mode;openPaywall(tplPro(S.tpl)?"story":"save");return}
   const btn=$s("stSave");if(btn.classList.contains("busy"))return;btn.classList.add("busy");
   try{const blob=await renderExport();if(!blob)throw new Error("render");const name=`studio-typo-story-${Date.now().toString(36)}.jpg`;

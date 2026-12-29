@@ -440,3 +440,9 @@ html.storyOpen .shell{visibility:hidden}
 .sMotionThumbs button{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:rgba(var(--ink),.08)}
 .sMotionThumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .sMotionThumbs i{position:absolute;left:5px;top:5px;min-width:18px;height:18px;border-radius:9px;background:rgba(18,13,10,.6);color:#fff;font:600 10px/18px -apple-system,"DM Sans",sans-serif;font-style:normal;text-align:center}
+/* Pro pill in the Story top bar (same pill as Typo Templates, at the bar's 42 px height) */
+.sTop .sPro{height:42px;border-radius:21px!important;padding:0 14px;font-size:12px!important;font-weight:800!important;letter-spacing:.8px;border:0!important;background:linear-gradient(135deg,#F6DE9C,#C9963A)!important;color:#3a2408!important;box-shadow:0 2px 10px rgba(201,150,58,.35)!important}
+.sTop .sPro svg{width:16px;height:16px}
+@container stop (max-width: 420px){.sProL{display:none}.sTop .sPro{width:42px;padding:0;justify-content:center}}
+.sTitleBtn{position:relative}
+.sTitleBtn .proTag{position:absolute;top:4px;right:4px;width:20px;height:20px;padding:0;justify-content:center;border-radius:10px}
