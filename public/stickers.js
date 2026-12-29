@@ -2,7 +2,7 @@
    Every sticker: {name,cat,r (h/w),w (share of story width),paper,ink,f (editable text),big,draw(x,W,H,L)} */
 /* 2.0: only Winter, Urban and Travel & paper were shown; 2.1 adds Love (Valentine). The other packs stay (hidden) so saved stories keep working */
 window.STK_CATS=[["winter","Winter"],["love","Love"],["trip","Travel tips"],["urban","Urban"],["travel","Travel & paper"]];
-window.STK_PACK_FONTS=[["Abril Fatface",400],["Italiana",400],["Satisfy",400],["Archivo Black",400],["Instrument Serif",400],["DM Sans",500],["DM Sans",400],["Anton",400],["Playfair Display",400],["Pinyon Script",400],["Nothing You Could Do",400],["DM Mono",400],["Italiana",400],["Instrument Serif",400],["DM Serif Display",400],["Great Vibes",400],["Gochi Hand",400],["Sansita Swashed",800],["Archivo Black",400],["Pacifico",400],["Yellowtail",400],["Satisfy",400],["Kaushan Script",400],["Shrikhand",400],["Fraunces",900],["Young Serif",400],["Rye",400],["Abril Fatface",400],["Bowlby One",400],["Fredoka",700],["Luckiest Guy",400],["Gochi Hand",400],["Sansita Swashed",800],["Sacramento",400],["Lilita One",400],["Anton",400],["Bagel Fat One",400],["Cherry Bomb One",400],["Caveat",700],["Gloock",400]];
+window.STK_PACK_FONTS=[["DM Sans",700],["Abril Fatface",400],["Italiana",400],["Satisfy",400],["Archivo Black",400],["Instrument Serif",400],["DM Sans",500],["DM Sans",400],["Anton",400],["Playfair Display",400],["Pinyon Script",400],["Nothing You Could Do",400],["DM Mono",400],["Italiana",400],["Instrument Serif",400],["DM Serif Display",400],["Great Vibes",400],["Gochi Hand",400],["Sansita Swashed",800],["Archivo Black",400],["Pacifico",400],["Yellowtail",400],["Satisfy",400],["Kaushan Script",400],["Shrikhand",400],["Fraunces",900],["Young Serif",400],["Rye",400],["Abril Fatface",400],["Bowlby One",400],["Fredoka",700],["Luckiest Guy",400],["Gochi Hand",400],["Sansita Swashed",800],["Sacramento",400],["Lilita One",400],["Anton",400],["Bagel Fat One",400],["Cherry Bomb One",400],["Caveat",700],["Gloock",400]];
 window.STK_PACK=function(h){
 const {F,fit,spaced,scallop}=h,PI=Math.PI,E="#FFFFFF";
 const RB=["#E40303","#FF8C00","#FFED00","#008026","#24408E","#732982"];
@@ -79,6 +79,7 @@ function bars(x,X,Y,W,H,seed,col){const r=rnd(seed);let px=X;x.fillStyle=col;whi
 const seedOf=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%2147483646+1;
 /* photo-real camera body (Quinten's own mockup), with a transparent screen */
 const CAM=new Image();CAM.decoding="async";CAM.src="/img/digicam.webp?v=1";
+const STICON=new Image();STICON.decoding="async";STICON.src="/icons/icon-192.png";
 const NEW={
 /* ======================= NEW YEAR & PARTY (used by the New Year and Christmas templates) ======================= */
 cutword:{name:"Cut-out word",cat:"travel",r:.3,w:.5,paper:"#FBFAF5",ink:"#151413",f:{text:"cheers to"},big:[],rot:-4,
@@ -700,6 +701,12 @@ raffle:{name:"Raffle ticket",cat:"urban",r:.58,w:.5,paper:"#E8D9BE",ink:"#C9302C
 globe:{name:"Globe badge",cat:"urban",r:1,w:.3,paper:"#F26B2E",ink:"#1A1A1A",f:{text:"Weekend lover"},big:[],rot:10,
   draw(x,W,H,L){const u=W/100,c=W/2;cut(x,()=>x.arc(c,c,45*u,0,7),L.paper,2.5*u);x.fillStyle=L.ink;const t=String(L.f.text).toUpperCase(),sp=arcFit(x,t,BLK,9*u,33*u,2.6,1*u);arcT(x,t,c,c,33*u,-PI*.62,sp,false);
     x.fillStyle="#FFFFFF";x.beginPath();x.arc(c,c+8*u,17*u,0,7);x.fill();ico(x,"globe",c,c+8*u,16*u,L.ink);x.save();x.setLineDash([2*u,2*u]);line(x,()=>x.arc(c,c+8*u,24*u,PI*.95,PI*1.7),L.ink,1*u);x.restore();arrow(x,c+12*u,c-14*u,3*u,.4,L.ink,1*u)}},
+madewith:{name:"Made with Studio Typo",cat:"urban",r:88/330,w:.31,paper:"#000000",ink:"#FFFFFF",f:{},big:[],rot:0,img:STICON,
+  // the App Store-style badge that free videos carry, as a sticker anyone can add
+  draw(x,W,H,L){const k=W/330;x.fillStyle=L.paper;x.beginPath();RR(x,0,0,W,H,22*k);x.fill();x.strokeStyle="#A6A6A6";x.lineWidth=Math.max(1,2*k);x.beginPath();RR(x,k,k,W-2*k,H-2*k,21*k);x.stroke();
+    const s=56*k,ix=17*k,iy=(H-s)/2;if(STICON.complete&&STICON.naturalWidth){x.save();x.beginPath();RR(x,ix,iy,s,s,13*k);x.clip();x.drawImage(STICON,ix,iy,s,s);x.restore()}
+    x.fillStyle=L.ink;x.textAlign="left";x.textBaseline="alphabetic";const tx=ix+s+15*k;x.font=`500 ${21*k}px "DM Sans", sans-serif`;x.fillText((window.tr||String)("Made with"),tx,38*k);
+    x.font=`700 ${35*k}px "DM Sans", sans-serif`;x.fillText("Studio Typo",tx,72*k,W-tx-16*k)}},
 iheart:{name:"I heart",cat:"urban",r:.92,w:.26,paper:"#FFFFFF",ink:"#111111",f:{text:"BXL"},big:[],rot:-4,
   draw(x,W,H,L){const u=W/100;cut(x,()=>RR(x,2*u,2*u,W-4*u,H-4*u,6*u),L.paper,2*u);const y=ff(400,"Young Serif");x.fillStyle=L.ink;x.font=y(38*u);x.textAlign="center";x.textBaseline="alphabetic";x.fillText("I",28*u,H*.47);x.fillStyle="#E0313F";x.beginPath();heart(x,64*u,H*.32,17*u);x.fill();
     x.fillStyle=L.ink;const p=fit(x,L.f.text,y,38*u,W-14*u);x.font=y(p);x.fillText(L.f.text,W/2,H*.88)}},
