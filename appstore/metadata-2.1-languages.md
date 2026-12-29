@@ -1,4 +1,5 @@
 # App Store Connect: Studio Typo 2.1, alle talen
+> **Status 29 dec 2026:** alle vijf talen staan in versie 2.1 in App Store Connect (teksten, keywords, naam en subtitle). Nederlands heeft eigen screenshots (iPhone, Duo, iPad, 9 elk); de andere talen gebruiken de Engelse. De videoheader komt van English (U.S.).
 > **Keywords (29 dec 2026, nieuw):** geen woorden uit naam of subtitle (die telt Apple al mee), enkelvoudige woorden zonder spaties, geen merknamen. Woorden combineren alleen binnen dezelfde taal: "collage" + "maker" uit de naam = "collage maker". In België en Nederland telt Apple English (U.K.) mee, niet English (U.S.); daarom heeft en-GB dezelfde kernset. Video (bewegende templates) is een extraatje, niet de kern: geen video-keywords. Na Valentijn (vanaf de volgende update): "valentine" vervangen door bv. "scrapbook" of "quotes".
 > Klaar om te kopiëren. Elke taal voeg je toe via App Store Connect > App > versie 2.1 > taalmenu rechtsboven > Add Language. Naam, subtitle en keywords staan onder App Information (per taal), de rest bij de versie. Geen emoji en geen Instagram. Tussen haakjes: aantal tekens / limiet.
 
@@ -337,7 +338,7 @@ DESIGNS LIVE
 Des titres qui affichent le jour, la date, l'heure, la température, la météo et votre ville. La localisation est facultative : saisissez-la vous-même ou laissez l'app la trouver.
 
 CONÇU POUR L'IPHONE DUO
-Pensé pour les deux écrans de l'iPhone Duo, ainsi que pour l'iPhone et l'iPad, avec le design Liquid Glass d'Apple.
+Pensé pour les deux écrans de l'iPhone Duo, ainsi que pour l'iPhone et l'iPad, avec le design Liquid Glass d'Apple. L'app est disponible en anglais et en néerlandais.
 
 STUDIO TYPO PRO
 Commencez gratuitement avec une sélection de designs, l'éditeur complet, Partir de zéro et deux modèles de Story par collection. Débloquez chaque design, chaque modèle de Story, toutes les collections de saison, les icônes et effets premium avec Studio Typo Pro, enregistrez vos propres modèles et recevez les nouveaux modèles en premier : au mois, à l'année (avec 7 jours d'essai gratuit) ou une fois pour toujours.
@@ -423,7 +424,7 @@ LIVE-DESIGNS
 Titel, die Wochentag, Datum, Uhrzeit, Temperatur, Wetter und deine Stadt einsetzen. Der Standort ist optional: Tippe ihn selbst ein oder lass die App ihn finden.
 
 GEMACHT FÜR DAS IPHONE DUO
-Gestaltet für beide Bildschirme des iPhone Duo sowie für iPhone und iPad, mit Apples Liquid Glass-Design.
+Gestaltet für beide Bildschirme des iPhone Duo sowie für iPhone und iPad, mit Apples Liquid Glass-Design. Die App gibt es auf Englisch und Niederländisch.
 
 STUDIO TYPO PRO
 Starte kostenlos mit einer Auswahl an Designs, dem vollständigen Editor, Selbst gestalten und zwei Story-Vorlagen in jeder Kollektion. Schalte mit Studio Typo Pro jedes Design, jede Story-Vorlage, alle Saison-Kollektionen, Premium-Icons und Effekte frei, speichere eigene Vorlagen und erhalte neue Vorlagen zuerst: monatlich, jährlich (mit 7 Tagen gratis testen) oder einmalig für immer.
