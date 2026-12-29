@@ -465,3 +465,11 @@ html.storyOpen .shell{visibility:hidden}
 /* Pro: optional badge on videos */
 .sAskOpt{display:flex!important;align-items:center;gap:10px;margin:12px 0 2px!important;font-size:14px!important;color:var(--text)!important;cursor:pointer}
 .sAskOpt input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
+/* video templates: where your photos go */
+.sMAdd{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);height:42px;padding:0 18px 0 14px;border-radius:999px;border:0;background:var(--accent);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap;animation:sMAddIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.sMAdd svg{width:18px;height:18px}
+.sMAdd.hidden{display:none}
+@keyframes sMAddIn{from{opacity:0;transform:translate(-50%,10px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+.sMSteps{list-style:none;display:flex;gap:8px;margin:2px 0 12px;padding:0}
+.sMSteps li{flex:1;display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.2;color:rgba(var(--ink),.8);background:rgba(var(--ink),.06);border-radius:12px;padding:8px 9px}
+.sMSteps b{flex:none;width:20px;height:20px;border-radius:50%;background:rgba(var(--ink),.14);display:grid;place-items:center;font-size:11px}

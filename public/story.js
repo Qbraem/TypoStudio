@@ -17,6 +17,7 @@ const IC={play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
   bg:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M3.5 15l5-4.5 4 3.5 3-2.5 5 4"/>',
   pin:'<path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   cut:'<circle cx="6" cy="17.5" r="2.6"/><circle cx="18" cy="17.5" r="2.6"/><path d="M7.8 15.6L18 3.5M16.2 15.6L6 3.5"/>',
+  video:'<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l5.5-3.2v9.4l-5.5-3.2"/>',
   photo:'<rect x="3" y="5" width="14" height="14" rx="2.5"/><circle cx="8" cy="10" r="1.6"/><path d="M3 16l4-3.5 3 2.5 2-1.5 5 4"/><path d="M19.5 3v5M17 5.5h5"/>',
   text:'<path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
   fx:'<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
@@ -839,7 +840,8 @@ async function applyTpl(i){const t=sTpls()[i];if(!t)return;
   const b=$s("stSlot");if(b){b.classList.remove("nudge");void b.offsetWidth;b.classList.add("nudge")}
   /* a template that moves plays once right away, so you see it's an animation (and where the play button is) */
   if(motionPlayable()&&!ST.noAuto){setTimeout(()=>{if(ST.open&&!ST.playing&&S.tpl===t.id)playMotion()},450);let k=0;try{k=+localStorage.getItem("typoStudio.motionTip")||0}catch(e){}
-    if(k<2){try{localStorage.setItem("typoStudio.motionTip",String(k+1))}catch(e){}setTimeout(()=>toast("This template moves · tap ▶ to play it again, save it as a video"),900)}}}
+    if(k<2){try{localStorage.setItem("typoStudio.motionTip",String(k+1))}catch(e){}setTimeout(()=>toast("This is a video template · tap Video to add your photos"),900)}
+    if(wide()){ST.tool="photo";ST.lastTool="photo";renderPanel()}syncPlay()}}
 const TPL_PREV=new Map();
 async function tplThumbs(){const els=[...document.querySelectorAll("#stPanel canvas[data-tplth]")];
   for(const c of els){const i=+c.dataset.tplth,t=sTpls()[i];if(!t)continue;
@@ -1064,7 +1066,7 @@ function gestures(){const cv=$s("stCanvas"),pts=new Map();let g=null,lastTap={t:
 function build(){if($s("storyEd"))return;
   const el=document.createElement("div");el.className="storyEd hidden";el.id="storyEd";el.setAttribute("role","dialog");el.setAttribute("aria-label","Story editor");
   el.innerHTML=`
-  <div class="sStageCol"><div class="sCanvasWrap" id="stCanvasWrap"><div class="sCanvasBox" id="stCanvasBox"><canvas id="stCanvas" aria-label="Your story"></canvas><button class="sPlay hidden" id="stPlay" aria-label="Play animation">${svg("play",2.2)}</button>
+  <div class="sStageCol"><div class="sCanvasWrap" id="stCanvasWrap"><div class="sCanvasBox" id="stCanvasBox"><canvas id="stCanvas" aria-label="Your story"></canvas><button class="sPlay hidden" id="stPlay" aria-label="Play animation">${svg("play",2.2)}</button><button class="sMAdd hidden" id="stMAdd">${svg("photo",2)}<span>Add your photos</span></button>
     <button class="sDel" id="stDel" hidden aria-label="Delete layer"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
     <div class="sMini" id="stMini" hidden role="toolbar" aria-label="Layer tools"></div>
     <button class="sSlotBtn" id="stSlot" hidden>${svg("plus",2.4)}<span>Add your photo</span></button>
@@ -1092,7 +1094,7 @@ function build(){if($s("storyEd"))return;
   $s("stToSticker").onclick=close;$s("stUndo").onclick=undoS;
   $s("stDone").onclick=()=>{hapt();finishEdit()};$s("stLibClose").onclick=()=>{hapt();stopPick()};
   $s("stEdNav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();if(b.dataset.gk){hapt();setToolGrp(b.dataset.gk);renderPanel();draw()}});
-  $s("stSave").onclick=()=>exportStory("save");$s("stPro").onclick=()=>{hapt("LIGHT");openPaywall()};$s("stPlay").onclick=e=>{e.stopPropagation();playMotion()};
+  $s("stSave").onclick=()=>exportStory("save");$s("stPro").onclick=()=>{hapt("LIGHT");openPaywall()};$s("stPlay").onclick=e=>{e.stopPropagation();playMotion()};$s("stMAdd").onclick=e=>{e.stopPropagation();hapt("LIGHT");setTool("photo")};
   $s("stDock").addEventListener("click",e=>{const b=e.target.closest("button[data-tool]");if(!b)return;hapt();setTool(ST.tool===b.dataset.tool&&!wide()?null:b.dataset.tool)});
   $s("stDel").addEventListener("click",e=>{e.stopPropagation();const L=selL();if(!L)return;snapS();S.layers=S.layers.filter(x=>x!==L);ST.sel=null;toast("Deleted · tap ↶ to undo");changed();renderPanel()});
   $s("stEmpty").onclick=addBgPhoto;$s("stSlot").onclick=e=>{e.stopPropagation();hapt();slotFill()};
@@ -1157,7 +1159,7 @@ function grabber(){const ed=$s("storyEd");let d=null;
 /* a re-render rebuilds the panel HTML: keep every sideways list (photos, colours, chips) where it was scrolled to */
 function renderPanel(){const p=$s("stPanel"),key=e=>e.className+"|"+(e.id||""),was=new Map(),tool=ST.tool;
   if(p)p.querySelectorAll("*").forEach(e=>{if(e.scrollLeft>0){const k=key(e),a=was.get(k)||[];a.push(e.scrollLeft);was.set(k,a)}});
-  renderPanel0();if(!p||!was.size||ST.tool!==tool)return;const seen=new Map();
+  renderPanel0();try{syncPlay()}catch(e){}if(!p||!was.size||ST.tool!==tool)return;const seen=new Map();
   p.querySelectorAll("*").forEach(e=>{const k=key(e);if(!was.has(k))return;const i=seen.get(k)||0;seen.set(k,i+1);const v=was.get(k)[i];if(v)e.scrollLeft=v})}
 /* iPhone and Duo closed (not Duo open, not iPad): templates scroll sideways in one row (the next tile peeks in, so you see there is more); the category label follows the scroll */
 const STRIP=matchMedia("(max-width: 599px) and (max-aspect-ratio: 1/1)"),strip=()=>STRIP.matches&&!wide();
@@ -1527,7 +1529,8 @@ async function motionPick(){const dyn=motionDyn(),groups=motionGroups(),slots=mo
     if(keys.length>groups.length)slots.forEach((L,j)=>put(L,keys[j%keys.length]));else groups.forEach((g,i)=>{if(keys[i])g.forEach(L=>put(L,keys[i]))})}
   invalidate();changed();renderPanel();draw();hapt("MEDIUM");setTimeout(()=>{if(motionPlayable()&&!ST.playing)playMotion()},350)}
 function motionPanel(){const dyn=motionDyn(),groups=motionGroups(),slots=motionSlots(),n=dyn?dyn[0]:groups.length,max=dyn?dyn[1]:slots.length,list=dyn?motionList():groups.map(g=>g[0].key);
-  return `<div class="sHead"><b>Your photos</b><span class="sSub">${n===max?(n===1?"Pick 1 photo":`Pick ${n} photos`):`Pick ${n} to ${max} photos`} · the template does the rest</span></div>
+  return `<div class="sHead"><b>Your video</b><span class="sSub">${n===max?(n===1?"Pick 1 photo":`Pick ${n} photos`):`Pick ${n} to ${max} photos`} · the template does the rest</span></div>
+  <ol class="sMSteps"><li><b>1</b>Choose your photos</li><li><b>2</b>Tap ▶ to watch</li><li><b>3</b>Save it as a video</li></ol>
   <button class="sMotionPick" data-act="mpick">${svg("photo",2)}<span>Choose photos</span></button>
   <div class="sMotionThumbs">${list.map((k,i)=>`<button data-mslot="${i}" aria-label="Photo ${i+1}"><img src="${thumbOf(k)}" alt=""><i>${i+1}</i></button>`).join("")}</div>
   <p class="sHint">Tap a photo to change only that one. Tap a title on your story to change the words.</p>`}
@@ -1535,10 +1538,12 @@ async function motionReplace(i){const g=motionDyn()?[]:motionGroups()[i];if(!g)r
   if(motionDyn()){const list=motionList();if(i>=list.length)return;list[i]=key;motionApply(list);invalidate();changed();renderPanel();draw();return}
   g.forEach(L=>{L.grpKey=L.grpKey||L.key;L.key=key;L.ph=false;L.px=0;L.py=0;L.pz=1});invalidate();changed();renderPanel();draw()}
 function syncMotionEd(){const on=motionPlayable(),r=document.documentElement;if(r.classList.contains("motionEd")===on)return;r.classList.toggle("motionEd",on);
-  const b=document.querySelector('#storyEd .sDockTools [data-tool="photo"]');if(b){const ic=b.querySelector("svg");if(ic)ic.outerHTML=svg(on?"photo":"stk");b.querySelectorAll(".lg,.sm").forEach(e=>e.textContent=on?"Photos":"Stickers");b.setAttribute("aria-label",on?"Photos":"Stickers")}
+  const b=document.querySelector('#storyEd .sDockTools [data-tool="photo"]');if(b){const ic=b.querySelector("svg");if(ic)ic.outerHTML=svg(on?"video":"stk");b.querySelectorAll(".lg,.sm").forEach(e=>e.textContent=on?"Video":"Stickers");b.setAttribute("aria-label",on?"Video":"Stickers");if(on){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}
   if(on&&(ST.tool==="layers"))ST.tool=null;if(typeof syncGlass==="function")setTimeout(syncGlass,0)}
 function motionPlayable(){return !!(S.motion&&MOTION[S.motion])}
-function syncPlay(){const b=$s("stPlay");if(b)b.classList.toggle("hidden",!motionPlayable()||ST.editing);if(b)b.classList.toggle("on",!!ST.playing)}
+function syncPlay(){const b=$s("stPlay");if(b)b.classList.toggle("hidden",!motionPlayable()||ST.editing);if(b)b.classList.toggle("on",!!ST.playing);
+  // while a video template still has the sample photos, a chip on the story says where your photos go
+  const a=$s("stMAdd");if(a)a.classList.toggle("hidden",!motionPlayable()||ST.editing||ST.tool==="photo"||!motionSlots().some(L=>L.ph))}
 async function playMotion(){if(ST.playing){ST.stop=true;return}const M=MOTION[S.motion];if(!M)return;const cv=$s("stCanvas");if(!cv)return;ST.sel=null;ST.playing=true;ST.stop=false;syncPlay();
   const x=cv.getContext("2d"),D=M.dur(),t0=performance.now(),doc=S;await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;if(ST.stop||!ST.open||t>D||S!==doc||!motionPlayable()){res();return}motionDraw(x,cv.width,cv.height,t);requestAnimationFrame(step)};requestAnimationFrame(step)});
   ST.playing=false;ST.stop=false;syncPlay();draw()}
