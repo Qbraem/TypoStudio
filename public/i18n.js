@@ -13,7 +13,7 @@
   const NL={
   /* --- modes, bars, tools --- */
   "Typo":"Typo","Story":"Story","Typo Templates":"Typo-templates","Story Builder":"Story Builder",
-  "Templates":"Templates","Backdrop":"Decor","Stickers":"Stickers","Text":"Tekst","Effects":"Effecten","Layers":"Lagen","Photos":"Foto's",
+  "Templates":"Templates","Backdrop":"Backdrop","Stickers":"Stickers","Text":"Tekst","Effects":"Effecten","Layers":"Lagen","Photos":"Foto's",
   "Library":"Bibliotheek","Edit":"Bewerk","Edit it all":"Alles aanpassen","Save":"Bewaar","Save story":"Story bewaren","Save Image":"Bewaar afbeelding",
   "Undo":"Ongedaan maken","Undone":"Ongedaan gemaakt","Done":"Klaar","Close":"Sluiten","Cancel":"Annuleer","Continue":"Doorgaan","Skip":"Overslaan",
   "Delete":"Verwijder","Deleted":"Verwijderd","Duplicate":"Dupliceer","Copy":"Kopieer","Reset":"Herstel","Create":"Maak","Choose":"Kies",
