@@ -1406,7 +1406,7 @@ MOTION.envelope={dur(){const n=S.layers.filter(L=>L.ep&&!L.hidden).length;return
    The burst is seeded by index only (never by pixel size), so it is the same at every size. */
 const HBURST=(()=>{const r=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)},cols=["#FF4D63","#FFC4CE","#F6F0E6","#E0263C","#FF8FA3","#F7B9C4"],out=[];
   for(let i=0;i<56;i++)out.push({a:(-90+(r(i)-.5)*240)*Math.PI/180,v:650+r(i+99)*1350,s:24+r(i+7)*78,c:cols[i%cols.length],d:r(i+3)*.5,rot:(r(i+5)-.5)*70,spin:(r(i+11)-.5)*240,wob:r(i+13)*6.28,life:1.9+r(i+17)*1.1,line:i%6===3});return out})();
-MOTION.heart={T_IN:.75,T_OPEN:1.8,OPEN:.7,T_BURST:2.05,dur(){return 5.6},
+MOTION.heart={T_IN:.75,T_OPEN:1.8,OPEN:.85,T_BURST:1.95,dur(){return 5.6},
   frame(ctx,W,H,t){const M=this,hp=S.layers.find(L=>L.vh&&!L.hidden),cl=q=>Math.min(1,Math.max(0,q)),back=q=>{q=cl(q);const c1=1.5,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)};
     const bump=(u,c)=>Math.exp(-Math.pow((u-c)/.07,2)),u=(t-M.T_IN)/(M.T_OPEN-M.T_IN),beat=t>M.T_IN&&t<M.T_OPEN?.06*(bump(u,.3)+bump(u,.62)):0;
     const o=easeIO((t-M.T_OPEN)/M.OPEN),pop=t>M.T_OPEN+M.OPEN*.5?.035*Math.exp(-(t-M.T_OPEN-M.OPEN*.5)*5)*Math.sin((t-M.T_OPEN)*18):0,sc=(.5+.5*back(t/M.T_IN))*(1+beat+pop);
@@ -1415,14 +1415,16 @@ MOTION.heart={T_IN:.75,T_OPEN:1.8,OPEN:.7,T_BURST:2.05,dur(){return 5.6},
     over:(x,W,H,k)=>{if(!hp)return;const B=photoBox(hp),iw=B.w*1.04,ih=B.h*1.04;
       // the closed lid, in two halves hinged at their outer edges
       if(o<1){x.save();x.translate(hp.x*k,hp.y*k);x.rotate((hp.rot||0)*Math.PI/180);x.scale(sc,sc);x.globalAlpha=Math.min(1,t*4);
-        for(const side of[-1,1]){const f=1-o;if(f<.02)continue;x.save();x.beginPath();x.rect(side<0?-iw*k:0,-ih*k,iw*k,2*ih*k);x.clip();const hx=side*iw/2*k;x.translate(hx,0);x.scale(f,1-o*.06);x.translate(-hx,0);
+        // the two halves open from the bottom tip outwards, like a heart opening up, then drift away and fade
+        for(const side of[-1,1]){const tipY=ih*.5*k,ang=side*o*34*Math.PI/180,dx=side*o*iw*.42*k,dy=-o*ih*.06*k;x.save();x.globalAlpha=Math.min(1,t*4)*(1-cl((o-.55)/.45));
+          x.translate(dx,dy);x.translate(0,tipY);x.rotate(ang);x.translate(0,-tipY);x.beginPath();x.rect(side<0?-iw*k:0,-ih*k,iw*k,2*ih*k);x.clip();
           heartP(x,0,0,iw*k,ih*k);const g=x.createLinearGradient(-iw/2*k,-ih/2*k,iw/2*k,ih/2*k);g.addColorStop(0,"#F2445C");g.addColorStop(.55,"#D21E3A");g.addColorStop(1,"#9C0D25");x.fillStyle=g;x.fill();
           const hl=x.createRadialGradient(-iw*.2*k,-ih*.24*k,0,-iw*.2*k,-ih*.24*k,iw*.45*k);hl.addColorStop(0,"rgba(255,255,255,.38)");hl.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=hl;x.fill();
           x.save();heartP(x,0,ih*.01*k,iw*.88*k,ih*.88*k);x.setLineDash([9*k,8*k]);x.lineWidth=3.2*k;x.strokeStyle="rgba(246,240,230,.75)";x.stroke();x.restore();
           x.fillStyle="#F6F0E6";x.textAlign="center";x.textBaseline="middle";x.font=`${iw*.13*k}px "Great Vibes", cursive`;x.fillText("for you",0,ih*.14*k);
           heartP(x,0,-ih*.07*k,iw*.12*k,iw*.11*k);x.fillStyle="#E9C07A";x.fill();x.lineWidth=2*k;x.strokeStyle="#B88A43";x.stroke();
           x.strokeStyle="rgba(70,0,12,.45)";x.lineWidth=2.4*k;x.beginPath();x.moveTo(0,-ih*.45*k);x.lineTo(0,ih*.5*k);x.stroke();
-          if(o>0){x.fillStyle=`rgba(40,0,8,${.45*o})`;heartP(x,0,0,iw*k,ih*k);x.fill()}x.restore()}
+          if(o>0){x.fillStyle=`rgba(40,0,8,${.25*o})`;heartP(x,0,0,iw*k,ih*k);x.fill()}x.restore()}
         x.restore()}
       // a soft glow when it opens
       const gq=(t-M.T_OPEN-.25)/1.1;if(gq>0&&gq<1){const R=Math.max(iw,ih)*1.1*k,g=x.createRadialGradient(hp.x*k,hp.y*k,0,hp.x*k,hp.y*k,R);g.addColorStop(0,`rgba(255,236,236,${.35*(1-gq)})`);g.addColorStop(1,"rgba(255,236,236,0)");x.fillStyle=g;x.fillRect(0,0,W,H)}
