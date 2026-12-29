@@ -701,6 +701,27 @@ raffle:{name:"Raffle ticket",cat:"urban",r:.58,w:.5,paper:"#E8D9BE",ink:"#C9302C
 globe:{name:"Globe badge",cat:"urban",r:1,w:.3,paper:"#F26B2E",ink:"#1A1A1A",f:{text:"Weekend lover"},big:[],rot:10,
   draw(x,W,H,L){const u=W/100,c=W/2;cut(x,()=>x.arc(c,c,45*u,0,7),L.paper,2.5*u);x.fillStyle=L.ink;const t=String(L.f.text).toUpperCase(),sp=arcFit(x,t,BLK,9*u,33*u,2.6,1*u);arcT(x,t,c,c,33*u,-PI*.62,sp,false);
     x.fillStyle="#FFFFFF";x.beginPath();x.arc(c,c+8*u,17*u,0,7);x.fill();ico(x,"globe",c,c+8*u,16*u,L.ink);x.save();x.setLineDash([2*u,2*u]);line(x,()=>x.arc(c,c+8*u,24*u,PI*.95,PI*1.7),L.ink,1*u);x.restore();arrow(x,c+12*u,c-14*u,3*u,.4,L.ink,1*u)}},
+/* photo booth (Valentine's moving template): brushed steel sign plate, the delivery slot and the paper strip. Hidden from the catalog. */
+boothsign:{name:"Booth sign",cat:"booth",hidden:true,r:.5,w:.4,paper:"#D5D5D1",ink:"#23201D",f:{},big:[],rot:0,noShadow:true,
+  draw(x,W,H,L){const u=W/100;x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=3*u;x.shadowOffsetY=1.2*u;x.beginPath();RR(x,1.5*u,1.5*u,W-3*u,H-3*u,2.2*u);const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#E6E6E2");g.addColorStop(.45,"#BDBEBA");g.addColorStop(.6,"#D8D8D4");g.addColorStop(1,"#A9AAA6");x.fillStyle=g;x.fill();x.restore();
+    x.save();x.beginPath();RR(x,1.5*u,1.5*u,W-3*u,H-3*u,2.2*u);x.clip();for(let i=0;i<90;i++){const y=(i*37%97)/97*H,a=.05+((i*13)%7)/70;x.strokeStyle=i%2?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a*.7})`;x.lineWidth=.25*u;x.beginPath();x.moveTo(0,y);x.lineTo(W,y+((i*7)%5-2)*.3*u);x.stroke()}x.restore();
+    x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=.5*u;x.beginPath();RR(x,2.2*u,2.2*u,W-4.4*u,H-4.4*u,1.8*u);x.stroke();
+    for(const[a,b]of[[6,6],[94,6],[6,94],[94,94]]){const cx=a*u,cy=b/100*H,r=1.6*u,sg=x.createRadialGradient(cx-.5*r,cy-.5*r,0,cx,cy,r);sg.addColorStop(0,"#F4F4F1");sg.addColorStop(1,"#8E8F8B");x.fillStyle=sg;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.strokeStyle="rgba(60,60,58,.6)";x.lineWidth=.35*u;x.beginPath();x.moveTo(cx-r*.6,cy);x.lineTo(cx+r*.6,cy);x.stroke()}
+    x.fillStyle=L.ink;x.beginPath();x.moveTo(44*u,H*.79);x.lineTo(56*u,H*.79);x.lineTo(56*u,H*.79-0*u);x.lineTo(50*u,H*.79+7*u);x.closePath();x.fill();x.fillRect(48.3*u,H*.79-6*u,3.4*u,6.2*u)}},
+boothslot:{name:"Booth slot",cat:"booth",hidden:true,r:3.08,w:.27,paper:"#C9CAC6",ink:"#1A1A19",f:{},big:[],rot:0,noShadow:true,
+  draw(x,W,H,L){const u=W/100,b=7*u;x.save();x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=4*u;x.shadowOffsetY=1.5*u;x.beginPath();RR(x,1*u,1*u,W-2*u,H-2*u,3*u);const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,"#7B7C79");g.addColorStop(.12,"#E9E9E5");g.addColorStop(.3,"#9C9D99");g.addColorStop(.7,"#D3D4D0");g.addColorStop(.9,"#F2F2EF");g.addColorStop(1,"#80817E");x.fillStyle=g;x.fill();x.restore();
+    x.fillStyle="#2B2B29";x.beginPath();RR(x,b-1.2*u,b-1.2*u,W-2*b+2.4*u,H-2*b+2.4*u,2*u);x.fill();
+    const ig=x.createLinearGradient(0,b,0,H-b);ig.addColorStop(0,"#5E5F5C");ig.addColorStop(.08,"#9A9B97");ig.addColorStop(.6,"#C4C5C1");ig.addColorStop(1,"#A3A4A0");x.fillStyle=ig;x.beginPath();RR(x,b,b,W-2*b,H-2*b,1.5*u);x.fill();
+    x.save();x.beginPath();RR(x,b,b,W-2*b,H-2*b,1.5*u);x.clip();for(let i=0;i<60;i++){const xx=b+((i*41)%97)/97*(W-2*b);x.strokeStyle=i%2?"rgba(255,255,255,.07)":"rgba(0,0,0,.06)";x.lineWidth=.3*u;x.beginPath();x.moveTo(xx,b);x.lineTo(xx,H-b);x.stroke()}
+      const sh=x.createLinearGradient(0,b,0,b+H*.12);sh.addColorStop(0,"rgba(0,0,0,.55)");sh.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=sh;x.fillRect(b,b,W-2*b,H*.12);
+      const sd=x.createLinearGradient(b,0,b+8*u,0);sd.addColorStop(0,"rgba(0,0,0,.35)");sd.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=sd;x.fillRect(b,b,8*u,H-2*b);const sr=x.createLinearGradient(W-b,0,W-b-8*u,0);sr.addColorStop(0,"rgba(0,0,0,.25)");sr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=sr;x.fillRect(W-b-8*u,b,8*u,H-2*b);x.restore();
+    // the slit the strip comes out of
+    x.fillStyle="#0E0E0D";x.beginPath();RR(x,b+6*u,b+1.6*u,W-2*b-12*u,2.6*u,1.2*u);x.fill();x.fillStyle="rgba(255,255,255,.25)";x.fillRect(b+6*u,b+4.4*u,W-2*b-12*u,.35*u);
+    x.strokeStyle="rgba(255,255,255,.7)";x.lineWidth=.6*u;x.beginPath();x.moveTo(b,H-b+.6*u);x.lineTo(W-b,H-b+.6*u);x.stroke()}},
+boothstrip:{name:"Photo strip",cat:"booth",hidden:true,r:3.81,w:.1852,paper:"#F3F0E8",ink:"#1A1A19",f:{},big:[],rot:0,noShadow:true,
+  draw(x,W,H,L){const u=W/100;x.save();x.shadowColor="rgba(0,0,0,.3)";x.shadowBlur=2.5*u;x.shadowOffsetY=1*u;x.fillStyle=L.paper;x.fillRect(0,0,W,H);x.restore();
+    const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,"rgba(0,0,0,.05)");g.addColorStop(.5,"rgba(255,255,255,.06)");g.addColorStop(1,"rgba(0,0,0,.06)");x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle="#1C1B19";for(let i=0;i<4;i++)x.fillRect(7*u,7*u+i*91*u,86*u,86*u);grainOver(x,W,H,.18)}},
 madewith:{name:"Made with Studio Typo",cat:"urban",r:88/330,w:.31,paper:"#000000",ink:"#FFFFFF",f:{},big:[],rot:0,img:STICON,
   // the App Store-style badge that free videos carry, as a sticker anyone can add
   draw(x,W,H,L){const k=W/330;x.fillStyle=L.paper;x.beginPath();RR(x,0,0,W,H,22*k);x.fill();x.strokeStyle="#A6A6A6";x.lineWidth=Math.max(1,2*k);x.beginPath();RR(x,k,k,W-2*k,H-2*k,21*k);x.stroke();
