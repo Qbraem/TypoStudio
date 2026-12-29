@@ -1393,7 +1393,9 @@ function madeWith(ctx,W,H){const k=W/SW,w=330*k,h=88*k,x=(W-w)/2,y=1482*k;ctx.sa
   ctx.fillStyle="#FFFFFF";ctx.textAlign="left";ctx.textBaseline="alphabetic";const tx=ix+s+15*k;
   ctx.font=`500 ${21*k}px -apple-system, "SF Pro Text", "DM Sans", sans-serif`;ctx.fillText((window.tr||String)("Made with"),tx,y+38*k);
   ctx.font=`600 ${35*k}px -apple-system, "SF Pro Display", "DM Sans", sans-serif`;ctx.fillText("Studio Typo",tx,y+72*k,w-(tx-x)-16*k);ctx.restore()}
-function motionDraw(ctx,W,H,t){const M=MOTION[S.motion];if(!M)return;M.frame(ctx,W,H,t);if(!canUse())madeWith(ctx,W,H)}
+/* Pro users can still choose to show the badge on their videos (remembered) */
+function badgeWanted(){try{return localStorage.getItem("typoStudio.madeWith")==="1"}catch(e){return false}}
+function motionDraw(ctx,W,H,t){const M=MOTION[S.motion];if(!M)return;M.frame(ctx,W,H,t);if(!canUse()||ST.badge)madeWith(ctx,W,H)}
 /* envelope: the envelope slides up, the flap opens, the photos come out one by one, the words appear */
 MOTION.envelope={dur(){const n=S.layers.filter(L=>L.ep&&!L.hidden).length;return 1.75+n*.45+2},
   frame(ctx,W,H,t){const back=q=>{q=Math.min(1,Math.max(0,q));const c1=1.3,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)},inE=easeO(t/.75),fl=easeIO((t-.9)/.75),n=S.layers.filter(L=>L.ep&&!L.hidden).length,tt=1.75+n*.45+.2;
@@ -1405,8 +1407,10 @@ MOTION.envelope={dur(){const n=S.layers.filter(L=>L.ep&&!L.hidden).length;return
 /* heart (Valentine's): a closed heart box pops in and beats twice, its two halves swing open on their hinges, a burst of hearts flies out, the words appear.
    The burst is seeded by index only (never by pixel size), so it is the same at every size. */
 const HBURST=(()=>{const r=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)},cols=["#FF4D63","#FFC4CE","#F6F0E6","#E0263C","#FF8FA3","#F7B9C4"],out=[];
-  for(let i=0;i<56;i++)out.push({a:(-90+(r(i)-.5)*240)*Math.PI/180,v:650+r(i+99)*1350,s:24+r(i+7)*78,c:cols[i%cols.length],d:r(i+3)*.5,rot:(r(i+5)-.5)*70,spin:(r(i+11)-.5)*240,wob:r(i+13)*6.28,life:1.9+r(i+17)*1.1,line:i%6===3});return out})();
-MOTION.heart={T_IN:.75,T_OPEN:1.8,OPEN:.85,T_BURST:1.95,dur(){return 5.6},
+  for(let i=0;i<56;i++)out.push({a:(-90+(r(i)-.5)*240)*Math.PI/180,v:650+r(i+99)*1350,s:24+r(i+7)*78,c:cols[i%cols.length],d:r(i+3)*.5,rot:(r(i+5)-.5)*70,spin:(r(i+11)-.5)*240,wob:r(i+13)*6.28,line:i%6===3});
+  // a gentle rain of small hearts that keeps falling after the burst
+  for(let i=0;i<46;i++)out.push({rain:1,x:40+r(i+501)*1000,t0:2.5+r(i+503)*3.6,v:200+r(i+507)*150,s:16+r(i+509)*34,c:cols[(i+2)%cols.length],rot:(r(i+511)-.5)*60,spin:(r(i+513)-.5)*160,wob:r(i+517)*6.28,line:i%5===2});return out})();
+MOTION.heart={T_IN:.75,T_OPEN:1.8,OPEN:.85,T_BURST:1.95,dur(){return 8.2},
   frame(ctx,W,H,t){const M=this,hp=S.layers.find(L=>L.vh&&!L.hidden),cl=q=>Math.min(1,Math.max(0,q)),back=q=>{q=cl(q);const c1=1.5,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)};
     const bump=(u,c)=>Math.exp(-Math.pow((u-c)/.07,2)),u=(t-M.T_IN)/(M.T_OPEN-M.T_IN),beat=t>M.T_IN&&t<M.T_OPEN?.06*(bump(u,.3)+bump(u,.62)):0;
     const o=easeIO((t-M.T_OPEN)/M.OPEN),pop=t>M.T_OPEN+M.OPEN*.5?.035*Math.exp(-(t-M.T_OPEN-M.OPEN*.5)*5)*Math.sin((t-M.T_OPEN)*18):0,sc=(.5+.5*back(t/M.T_IN))*(1+beat+pop);
@@ -1429,9 +1433,13 @@ MOTION.heart={T_IN:.75,T_OPEN:1.8,OPEN:.85,T_BURST:1.95,dur(){return 5.6},
       // a soft glow when it opens
       const gq=(t-M.T_OPEN-.25)/1.1;if(gq>0&&gq<1){const R=Math.max(iw,ih)*1.1*k,g=x.createRadialGradient(hp.x*k,hp.y*k,0,hp.x*k,hp.y*k,R);g.addColorStop(0,`rgba(255,236,236,${.35*(1-gq)})`);g.addColorStop(1,"rgba(255,236,236,0)");x.fillStyle=g;x.fillRect(0,0,W,H)}
       // the burst
-      const cx=hp.x,cy=hp.y-ih*.08;HBURST.forEach(p=>{const tt=t-M.T_BURST-p.d*.5;if(tt<0||tt>p.life)return;const dist=p.v*(1-Math.exp(-2.3*tt))/2.3,
-          px=cx+Math.cos(p.a)*dist+Math.sin(tt*3+p.wob)*16,py=cy+Math.sin(p.a)*dist+70*tt*tt-40*tt,s2=p.s*Math.min(1,tt/.16)*(1+.15*Math.sin(tt*7+p.wob));
-        x.save();x.globalAlpha=Math.min(1,(p.life-tt)/.6);x.translate(px*k,py*k);x.rotate((p.rot+p.spin*tt)*Math.PI/180);heartP(x,0,0,s2*k,s2*.92*k);
+      // the burst flies out, slows down and then the hearts float down like confetti; everything fades out before the last frame
+      const cx=hp.x,cy=hp.y-ih*.08,C=1.6,G=430,endA=cl((M.dur()-t)/1.1);HBURST.forEach(p=>{let tt,px,py,s2;
+        if(p.rain){tt=t-p.t0;if(tt<0)return;px=p.x+Math.sin(tt*1.8+p.wob)*34;py=-80+p.v*tt;s2=p.s}
+        else{tt=t-M.T_BURST-p.d*.5;if(tt<0)return;const e=1-Math.exp(-C*tt),vx=Math.cos(p.a)*p.v,vy=Math.sin(p.a)*p.v;
+          px=cx+vx*e/C+Math.sin(tt*2.2+p.wob)*22*Math.min(1,tt);py=cy+vy*e/C+G/C*tt-G/(C*C)*e;s2=p.s*Math.min(1,tt/.16)*(1+.12*Math.sin(tt*6+p.wob))}
+        if(py>SH+120)return;
+        x.save();x.globalAlpha=endA;x.translate(px*k,py*k);x.rotate((p.rot+p.spin*tt*(p.rain?1:.6))*Math.PI/180);heartP(x,0,0,s2*k,s2*.92*k);
         if(p.line){x.lineWidth=Math.max(1,3.5*k);x.strokeStyle=p.c;x.stroke()}else{x.fillStyle=p.c;x.fill()}x.restore()})}})}};
 /* film: the canister drops in, the strip unrolls and every frame develops, then the words appear */
 /* film strip as 38 mm pieces: a lead piece (inside the cassette), one frame per photo, the tongue; X0 = left of the frame next to the cassette.
@@ -1563,8 +1571,8 @@ async function recordMotion(prog){try{const v=await encodeMotion(prog);if(v&&v.s
   try{const t0=performance.now();await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;if(prog)prog(Math.min(1,t/(D+.2)));motionDraw(x,SW,SH,Math.min(t,D));if(cx)try{cx.drawImage(c,0,0,cv.width,cv.height)}catch(e){}if(t<D+.2)requestAnimationFrame(step);else res()};requestAnimationFrame(step)})}
   finally{rec.stop();await stopped;stream.getTracks().forEach(t=>t.stop());c.remove();ST.playing=false;syncPlay();draw()}
   return new Blob(chunks,{type:type.split(";")[0]})}
-function askFormat(){return new Promise(r=>{const w=document.createElement("div");w.className="sSaved";w.innerHTML=`<div class="sSavedBox sAsk"><div><b>Save your story</b><span>${!canUse()?"Free videos carry a small “Made with Studio Typo” badge. Pro saves them without it.":"This template moves. Save it as a video for your Story, or as a photo."}</span><div class="sSavedBtns"><button class="pri" id="stAskV">${svg("play",2)}Video</button><button id="stAskP">Photo${!canUse()&&storyNeedsPro()?svg("lock",2.2):""}</button></div></div></div>`;
-  document.body.appendChild(w);const done=v=>{w.remove();r(v)};w.onclick=e=>{if(e.target===w)done(null)};$s("stAskV").onclick=()=>done("video");$s("stAskP").onclick=()=>done("photo")})}
+function askFormat(){return new Promise(r=>{const w=document.createElement("div");w.className="sSaved";w.innerHTML=`<div class="sSavedBox sAsk"><div><b>Save your story</b><span>${!canUse()?"Free videos carry a small “Made with Studio Typo” badge. Pro saves them without it.":"This template moves. Save it as a video for your Story, or as a photo."}</span>${canUse()?`<label class="sAskOpt"><input type="checkbox" id="stAskB"${badgeWanted()?" checked":""}><span>Add “Made with Studio Typo” to the video</span></label>`:""}<div class="sSavedBtns"><button class="pri" id="stAskV">${svg("play",2)}Video</button><button id="stAskP">Photo${!canUse()&&storyNeedsPro()?svg("lock",2.2):""}</button></div></div></div>`;
+  document.body.appendChild(w);const done=v=>{w.remove();r(v)};w.onclick=e=>{if(e.target===w)done(null)};$s("stAskV").onclick=()=>{const b=$s("stAskB");if(b){ST.badge=b.checked;try{localStorage.setItem("typoStudio.madeWith",b.checked?"1":"0")}catch(e){}}done("video")};$s("stAskP").onclick=()=>done("photo")})}
 /* while a video is made: a sheet with a progress bar (recording runs in real time, so it takes as long as the animation) */
 function recSheet(){const w=document.createElement("div");w.className="sSaved sRec";w.id="stRec";
   w.innerHTML=`<div class="sSavedBox sRecBox"><div class="sRecTop"><b id="stRecT">Making your video…</b><span class="sRecPct" id="stRecP">0%</span></div><div class="sRecBar"><i id="stRecI"></i></div><span>Keep the app open until it's done.</span></div>`;
@@ -1578,7 +1586,7 @@ async function saveVideo(){const btn=$s("stSave");if(btn.classList.contains("bus
     else{rs.close();const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}}
       else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);savedVideo(blob,null,"Downloaded ✓")}}}
   catch(e){rs.close();toast(e&&e.message==="novideo"?"Video isn't supported on this device yet.":"Couldn't save your video. Please try again.")}
-  finally{rs.close();btn.classList.remove("busy")}}
+  finally{rs.close();ST.badge=false;btn.classList.remove("busy")}}
 function savedVideo(blob,share,title){const u=URL.createObjectURL(blob);const w=document.createElement("div");w.className="sSaved";w.id="stSaved";
   w.innerHTML=`<div class="sSavedBox"><video src="${u}" autoplay loop muted playsinline></video><div><b>${title||"Saved to Photos ✓"}</b><span>Your video is ready to post.</span>
     <div class="sSavedBtns">${share?`<button id="stShare">${svg("share",2)}Share</button>`:""}<button class="pri" id="stSavedOk">Done</button></div></div></div>`;
