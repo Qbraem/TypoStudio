@@ -1062,7 +1062,7 @@ function build(){if($s("storyEd"))return;
       <div class="sSeg sGlass" role="tablist" aria-label="Mode"><button role="tab" aria-selected="false" id="stToSticker"><span class="lg">Typo Templates</span><span class="sm">Typo</span></button><button role="tab" aria-selected="true" class="on"><span class="lg">Story Builder</span><span class="sm">Story</span></button></div>
       <span class="sFlex"></span>
       <button class="sBtn sGlass" id="stUndo" aria-label="Undo" disabled>${svg("undo",2.1)}</button>
-      <button class="proPill sPro" id="stPro" aria-label="Get Studio Typo Pro"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8.5l4.5 3.5L12 5l4.5 7L21 8.5 19 18H5z"/><rect x="5" y="19.2" width="14" height="2" rx="1"/></svg><span class="sProL" id="stProL">GET PRO</span></button>
+      <button class="proPill sPro" id="stPro" aria-label="Get Studio Typo Pro"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="3.5" cy="8" r="1.75"/><circle cx="12" cy="4.6" r="1.75"/><circle cx="20.5" cy="8" r="1.75"/><path d="M3.3 9.2Q6.3 12.9 8.2 12.5Q9.7 12.2 12 6.2Q14.3 12.2 15.8 12.5Q17.7 12.9 20.7 9.2L18.9 16.4Q18.7 17.3 17.8 17.3H6.2Q5.3 17.3 5.1 16.4Z"/><rect x="5.6" y="18.7" width="12.8" height="2.5" rx=".7"/></svg><span class="sProL" id="stProL">GET PRO</span></button>
       <button class="sSave" id="stSave" aria-label="Save story">${svg("down",2.2)}<span class="sSaveL">Save</span><i class="sLock" id="stLock">${svg("lock",2.6)}</i></button>
     </header>
     <div class="sGrab" id="stGrab" hidden aria-hidden="true"></div>

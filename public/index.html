@@ -708,7 +708,7 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
     <div class="modeSeg" id="modeSeg" role="tablist" aria-label="Mode"><button role="tab" aria-selected="true" class="on" id="toSticker"><span class="lg">Typo Templates</span><span class="sm">Typo</span></button><button role="tab" aria-selected="false" id="toStory"><span class="lg">Story Builder</span><span class="sm">Story</span><i class="segNew" id="segNew" aria-label="New">NEW</i></button></div>
     <button class="iconbtn hidden" id="undoBtn" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button class="iconbtn helpBtn" id="helpBtn" aria-label="How to use"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg></button>
-    <button class="proPill" id="proBtn" aria-label="Studio Typo Pro"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8.5l4.5 3.5L12 5l4.5 7L21 8.5 19 18H5z"/><rect x="5" y="19.2" width="14" height="2" rx="1"/></svg><span id="proBtnLabel">PRO</span></button>
+    <button class="proPill" id="proBtn" aria-label="Studio Typo Pro"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="3.5" cy="8" r="1.75"/><circle cx="12" cy="4.6" r="1.75"/><circle cx="20.5" cy="8" r="1.75"/><path d="M3.3 9.2Q6.3 12.9 8.2 12.5Q9.7 12.2 12 6.2Q14.3 12.2 15.8 12.5Q17.7 12.9 20.7 9.2L18.9 16.4Q18.7 17.3 17.8 17.3H6.2Q5.3 17.3 5.1 16.4Z"/><rect x="5.6" y="18.7" width="12.8" height="2.5" rx=".7"/></svg><span id="proBtnLabel">PRO</span></button>
     <button class="iconbtn" id="viewBtn" aria-label="Preview PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="iconbtn pri" id="saveImgBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="saveL">Save</span></button>
   </header>
@@ -932,7 +932,7 @@ html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!im
     <div class="pwHero" id="pwHero"></div>
     <div class="pwBody">
       <div class="pwInfo"><div class="pwReason hidden" id="pwReason"></div>
-      <h2 id="pwTitle"><span class="pwBrand">Studio <i>Typo</i></span> <span class="proPill static"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8.5l4.5 3.5L12 5l4.5 7L21 8.5 19 18H5z"/><rect x="5" y="19.2" width="14" height="2" rx="1"/></svg>PRO</span></h2>
+      <h2 id="pwTitle"><span class="pwBrand">Studio <i>Typo</i></span> <span class="proPill static"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="3.5" cy="8" r="1.75"/><circle cx="12" cy="4.6" r="1.75"/><circle cx="20.5" cy="8" r="1.75"/><path d="M3.3 9.2Q6.3 12.9 8.2 12.5Q9.7 12.2 12 6.2Q14.3 12.2 15.8 12.5Q17.7 12.9 20.7 9.2L18.9 16.4Q18.7 17.3 17.8 17.3H6.2Q5.3 17.3 5.1 16.4Z"/><rect x="5.6" y="18.7" width="12.8" height="2.5" rx=".7"/></svg>PRO</span></h2>
       <p class="pwSub">Typography that makes your stories stand out.</p>
       <div class="pwHi">
         <div class="hi"><span class="hiIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor"/></svg></span><b>All <span id="pwCount">260+</span> designs</b><small>unlocked</small></div>
@@ -2709,7 +2709,7 @@ function isPro(){return NATIVE?nativePro:devPro()}
 /* Web: Pro is only sold in the iOS app, so the website is the free version (devPro = hidden switch for testing) */
 function devPro(){try{return localStorage.getItem("typoStudio.devPro")==="1"}catch(e){return false}}
 function lockSvg(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'}
-function crownSvg(){return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8.5l4.5 3.5L12 5l4.5 7L21 8.5 19 18H5z"/><rect x="5" y="19.2" width="14" height="2" rx="1"/></svg>'}
+function crownSvg(){return '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="3.5" cy="8" r="1.75"/><circle cx="12" cy="4.6" r="1.75"/><circle cx="20.5" cy="8" r="1.75"/><path d="M3.3 9.2Q6.3 12.9 8.2 12.5Q9.7 12.2 12 6.2Q14.3 12.2 15.8 12.5Q17.7 12.9 20.7 9.2L18.9 16.4Q18.7 17.3 17.8 17.3H6.2Q5.3 17.3 5.1 16.4Z"/><rect x="5.6" y="18.7" width="12.8" height="2.5" rx=".7"/></svg>'}
 function proLabel(){return `<span class="proTag" aria-label="Pro" title="Pro">${lockSvg()}</span>`}
 function proRow(label){return `<button class="lockRow" data-pw="feature"><span>${label}</span>${proLabel()}</button>`}
 
@@ -3006,7 +3006,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=20").then(()=>add("/story.js?v=76")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=20").then(()=>add("/story.js?v=77")).then(storyFirst)}
 </script>
 </body>
 </html>
