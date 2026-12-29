@@ -1459,23 +1459,27 @@ function curtainDraw(x,k,o,t){const cl=q=>Math.min(1,Math.max(0,q)),e=easeIO(o),
   // the valance with a gold trim, rising away
   const vy=-e*300;x.save();x.translate(0,vy*k);x.beginPath();x.moveTo(0,0);x.lineTo(SW*k,0);x.lineTo(SW*k,140*k);for(let i=6;i>=0;i--){const cx=(i+.5)*SW/6.5;x.quadraticCurveTo((cx+SW/13)*k,200*k,cx*k,150*k)}x.lineTo(0,150*k);x.closePath();
   const vg=x.createLinearGradient(0,0,0,200*k);vg.addColorStop(0,"#5A0710");vg.addColorStop(1,"#A3121F");x.fillStyle=vg;x.fill();x.strokeStyle="#D9AE55";x.lineWidth=5*k;x.stroke();x.restore()}
-MOTION.booth={T_OPEN:1.7,OPEN:2.9,T_STRIP:5.0,STRIP:4.2,dur(){return this.T_STRIP+this.STRIP+1.9},
+MOTION.booth={SEEK:2.8,T_OPEN:4.6,OPEN:2.9,T_STRIP:7.8,STRIP:4.2,ZOOM:2.4,dur(){return this.T_STRIP+this.STRIP+.6+this.ZOOM+2},
   frame(ctx,W,H,t){const M=this,cl=q=>Math.min(1,Math.max(0,q)),o=cl((t-M.T_OPEN)/M.OPEN),strip=S.layers.find(L=>L.bs&&L.t==="stk"&&!L.hidden),slot=S.layers.find(L=>L.kind==="boothslot"&&!L.hidden);
     const top=slot?slot.y-slot.w*STK.boothslot.r/2+slot.w*.07+slot.w*.042:593,sh=strip?strip.w*STK.boothstrip.r:762,travel=sh+16;
     const pull=q=>{q=cl(q);const a=.18;return q<a?q*q/(2*a*(1-a)):q>1-a?1-(1-q)*(1-q)/(2*a*(1-a)):(q-a/2)/(1-a)},dyAt=tt=>-travel*(1-pull((tt-M.T_STRIP)/M.STRIP)),cur=dyAt(t);
     const outAt=y=>{let a=M.T_STRIP,b=M.T_STRIP+M.STRIP;if(y+dyAt(a)>=top)return a;for(let i=0;i<24;i++){const c=(a+b)/2;if(y+dyAt(c)>=top)b=c;else a=c}return b};
+    // at the end the camera slowly zooms in on the strip (the photo save stays the full story)
+    const zq=easeIO((t-M.T_STRIP-M.STRIP-.6)/M.ZOOM),z=1+.5*zq,kk=W/SW,fx=strip?strip.x:SW/2,fy=strip?strip.y:SH/2;
+    ctx.save();if(zq>0){const ty=H/2+(H*.43-H/2)*zq;ctx.translate(W/2,ty);ctx.scale(z,z);ctx.translate(-(W/2+(fx*kk-W/2)*zq),-(H/2+(fy*kk-H/2)*zq))}
     render(ctx,W,H,{lfx:L=>{if(!L.bs)return null;const r={px:L.x,py:L.y,dy:cur,dx:Math.sin(t*1.4)*1.5*(cur<0?1:0),sc:1,al:1,clip:[0,top,SW,SH]};
         if(L.t==="photo"){const te=outAt(L.y+L.w/2*.6);r.dev=Math.max(0,Math.min(.92,.92-(t-te)/1.5))}return r},
       over:(x,W,H,k)=>{
-        // the booth flash just before the strip comes out
-        const fq=(t-(M.T_STRIP-.45))/.5;if(fq>0&&fq<1){x.fillStyle=`rgba(255,250,245,${.55*Math.sin(fq*Math.PI)})`;x.fillRect(0,0,W,H)}
         if(o>=1)return;curtainDraw(x,k,o,t);
         // heart spotlight + title card on the closed curtain, fading as it opens
-        const la=Math.min(1,t/.8)*(1-cl(o*2.2));if(la<=0)return;x.save();x.globalAlpha=la;x.globalCompositeOperation="screen";x.shadowColor="rgba(255,150,165,.75)";x.shadowBlur=90*k;x.shadowOffsetX=SW*3*k;heartP(x,(SW/2-SW*3)*k,SH*.43*k,930*k,860*k);x.fillStyle="rgba(255,150,165,.75)";x.fill();x.restore();
-        const ta=Math.min(1,cl((t-.35)/.7))*(1-cl(o*3));if(ta<=0)return;x.save();x.globalAlpha=ta;x.fillStyle="#FBEDE8";x.textAlign="center";x.textBaseline="middle";x.shadowColor="rgba(80,0,15,.45)";x.shadowBlur=14*k;
+        // a searching heart spotlight sweeps over the curtain, then settles in the middle
+        const la=Math.min(1,t/.5)*(1-cl(o*2.2));if(la<=0)return;const u=easeIO(t/M.SEEK),bz=(a,b,c,d)=>(1-u)**3*a+3*(1-u)**2*u*b+3*(1-u)*u*u*c+u**3*d,
+          hx=bz(.2,.86,.18,.5)*SW,hy=bz(.26,.34,.66,.43)*SH,hs=.72+.28*u+.03*Math.sin(t*5)*(1-u);
+        x.save();x.globalAlpha=la;x.globalCompositeOperation="screen";x.shadowColor="rgba(255,150,165,.75)";x.shadowBlur=90*k;x.shadowOffsetX=SW*3*k;heartP(x,(hx-SW*3)*k,hy*k,930*hs*k,860*hs*k);x.fillStyle="rgba(255,150,165,.75)";x.fill();x.restore();
+        const ta=Math.min(1,cl((t-M.SEEK+.3)/.8))*(1-cl(o*3));if(ta<=0)return;x.save();x.globalAlpha=ta;x.fillStyle="#FBEDE8";x.textAlign="center";x.textBaseline="middle";x.shadowColor="rgba(80,0,15,.45)";x.shadowBlur=14*k;
         x.font=`700 ${30*k}px "DM Sans", sans-serif`;spaced(x,"A VALENTINE'S STORY",SW/2*k,SH*.33*k,9*k);x.font=`${190*k}px "Great Vibes", cursive`;x.fillText("Our love story",SW/2*k,SH*.42*k);
         x.font=`700 ${34*k}px "DM Sans", sans-serif`;spaced(x,"STARRING YOU & ME",SW/2*k,SH*.52*k,9*k);
-        for(const[a,b,c]of[[.2,.3,0],[.8,.34,1],[.16,.55,2],[.85,.56,3]]){const tw=.6+.4*Math.sin(t*4+c*1.7),r=18*k*tw,cx=a*SW*k,cy=b*SH*k;x.beginPath();for(let i=0;i<8;i++){const ang=i*Math.PI/4,q=i%2?r*.28:r;x.lineTo(cx+Math.cos(ang)*q,cy+Math.sin(ang)*q)}x.closePath();x.fill()}x.restore()}})}};
+        for(const[a,b,c]of[[.2,.3,0],[.8,.34,1],[.16,.55,2],[.85,.56,3]]){const tw=.6+.4*Math.sin(t*4+c*1.7),r=18*k*tw,cx=a*SW*k,cy=b*SH*k;x.beginPath();for(let i=0;i<8;i++){const ang=i*Math.PI/4,q=i%2?r*.28:r;x.lineTo(cx+Math.cos(ang)*q,cy+Math.sin(ang)*q)}x.closePath();x.fill()}x.restore()}});ctx.restore()}};
 /* film: the canister drops in, the strip unrolls and every frame develops, then the words appear */
 /* film strip as 38 mm pieces: a lead piece (inside the cassette), one frame per photo, the tongue; X0 = left of the frame next to the cassette.
    Photos come first-picked = farthest out, so photo 1 leaves the cassette first. */
