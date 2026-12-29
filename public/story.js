@@ -427,6 +427,10 @@ function storyTemplates(){if(typeof L!=="function"||typeof D!=="function")return
   {id:"t90",grp:"xmas",name:"90s movie",bg:{type:"photo",photo:"b:xmas",ph:true,dim:.12,phy:.88},fx:{name:"film90",amount:.85,grain:true,vig:false},layers:[
     T(D("tp1","Story","90s movie",[L("MAKE THIS","Instrument Serif",150,0,-345,{spacing:-2}),L("DECEMBER","Instrument Serif",205,0,-180,{spacing:-3}),L("FEEL LIKE A","Instrument Serif",112,0,-45,{spacing:-1}),L("90's movie","Great Vibes",250,0,120,{color:"accent",rotate:-5})],{colors:{main:"#FFFFFF",accent:"#E5483A"},shadow:28}),SW/2,SH*.6,1.12)]},
   /* ---- Valentine's (grp "val", 10 January – 15 February) ---- */
+  {id:"vopen",grp:"val",name:"Open my heart",motion:"heart",bg:{type:"color",color:"#B0182B",dim:0},fx:{name:"none",amount:1,grain:true,vig:true},layers:[
+    Object.assign(T(D("vo1","Story","Open my heart",[L("open my heart","Great Vibes",165,0,0,{rotate:-4})],{colors:{main:"#F6F0E6",accent:"#F6F0E6"}}),SW/2,400,1),{vt:1}),
+    P("b:love2",SW/2,930,720,{frame:"heart",aspect:"10:9",rim:"#F6F0E6",shadow:true,pz:1.3,px:-.17,py:0,vh:1}),
+    Object.assign(T(D("vo2","Story","Valentine's day",[L("HAPPY VALENTINE'S DAY","DM Mono",34,0,0,{spacing:18})],{colors:{main:"#F6F0E6",accent:"#F6F0E6"}}),SW/2,1365,1),{vt:2})]},
   {id:"vcard",grp:"val",name:"Lucky to have you",bg:{type:"color",color:"#F3ECDF",dim:0},fx:{name:"none",amount:.7,grain:true,vig:false},layers:[
     T(D("vc1","Story","Card corner",[L("A","Gloock",150,0,0),O("heart",62,0,110)],{colors:{main:"#B3141E",accent:"#B3141E"}}),140,330,1),
     Object.assign(T(D("vc1b","Story","Card corner 2",[L("A","Gloock",150,0,0),O("heart",62,0,110)],{colors:{main:"#B3141E",accent:"#B3141E"}}),940,1590,1),{rot:180}),
@@ -777,7 +781,7 @@ let TPL=null;const sTpls=()=>TPL||(TPL=storyTemplates().filter(t=>!t.hidden&&(t.
 function tplDoc(t,raw){const d=blank();Object.assign(d.bg,{type:"gradient",photo:null,blur:0,dim:0,z:1,ox:0,oy:0},clone(t.bg));Object.assign(d.fx,clone(t.fx));
   d.layers=t.layers.map(x=>Object.assign(clone(x),{id:uidS(),hidden:false},x.t==="photo"&&!x.lock?{slot:true}:{}));d.tpl=t.id;d.place=t.place?clone(t.place):null;d.motion=t.motion||null;if(!raw)igFit(d,t.id);return d}
 /* scale + move a template's design into Instagram's safe band (extents measured once, baked in IGFIT) */
-const IGFIT={tenvelope:[391,1542],tfilmroll:[382,1452],trecap:[204,1871],twhere:[663,1654],tstay:[963,1654],tgoals:[421,699],tooo:[431,1489],tsearch:[288,1685],tcard:[463,1477],tspy:[560,1480],ttips:[541,1681],tchat:[493,1740],tview:[302,1662],tpost:[394,1588],tcity:[377,1543],tposter:[361,1559],tstamp:[310,1284],vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
+const IGFIT={vopen:[316,1379],tenvelope:[391,1542],tfilmroll:[382,1452],trecap:[204,1871],twhere:[663,1654],tstay:[963,1654],tgoals:[421,699],tooo:[431,1489],tsearch:[288,1685],tcard:[463,1477],tspy:[560,1480],ttips:[541,1681],tchat:[493,1740],tview:[302,1662],tpost:[394,1588],tcity:[377,1543],tposter:[361,1559],tstamp:[310,1284],vcard:[259,1661],vlace:[341,1549],vfall:[246,1660],vwish:[231,1732],vromance:[264,1653],vwall:[303,1568],"xadvent":[309,1476],"xscrap":[173,1887],"xoval":[184,1750],"xtree":[192,1738],"xbright":[179,1813],"xglow":[154,1766],"xsanta":[20,1779],"xspark":[517,1273],"t90":[688,1381],"t4":[806,1135],"tbw":[691,1113],"tfilm":[110,1820],"tpol":[253,1767],"tmag":[147,1745],"gmorning":[433,1295],"gcoffee":[640,1280],"gstudio":[454,1871],"gstamp":[153,1632],"gpost":[271,1766],"gcollage":[143,1876],"gmood":[113,1730],"gview":[360,1705],"gdare":[713,1835],"groad":[384,1536],"gpeaks":[769,1108],"gtrust":[689,1189],"grest":[91,1885],"gedit":[71,1891],"xwish":[99,1893],"xwall":[737,1868],"xstrip":[224,1578],"ncheers":[670,1721],"nposter":[132,1853],"nglitter":[130,1760],"nhappy":[171,1793],"ngreen":[96,1877],"sdisc":[92,1785],"slodge":[68,1760],"scabin":[349,1714],"svint":[145,1712],"smag":[119,1843],"swindow":[271,1713],"ssip":[191,1855],"ssun":[153,1740],"smast":[12,1890],"fwod":[143,1668],"frun":[252,1689],"fleg":[136,1843],"fprog":[479,1726],"fsweat":[294,1867],"frest":[778,1786],"welcome":[281,1571]}; // from STORY.igExtents() (raw templates); re-run after moving template layers
 function igFit(d,id){const e=IGFIT[id];if(!e)return;const[y0,y1]=e,T=IG_T+10,Bt=IG_B-10-(d.motion?112:0); /* moving templates keep a band free for the free-video badge */if(y0>=T&&y1<=Bt)return;
   const k=Math.min(1,(Bt-T)/(y1-y0)),c0=(y0+y1)/2,c1=k<1?(T+Bt)/2:Math.min(Bt-(y1-y0)/2,Math.max(T+(y1-y0)/2,c0));
   d.layers.forEach(L=>{if(igSkip(L))return;L.x=SW/2+(L.x-SW/2)*k;L.y=c1+(L.y-c0)*k;if(L.t==="title")L.s*=k;else if(L.w)L.w*=k})}
@@ -1398,6 +1402,35 @@ MOTION.envelope={dur(){const n=S.layers.filter(L=>L.ep&&!L.hidden).length;return
       if(L.ep){const q=(t-1.75-(L.ep-1)*.45)/.6;if(q<=0)return{px:L.x,py:L.y,al:0};const e=back(q);return{px:L.x,py:L.y,dy:520*(1-e),rot:-(L.rot||0)*(1-Math.min(1,e)),sc:1,al:1}}
       if(L.et){const q=(t-tt-(L.et-1)*.25)/.5;if(q<=0)return{px:L.x,py:L.y,al:0};const e=easeO(q);return{px:L.x,py:L.y,dy:24*(1-e),sc:1,al:Math.min(1,q*1.5)}}
       return null}})}};
+/* heart (Valentine's): a closed heart box pops in and beats twice, its two halves swing open on their hinges, a burst of hearts flies out, the words appear.
+   The burst is seeded by index only (never by pixel size), so it is the same at every size. */
+const HBURST=(()=>{const r=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)},cols=["#FF4D63","#FFC4CE","#F6F0E6","#E0263C","#FF8FA3","#F7B9C4"],out=[];
+  for(let i=0;i<56;i++)out.push({a:(-90+(r(i)-.5)*240)*Math.PI/180,v:650+r(i+99)*1350,s:24+r(i+7)*78,c:cols[i%cols.length],d:r(i+3)*.5,rot:(r(i+5)-.5)*70,spin:(r(i+11)-.5)*240,wob:r(i+13)*6.28,life:1.9+r(i+17)*1.1,line:i%6===3});return out})();
+MOTION.heart={T_IN:.75,T_OPEN:1.8,OPEN:.7,T_BURST:2.05,dur(){return 5.6},
+  frame(ctx,W,H,t){const M=this,hp=S.layers.find(L=>L.vh&&!L.hidden),cl=q=>Math.min(1,Math.max(0,q)),back=q=>{q=cl(q);const c1=1.5,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)};
+    const bump=(u,c)=>Math.exp(-Math.pow((u-c)/.07,2)),u=(t-M.T_IN)/(M.T_OPEN-M.T_IN),beat=t>M.T_IN&&t<M.T_OPEN?.06*(bump(u,.3)+bump(u,.62)):0;
+    const o=easeIO((t-M.T_OPEN)/M.OPEN),pop=t>M.T_OPEN+M.OPEN*.5?.035*Math.exp(-(t-M.T_OPEN-M.OPEN*.5)*5)*Math.sin((t-M.T_OPEN)*18):0,sc=(.5+.5*back(t/M.T_IN))*(1+beat+pop);
+    render(ctx,W,H,{lfx:L=>{if(L===hp)return{px:L.x,py:L.y,sc,al:Math.min(1,t*4)};
+      if(L.vt){const q=(t-2.75-(L.vt-1)*.35)/.55;if(q<=0)return{px:L.x,py:L.y,al:0};const e=easeO(q);return{px:L.x,py:L.y,sc:1+.25*(1-e),al:Math.min(1,q*2)}}return null},
+    over:(x,W,H,k)=>{if(!hp)return;const B=photoBox(hp),iw=B.w*1.04,ih=B.h*1.04;
+      // the closed lid, in two halves hinged at their outer edges
+      if(o<1){x.save();x.translate(hp.x*k,hp.y*k);x.rotate((hp.rot||0)*Math.PI/180);x.scale(sc,sc);x.globalAlpha=Math.min(1,t*4);
+        for(const side of[-1,1]){const f=1-o;if(f<.02)continue;x.save();x.beginPath();x.rect(side<0?-iw*k:0,-ih*k,iw*k,2*ih*k);x.clip();const hx=side*iw/2*k;x.translate(hx,0);x.scale(f,1-o*.06);x.translate(-hx,0);
+          heartP(x,0,0,iw*k,ih*k);const g=x.createLinearGradient(-iw/2*k,-ih/2*k,iw/2*k,ih/2*k);g.addColorStop(0,"#F2445C");g.addColorStop(.55,"#D21E3A");g.addColorStop(1,"#9C0D25");x.fillStyle=g;x.fill();
+          const hl=x.createRadialGradient(-iw*.2*k,-ih*.24*k,0,-iw*.2*k,-ih*.24*k,iw*.45*k);hl.addColorStop(0,"rgba(255,255,255,.38)");hl.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=hl;x.fill();
+          x.save();heartP(x,0,ih*.01*k,iw*.88*k,ih*.88*k);x.setLineDash([9*k,8*k]);x.lineWidth=3.2*k;x.strokeStyle="rgba(246,240,230,.75)";x.stroke();x.restore();
+          x.fillStyle="#F6F0E6";x.textAlign="center";x.textBaseline="middle";x.font=`${iw*.13*k}px "Great Vibes", cursive`;x.fillText("for you",0,ih*.14*k);
+          heartP(x,0,-ih*.07*k,iw*.12*k,iw*.11*k);x.fillStyle="#E9C07A";x.fill();x.lineWidth=2*k;x.strokeStyle="#B88A43";x.stroke();
+          x.strokeStyle="rgba(70,0,12,.45)";x.lineWidth=2.4*k;x.beginPath();x.moveTo(0,-ih*.45*k);x.lineTo(0,ih*.5*k);x.stroke();
+          if(o>0){x.fillStyle=`rgba(40,0,8,${.45*o})`;heartP(x,0,0,iw*k,ih*k);x.fill()}x.restore()}
+        x.restore()}
+      // a soft glow when it opens
+      const gq=(t-M.T_OPEN-.25)/1.1;if(gq>0&&gq<1){const R=Math.max(iw,ih)*1.1*k,g=x.createRadialGradient(hp.x*k,hp.y*k,0,hp.x*k,hp.y*k,R);g.addColorStop(0,`rgba(255,236,236,${.35*(1-gq)})`);g.addColorStop(1,"rgba(255,236,236,0)");x.fillStyle=g;x.fillRect(0,0,W,H)}
+      // the burst
+      const cx=hp.x,cy=hp.y-ih*.08;HBURST.forEach(p=>{const tt=t-M.T_BURST-p.d*.5;if(tt<0||tt>p.life)return;const dist=p.v*(1-Math.exp(-2.3*tt))/2.3,
+          px=cx+Math.cos(p.a)*dist+Math.sin(tt*3+p.wob)*16,py=cy+Math.sin(p.a)*dist+70*tt*tt-40*tt,s2=p.s*Math.min(1,tt/.16)*(1+.15*Math.sin(tt*7+p.wob));
+        x.save();x.globalAlpha=Math.min(1,(p.life-tt)/.6);x.translate(px*k,py*k);x.rotate((p.rot+p.spin*tt)*Math.PI/180);heartP(x,0,0,s2*k,s2*.92*k);
+        if(p.line){x.lineWidth=Math.max(1,3.5*k);x.strokeStyle=p.c;x.stroke()}else{x.fillStyle=p.c;x.fill()}x.restore()})}})}};
 /* film: the canister drops in, the strip unrolls and every frame develops, then the words appear */
 /* film strip as 38 mm pieces: a lead piece (inside the cassette), one frame per photo, the tongue; X0 = left of the frame next to the cassette.
    Photos come first-picked = farthest out, so photo 1 leaves the cassette first. */
@@ -1419,7 +1452,7 @@ MOTION.film={len(){const cn=S.layers.find(L=>L.fc&&!L.hidden),r=Math.max(0,...S.
       if(L.ft){const q=(t-T1-.1-(L.ft-1)*.3)/.5;if(q<=0)return{px:L.x,py:L.y,al:0};const e2=easeO(q);return{px:L.x,py:L.y,sc:1+.35*(1-e2),al:Math.min(1,q*2)}}
       return null}})}};
 /* simple editing for moving templates: pick photos, the template places them; titles stay editable; no stickers or layers */
-const MFLAGS=["mg","md","ep","eb","ef","efr","fs","fc"];
+const MFLAGS=["mg","md","ep","eb","ef","efr","fs","fc","vh"];
 function motionPart(L){return motionPlayable()&&L.t!=="title"&&MFLAGS.some(f=>L[f])}
 function motionSlots(){return S.layers.filter(L=>L.t==="photo"&&!L.hidden&&MFLAGS.some(f=>L[f]))}
 function motionGroups(){const g=[],seen=new Map();motionSlots().forEach(L=>{const k=L.grpKey||L.key;if(!seen.has(k)){seen.set(k,g.length);g.push([])}g[seen.get(k)].push(L)});return g}
@@ -1445,7 +1478,7 @@ async function motionPick(){const dyn=motionDyn(),groups=motionGroups(),slots=mo
     if(keys.length>groups.length)slots.forEach((L,j)=>put(L,keys[j%keys.length]));else groups.forEach((g,i)=>{if(keys[i])g.forEach(L=>put(L,keys[i]))})}
   invalidate();changed();renderPanel();draw();hapt("MEDIUM");setTimeout(()=>{if(motionPlayable()&&!ST.playing)playMotion()},350)}
 function motionPanel(){const dyn=motionDyn(),groups=motionGroups(),slots=motionSlots(),n=dyn?dyn[0]:groups.length,max=dyn?dyn[1]:slots.length,list=dyn?motionList():groups.map(g=>g[0].key);
-  return `<div class="sHead"><b>Your photos</b><span class="sSub">${n===max?`Pick ${n} photos`:`Pick ${n} to ${max} photos`} · the template does the rest</span></div>
+  return `<div class="sHead"><b>Your photos</b><span class="sSub">${n===max?(n===1?"Pick 1 photo":`Pick ${n} photos`):`Pick ${n} to ${max} photos`} · the template does the rest</span></div>
   <button class="sMotionPick" data-act="mpick">${svg("photo",2)}<span>Choose photos</span></button>
   <div class="sMotionThumbs">${list.map((k,i)=>`<button data-mslot="${i}" aria-label="Photo ${i+1}"><img src="${thumbOf(k)}" alt=""><i>${i+1}</i></button>`).join("")}</div>
   <p class="sHint">Tap a photo to change only that one. Tap a title on your story to change the words.</p>`}
