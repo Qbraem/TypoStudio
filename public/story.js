@@ -1168,7 +1168,9 @@ function renderPanel(){const p=$s("stPanel"),key=e=>e.className+"|"+(e.id||""),w
 const STRIP=matchMedia("(max-width: 599px) and (max-aspect-ratio: 1/1)"),strip=()=>STRIP.matches&&!wide();
 STRIP.addEventListener&&STRIP.addEventListener("change",()=>{if(ST.open&&ST.tool==="tpl")renderPanel()});
 function tplStrip(p){if(!strip())return;const grs=[...p.children].filter(e=>e.classList.contains("sTplGrp"));if(!grs.length)return;
-  const lbl=document.createElement("div"),row=document.createElement("div");lbl.className="sTplGrp sTplLbl";row.className="sTplRow";grs[0].before(lbl,row);
+  // the category in view sits next to the "Templates" title (one line instead of two), so the story keeps more room
+  const lbl=document.createElement("div"),row=document.createElement("div");lbl.className="sTplGrp sTplLbl";row.className="sTplRow";const hd=p.querySelector(":scope>.sHead");
+  if(hd&&hd.querySelector("b")){hd.classList.add("sHeadTpl");hd.querySelector("b").after(lbl);grs[0].before(row)}else grs[0].before(lbl,row);
   for(const g of grs){const n=g.nextElementSibling;
     if(n&&n.classList.contains("sTpls"))n.classList.add("sTplSet");
     else if(n&&n.classList.contains("sOwnRow")){n.className="sTplSet sOwnSet";n.querySelectorAll("button").forEach(b=>b.classList.add("sOwnTile"))}
@@ -1245,10 +1247,10 @@ function renderPanel0(){setTimeout(()=>{placeGrab();if(typeof syncGlass==="funct
     h+=`<div class="sBig"><button class="sBigBtn" data-act="addCur"><span class="sCurTh" id="stCurTh"></span><span><b>Add current design</b><small>${(cur.name||"Your design").replace(/</g,"&lt;")}</small></span></button><button class="sBigBtn" data-act="pickLib">${svg("lib")}<span><b>Choose from Library</b><small>230+ designs</small></span></button></div>`;
     const cx=ctxTitles();if(cx.length)h+=`<div class="sLabel">${CTX_LBL[ctxGroup()]}</div><div class="sStrip sTitles">${cx.map((d,i)=>`<button class="sTitleBtn" data-ctt="${i}" aria-label="${d.name||""}"><span data-cttth="${i}"></span>${d.pro&&!canUse()?proLabel():""}</button>`).join("")}</div>`;
     h+=`<div class="sLabel">${cx.length?"More titles":"Story titles"}</div><div class="sStrip sTitles">${sTitles().map((d,i)=>`<button class="sTitleBtn" data-stt="${i}" aria-label="${d.name}"><span data-sttth="${i}"></span></button>`).join("")}</div>`;
-    h+=`<p class="sHint">Tip: double-tap a title on your story to edit its text.</p>`}
+    h+=`<p class="sHint sHintX">Tip: double-tap a title on your story to edit its text.</p>`}
   else if(t==="fx"){const f=S.fx,src=firstPhoto()||bgSource()&&{key:bgSource().key};
     h+=`<div class="sHead"><b>Effects</b><span class="sSub">On your photos &amp; background</span></div>`;
-    h+=slider("Darken","dim",Math.round(S.bg.dim*100),0,70,1,v=>v+"%")+`<p class="sHint" style="margin-top:-4px">Makes your photo darker so titles stand out.</p>`;
+    h+=slider("Darken","dim",Math.round(S.bg.dim*100),0,70,1,v=>v+"%")+`<p class="sHint sHintX" style="margin-top:-4px">Makes your photo darker so titles stand out.</p>`;
     h+=`<div class="sStrip fx">${FX.map(([v,l])=>`<button class="sFx${f.name===v?" on":""}" data-fx="${v}"><canvas width="96" height="128" data-fxprev="${v}"></canvas><span>${l}</span></button>`).join("")}</div>`;
     if(f.name!=="none")h+=slider("Amount","amount",Math.round(f.amount*100),0,100,1,v=>v);
     h+=`<div class="sChips">${chip(svg("grain")+"Grain",f.grain,'data-fxt="grain"')}${chip(svg("vig")+"Vignette",f.vig,'data-fxt="vig"')}${chip(svg("sun")+"Light leak",f.leak,'data-fxt="leak"')}</div>`;

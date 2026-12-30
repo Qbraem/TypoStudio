@@ -698,8 +698,20 @@ html.native .modeSeg{background:rgba(40,31,25,.55);-webkit-backdrop-filter:blur(
 html.noBuilder .modeSeg{display:none}html.noBuilder .top .brand{display:block!important;flex:1}
 @media not all and (min-aspect-ratio: 1/1){@media (max-width:899px){.top .brand{display:none}}}
 @media (max-width:430px){#saveImgBtn .saveL{display:none}#saveImgBtn.iconbtn.pri{padding:0;width:44px}.top{gap:6px}}
+
+/* iPhone and Duo closed, compact (Dec 2026): the same 36 px height for every top-bar control as in Story, so nothing outweighs the Typo/Story switch */
+@media not all and (min-aspect-ratio: 1/1){@media (max-width: 899px){
+  .top{gap:6px}
+  .modeSeg{height:36px!important}
+  .modeSeg button{padding:0 12px;font-size:13px}
+  .top .iconbtn{height:36px!important;min-width:36px!important;width:36px!important;padding:0!important;border-radius:18px!important}
+  .top .iconbtn svg{width:18px;height:18px}
+  .top .iconbtn .saveL{display:none}
+  .top #proBtn{height:36px!important;width:36px!important;padding:0!important;justify-content:center;border-radius:18px!important}
+  .top #proBtnLabel{display:none}
+}}
 </style>
-<link rel="stylesheet" href="/story.css?v=53">
+<link rel="stylesheet" href="/story.css?v=55">
 </head>
 <body>
 <div class="shell">
@@ -3006,7 +3018,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=22").then(()=>add("/story.js?v=87")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=22").then(()=>add("/story.js?v=89")).then(storyFirst)}
 </script>
 </body>
 </html>

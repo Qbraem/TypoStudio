@@ -473,3 +473,27 @@ html.storyOpen .shell{visibility:hidden}
 .sMSteps{list-style:none;display:flex;gap:8px;margin:2px 0 12px;padding:0}
 .sMSteps li{flex:1;display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.2;color:rgba(var(--ink),.8);background:rgba(var(--ink),.06);border-radius:12px;padding:8px 9px}
 .sMSteps b{flex:none;width:20px;height:20px;border-radius:50%;background:rgba(var(--ink),.14);display:grid;place-items:center;font-size:11px}
+/* iPhone and Duo closed, compact (Dec 2026): one height for every control in the top bar, one-line panel headers,
+   the template category next to the title. Every pixel goes to the story. Duo open / iPad keep their layout. */
+@media not all and (min-aspect-ratio: 1/1){@media (max-width: 899px){
+  .sTop{gap:6px}
+  .sSeg{height:36px;padding:3px}
+  .sSeg button{padding:0 12px!important;font-size:13px!important}
+  .sTop .sBtn{width:36px;height:36px}.sTop .sBtn svg{width:17px;height:17px}
+  .sTop .sPro{height:36px;width:36px;padding:0;justify-content:center;border-radius:18px!important}.sTop .sPro svg{width:15px;height:15px}.sTop .sProL{display:none}
+  .sTop .sSave{height:36px;width:36px;padding:0!important;justify-content:center}.sTop .sSave svg{width:17px;height:17px}.sTop .sSaveL{display:none}
+  .sCanvasWrap{top:calc(max(var(--sat),10px) + 50px)}
+  /* panel headers: title and hint on one line, the hint shortens instead of wrapping */
+  .sPanel>.sHead{flex-wrap:nowrap;min-height:20px}
+  .sPanel>.sHead>b{flex:none}
+  .sPanel>.sHead>.sSub{flex:1 1 auto;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Templates · CATEGORY on one line; the hint goes (the thumbnails say it) */
+  .sHeadTpl .sTplLbl{margin:0!important;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;opacity:.55}
+  .sHeadTpl .sTplLbl::before{content:"";flex:none;width:1px;height:13px;background:currentColor;opacity:.6}
+  .sHeadTpl>.sSub{display:none}
+  /* nice-to-know tips go, instructions stay but take at most two lines */
+  .sPanel .sHint{font-size:11.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sPanel .sHintX{display:none}
+  .sBigBtn{min-height:52px;padding:8px 10px!important;border-radius:16px}
+  .sBigBtn b{font-size:12.5px;line-height:1.2}
+}}
