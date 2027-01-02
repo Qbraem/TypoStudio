@@ -1160,7 +1160,7 @@ function grabber(){const ed=$s("storyEd");let d=null;
     const snaps=[.4,.65,1].map(f=>Math.round(max()*f));ST.sheetH=snaps.reduce((a,b)=>Math.abs(b-h)<Math.abs(a-h)?b:a);hapt();placeGrab()};
   ed.addEventListener("pointerup",end);ed.addEventListener("pointercancel",end)}
 /* a re-render rebuilds the panel HTML: keep every sideways list (photos, colours, chips) where it was scrolled to */
-function renderPanel(){const p=$s("stPanel"),key=e=>e.className+"|"+(e.id||""),was=new Map(),tool=ST.tool;
+function renderPanel(){if(window.colorPickerIn&&colorPickerIn($s("stPanel"))){whenColorClosed(renderPanel);return}const p=$s("stPanel"),key=e=>e.className+"|"+(e.id||""),was=new Map(),tool=ST.tool;
   if(p)p.querySelectorAll("*").forEach(e=>{if(e.scrollLeft>0){const k=key(e),a=was.get(k)||[];a.push(e.scrollLeft);was.set(k,a)}});
   renderPanel0();try{syncPlay()}catch(e){}if(!p||!was.size||ST.tool!==tool)return;const seen=new Map();
   p.querySelectorAll("*").forEach(e=>{const k=key(e);if(!was.has(k))return;const i=seen.get(k)||0;seen.set(k,i+1);const v=was.get(k)[i];if(v)e.scrollLeft=v})}
@@ -1336,7 +1336,8 @@ function panelInput(e){const t=e.target,k=t.dataset.k;if(!k)return;if(!inpSnap)i
   else if(k==="place"){const v=t.value.trim();if(v)swapPlace({name:v})}else if(k==="cap"&&L){L.cap=t.value}else if(k==="pz"&&L){L.pz=+t.value/100}else if(k.startsWith("f:")&&L&&L.f){L.f[k.slice(2)]=t.value}else if(k==="color"){S.bg.color=t.value}else if((k==="paper"||k==="ink"||k==="rim")&&L){L[k]=t.value.toUpperCase()}
   const o=t.parentElement&&t.parentElement.querySelector("output");if(o)o.textContent=k==="dim"||k==="pz"?t.value+"%":t.value;
   draw();clearTimeout(inpT);inpT=setTimeout(commitInput,500)}
-function panelChange(e){const k=e.target.dataset.k;if(!k)return;commitInput();if(k==="paper"||k==="ink"||k==="rim"||k==="color")renderPanel()}
+// colour inputs: re-render only after the iOS colour picker closed (removing an open picker's input crashes the app)
+function panelChange(e){const k=e.target.dataset.k;if(!k)return;commitInput();if(k==="paper"||k==="ink"||k==="rim"||k==="color")(window.whenColorClosed||(f=>f()))(renderPanel)}
 function commitInput(){clearTimeout(inpT);if(inpSnap){ST.hist.push(inpSnap);if(ST.hist.length>60)ST.hist.shift();ST.fut=[];inpSnap=null;changed()}}
 
 async function addBgPhoto(){if(photoGate())return;const f=await pickFile();if(!f)return;let k;try{k=await importFile(f)}catch(e){toast("Couldn't open that photo");return}

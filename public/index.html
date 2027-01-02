@@ -2208,18 +2208,30 @@ const SEASON_PICKS={0:["y1","y2","y4","cs1","cs2","qt12"],1:["gl3","gl5","mo2","
   4:["mo5","tv1","bf6","wk4","cm2"],5:["mo6","tv7","tv14","tv3","cm2"],6:["mo7","tv6","tv7","tv9","cm1"],7:["mo8","tv14","tv15","tv18","cm6"],
   8:["mo9","cs1","cf1","qt4","wk1"],9:["mo10","hd7","cs2","tg9","cf6"],10:null,11:["xm1","xm17","xm18","xm21","hd1","xm6"]};
 
+/* iOS: the system colour picker (Grid / Spectrum / Sliders) crashes the app when its <input type=color> leaves the DOM
+   while it is open, e.g. a slider move re-rendered the bar that holds it. So while a picker is open nothing that holds it
+   re-renders; those renders wait for whenColorClosed(). The picker is modal, so any tap outside it means it closed. */
+let colorOpen=null;const afterColor=[];
+function colorClosed(){if(!colorOpen)return;colorOpen=null;const f=afterColor.splice(0);setTimeout(()=>f.forEach(fn=>{try{fn()}catch(e){}}),60)}
+document.addEventListener("focusin",e=>{if(e.target&&e.target.type==="color")colorOpen=e.target},true);
+document.addEventListener("click",e=>{if(e.target&&e.target.type==="color"){colorOpen=e.target;return}},true);
+document.addEventListener("focusout",e=>{if(e.target===colorOpen)colorClosed()},true);
+document.addEventListener("pointerdown",e=>{if(colorOpen&&e.target!==colorOpen&&!(colorOpen.parentElement&&colorOpen.parentElement.contains(e.target)))colorClosed()},true);
+window.colorPickerIn=el=>!!(colorOpen&&colorOpen.isConnected&&el&&el.contains(colorOpen));
+window.whenColorClosed=fn=>{if(colorOpen&&colorOpen.isConnected){if(!afterColor.includes(fn))afterColor.push(fn)}else fn()};
 // Floating quick bar above the selected text/ornament: colour in one tap
 const QSW=["#FFFFFF","#F6E9D7","#E9B77C","#F26B50","#111111"];let qKey="",qDragging=false;
+function qbarDone(){qKey="";renderTool();schedulePreview(true)}
 function renderQbar(){const q=$("qbar"),Ly=layer();if(!q||!Ly)return;const c=Ly.color||"main",hex=colorOf(cur,c).toUpperCase();
   const dot=(v,bg,lab)=>`<button class="qd${(c===v||(!["main","accent"].includes(c)&&v===hex))?" on":""}" data-qc="${v}" aria-label="${lab}" style="background:${bg}"></button>`;
   q.innerHTML=dot("main",cur.colors.main,"Main colour")+dot("accent",cur.colors.accent,"Accent colour")+`<span class="qsep"></span>`+
     QSW.filter(x=>x!==cur.colors.main.toUpperCase()&&x!==cur.colors.accent.toUpperCase()).slice(0,4).map(x=>dot(x,x,x)).join("")+
     `<label class="swPick qpick" aria-label="Pick any colour"><span class="in" style="${["main","accent"].includes(c)||QSW.includes(hex)?"":"background:"+hex}"><svg viewBox="0 0 24 24"><path d="m14.5 4.5 5 5M17 2l5 5-3 3-5-5zM14 7l-9 9-1.5 4.5L8 19l9-9"/></svg></span><input type="color" value="${/^#[0-9a-f]{6}$/i.test(hex)?hex:"#ffffff"}"></label>`;
   q.querySelectorAll("[data-qc]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();snap();Ly.color=b.dataset.qc;qKey="";hapt();schedulePreview();renderTool()}));
-  const inp=q.querySelector("input");inp.addEventListener("focus",snap);inp.addEventListener("input",()=>{Ly.color=inp.value.toUpperCase();q.querySelector(".qpick .in").style.background=inp.value;schedulePreview()});inp.addEventListener("change",()=>{qKey="";renderTool()})}
+  const inp=q.querySelector("input");inp.addEventListener("focus",snap);inp.addEventListener("input",()=>{Ly.color=inp.value.toUpperCase();q.querySelector(".qpick .in").style.background=inp.value;schedulePreview()});inp.addEventListener("change",()=>whenColorClosed(qbarDone))}
 function placeQbar(W,H,dpr){const q=$("qbar");if(!q)return;const r=lastBoxes.selRect,Ly=layer();
   if(!r||tab!=="edit"||!Ly||qDragging){q.hidden=true;return}
-  const k=sel+"|"+(Ly.color||"main")+"|"+cur.colors.main+cur.colors.accent;if(k!==qKey||!q.innerHTML){qKey=k;renderQbar()}
+  const k=sel+"|"+(Ly.color||"main")+"|"+cur.colors.main+cur.colors.accent;if((k!==qKey||!q.innerHTML)&&!colorPickerIn(q)){qKey=k;renderQbar()}
   q.hidden=false;const w=q.offsetWidth||250,h=q.offsetHeight||44,cx=(r.l+r.r)/2/dpr;let y=r.t/dpr-h-14;if(y<8)y=r.b/dpr+14;if(y+h>H-8)y=Math.max(8,H-h-8);
   q.style.left=Math.max(8,Math.min(W-w-8,cx-w/2))+"px";q.style.top=y+"px"}
 // Moment-aware Trending: special days first, then time of day and weekday, then live weather, then the month.
@@ -2485,11 +2497,11 @@ function renderTool(light){
 
   }
   bindRanges(body,()=>layer());
-  const sw=(el,key)=>{el.innerHTML="";SWATCHES.forEach(c=>{const b=document.createElement("button");b.style.background=c;b.setAttribute("aria-label",c);if(cur.colors[key].toUpperCase()===c)b.classList.add("on");
+  const swDone={},sw=(el,key)=>{el.innerHTML="";SWATCHES.forEach(c=>{const b=document.createElement("button");b.style.background=c;b.setAttribute("aria-label",c);if(cur.colors[key].toUpperCase()===c)b.classList.add("on");
       b.onclick=()=>{snap();cur.colors[key]=c;sw(el,key);schedulePreview();body.querySelectorAll(`[data-c=${key}] .dot`).forEach(d=>d.style.background=c)};el.appendChild(b)});
     const custom=!SWATCHES.includes(cur.colors[key].toUpperCase()),lb=document.createElement("label");lb.className="swPick"+(custom?" on":"");lb.setAttribute("aria-label","Pick any colour");
     lb.innerHTML=`<span class="in" style="${custom?`background:${cur.colors[key]}`:""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 4.5 5 5M17 2l5 5-3 3-5-5zM14 7l-9 9-1.5 4.5L8 19l9-9"/></svg></span>`;
-    const i=document.createElement("input");i.type="color";i.value=cur.colors[key];i.addEventListener("focus",snap);i.oninput=()=>{cur.colors[key]=i.value.toUpperCase();lb.querySelector(".in").style.background=i.value;schedulePreview();body.querySelectorAll(`[data-c=${key}] .dot`).forEach(d=>d.style.background=i.value)};i.onchange=()=>sw(el,key);lb.appendChild(i);el.appendChild(lb)};
+    const i=document.createElement("input");i.type="color";i.value=cur.colors[key];i.addEventListener("focus",snap);i.oninput=()=>{cur.colors[key]=i.value.toUpperCase();lb.querySelector(".in").style.background=i.value;schedulePreview();body.querySelectorAll(`[data-c=${key}] .dot`).forEach(d=>d.style.background=i.value)};i.onchange=()=>whenColorClosed(swDone[key]||(swDone[key]=()=>sw(el,key)));lb.appendChild(i);el.appendChild(lb)};
   sw($("swMain"),"main");sw($("swAccent"),"accent");
   $("sName").oninput=e=>cur.name=e.target.value;
   $("sCat").onchange=()=>$("sCatNew").classList.toggle("hidden",$("sCat").value!=="__new");
@@ -3024,7 +3036,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=22").then(()=>add("/story.js?v=90")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=22").then(()=>add("/story.js?v=91")).then(storyFirst)}
 </script>
 </body>
 </html>
