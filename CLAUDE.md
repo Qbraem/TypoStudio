@@ -65,6 +65,7 @@ He tests on an iPhone Duo (folded and unfolded), an iPhone 17 Pro Max and an iPa
 
 ## Seasons and context (2.1)
 - Advent (chip, splash, Story "Today's sticker") runs until 25 December (`adventLive()`); from 26 December to the end of January the Typo overview promotes **New Year** instead: a gold "New Year" chip next to Trending and New Year typos leading Trending (`nyTypoOn()`, preview `?nyepromo`).
+- Deep links (2.1): URL scheme `studiotypo` (Info.plist). `studiotypo://templates/valentine` (also travel, newyear, christmas, wintersport, workout) opens Templates on that group: Swift `openDeepLink` / `pendingDeepLink` (cold start) → `window.__deepLink` → `deepLink()` in `index.html` → `STORY.showGrp(key)`. Group headers carry `data-g` (the grp key), so jumps work in every language. Test with `?dl=studiotypo%3A%2F%2Ftemplates%2Fvalentine`. The App Store in-app events need this deep link.
 - TestFlight builds get `window.__TESTFLIGHT=true` from Swift (sandbox receipt, `capacitorDidLoad`): Valentine's templates and the Valentine What's New art always show there.
 - Text tab: "Travel titles" etc. = the headline titles of the other templates in the story's group + the matching Library category (`ctxTitles()`, `CTX_CAT`). Titles from Pro templates count as Pro designs.
 - Templates panel remembers its scroll (`ST.tplPos`) and brings the picked template into view when reopened (`tplRestore()`).

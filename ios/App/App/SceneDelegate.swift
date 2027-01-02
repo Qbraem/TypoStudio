@@ -13,6 +13,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
 
+        // Deep link on a cold start (studiotypo://templates/valentine): handed to the page once it loads
+        if let url = connectionOptions.urlContexts.first?.url { MainViewController.pendingDeepLink = url.absoluteString }
         window = UIWindow(windowScene: windowScene)
         window?.rootViewController = MainViewController()
         window?.makeKeyAndVisible()
@@ -22,6 +24,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
+        if let url = URLContexts.first?.url { (window?.rootViewController as? MainViewController)?.openDeepLink(url.absoluteString) }
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
@@ -40,7 +43,23 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
     fileprivate var pickLimit = 1
     private var topView: GlassTopView?
 
+    /// Deep link that arrived before the page was loaded (cold start)
+    static var pendingDeepLink: String?
+
+    /// Hand a deep link (studiotypo://templates/valentine) to the page: window.__deepLink opens that template group
+    func openDeepLink(_ url: String) {
+        let safe = url.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "")
+        DispatchQueue.main.async {
+            self.webView?.evaluateJavaScript("window.__deepLink?window.__deepLink('\(safe)'):(window.__pendingDeepLink='\(safe)')", completionHandler: nil)
+        }
+    }
+
     override func capacitorDidLoad() {
+        if let dl = MainViewController.pendingDeepLink {
+            let safe = dl.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "")
+            webView?.configuration.userContentController.addUserScript(WKUserScript(source: "window.__pendingDeepLink='\(safe)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            MainViewController.pendingDeepLink = nil
+        }
         webView?.configuration.userContentController.add(self, name: "glassBar")
         webView?.configuration.userContentController.add(self, name: "igStory")
         webView?.configuration.userContentController.add(self, name: "pickPhoto")

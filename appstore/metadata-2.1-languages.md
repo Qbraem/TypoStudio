@@ -1,4 +1,5 @@
 # App Store Connect: Studio Typo 2.1, alle talen
+> **2 jan 2027:** What's New en promotietekst bijgewerkt: acht Valentijn-templates, waarvan twee bewegen (Open my heart, Photo booth), vloeiende video met 4 tot 14 foto's, compactere iPhone-layout.
 > **Status 29 dec 2026:** alle vijf talen staan in versie 2.1 in App Store Connect (teksten, keywords, naam en subtitle). Nederlands heeft eigen screenshots (iPhone, Duo, iPad, 9 elk); de andere talen gebruiken de Engelse. De videoheader komt van English (U.S.).
 > **Keywords (29 dec 2026, nieuw):** geen woorden uit naam of subtitle (die telt Apple al mee), enkelvoudige woorden zonder spaties, geen merknamen. Woorden combineren alleen binnen dezelfde taal: "collage" + "maker" uit de naam = "collage maker". In België en Nederland telt Apple English (U.K.) mee, niet English (U.S.); daarom heeft en-GB dezelfde kernset. Video (bewegende templates) is een extraatje, niet de kern: geen video-keywords. Na Valentijn (vanaf de volgende update): "valentine" vervangen door bv. "scrapbook" of "quotes".
 > Klaar om te kopiëren. Elke taal voeg je toe via App Store Connect > App > versie 2.1 > taalmenu rechtsboven > Add Language. Naam, subtitle en keywords staan onder App Information (per taal), de rest bij de versie. Geen emoji en geen Instagram. Tussen haakjes: aantal tekens / limiet.
@@ -24,23 +25,24 @@ Story templates & photo text
 fonts,typography,aesthetic,collage,art,editor,layout,lettering,vintage,travel,valentine,frame,title
 ```
 
-**Promotional text** (133/170)
+**Promotional text** (140/170)
 ```
-Beautiful, creative Stories in a few taps. Pick a template, add your photos and make it yours. New: Valentine's and travel templates.
+Beautiful, creative Stories in a few taps. Pick a template, add your photos and make it yours. New: Valentine's templates, two of them move.
 ```
 
-**What's New** (758/4000)
+**What's New** (949/4000)
 ```
 Valentine's, travel tips and more
 
-- Valentine's collection: six new Story templates, a heart photo frame with a lace edge and a Love sticker pack (from 10 January)
+- Valentine's collection: eight new Story templates, two of them move: a heart that bursts open and a photo booth behind a red curtain. With a heart photo frame with a lace edge and a Love sticker pack (from 10 January)
 - Travel tips: 15 new templates with location bubbles, chats, check-ins and postcards for your trips
 - New Stickers tab: add stickers to any story, also when you build your own, with photo and cut-out stickers
-- Stories that move: Photo reel, Film roll and Trip recap play as a short video
+- Stories that move: Photo reel, Film roll and Trip recap play as a short video. Add 4 to 14 photos and save a smooth video
 - Studio Typo now speaks Dutch, following the language of your iPhone
 - A new Liquid Glass tool bar on iPhone and the folded iPhone Duo
 - New designs and templates now arrive without an app update
 - Studio Typo Pro is now also available per month
+- More room on iPhone: a more compact top bar and panels
 - Fixed: on iPad a double tap no longer zooms the app in
 ```
 
@@ -110,23 +112,24 @@ Story templates & photo text
 fonts,typography,aesthetic,collage,art,editor,layout,lettering,vintage,travel,valentines,frame,title
 ```
 
-**Promotional text** (133/170)
+**Promotional text** (140/170)
 ```
-Beautiful, creative Stories in a few taps. Pick a template, add your photos and make it yours. New: Valentine's and travel templates.
+Beautiful, creative Stories in a few taps. Pick a template, add your photos and make it yours. New: Valentine's templates, two of them move.
 ```
 
-**What's New** (758/4000)
+**What's New** (949/4000)
 ```
 Valentine's, travel tips and more
 
-- Valentine's collection: six new Story templates, a heart photo frame with a lace edge and a Love sticker pack (from 10 January)
+- Valentine's collection: eight new Story templates, two of them move: a heart that bursts open and a photo booth behind a red curtain. With a heart photo frame with a lace edge and a Love sticker pack (from 10 January)
 - Travel tips: 15 new templates with location bubbles, chats, check-ins and postcards for your trips
 - New Stickers tab: add stickers to any story, also when you build your own, with photo and cut-out stickers
-- Stories that move: Photo reel, Film roll and Trip recap play as a short video
+- Stories that move: Photo reel, Film roll and Trip recap play as a short video. Add 4 to 14 photos and save a smooth video
 - Studio Typo now speaks Dutch, following the language of your iPhone
 - A new Liquid Glass tool bar on iPhone and the folded iPhone Duo
 - New designs and templates now arrive without an app update
 - Studio Typo Pro is now also available per month
+- More room on iPhone: a more compact top bar and panels
 - Fixed: on iPad a double tap no longer zooms the app in
 ```
 
@@ -196,23 +199,24 @@ Story-templates en fototekst
 foto,tekst,maken,bewerken,collage,lettertypes,typografie,valentijn,reis,vintage,lay-out,titel
 ```
 
-**Promotional text** (143/170)
+**Promotional text** (157/170)
 ```
-Prachtige, creatieve stories in een paar tikken. Kies een template, voeg je foto's toe en maak het van jou. Nieuw: Valentijn- en reistemplates.
+Prachtige, creatieve stories in een paar tikken. Kies een template, voeg je foto's toe en maak het van jou. Nieuw: Valentijnstemplates, waarvan twee bewegen.
 ```
 
-**What's New** (778/4000)
+**What's New** (987/4000)
 ```
 Valentijn, reistips en meer
 
-- Valentijnscollectie: zes nieuwe Story-templates, een hartvormig fotokader met kanten rand en een Love-stickerpakket (vanaf 10 januari)
+- Valentijnscollectie: acht nieuwe Story-templates, waarvan twee bewegen: een hart dat openbarst en een fotohokje achter een rood gordijn. Met een hartvormig fotokader met kanten rand en een Love-stickerpakket (vanaf 10 januari)
 - Reistips: 15 nieuwe templates met locatiebubbels, chats, check-ins en postkaarten voor je reizen
 - Nieuwe Stickers-tab: zet stickers op elke story, ook als je je eigen maakt, met foto- en uitgeknipte stickers
-- Stories die bewegen: Photo reel, Film roll en Trip recap spelen af als korte video
+- Stories die bewegen: Photo reel, Film roll en Trip recap spelen af als korte video. Voeg 4 tot 14 foto's toe en bewaar een vloeiende video
 - Studio Typo spreekt nu Nederlands en volgt de taal van je iPhone
 - Een nieuwe werkbalk in Liquid Glass op iPhone en de dichtgeklapte iPhone Duo
 - Nieuwe designs en templates komen nu binnen zonder app-update
 - Studio Typo Pro kan nu ook per maand
+- Meer ruimte op iPhone: een compactere bovenbalk en panelen
 - Opgelost: op iPad zoomt de app niet meer in als je twee keer tikt
 ```
 
@@ -229,7 +233,7 @@ DE STORY BUILDER
 - Stickers voor elke story: tickets, zegels, labels, notities en een Love-pakket, elk makkelijk aan te passen
 - Voeg je foto's toe: in elk kader sleep je om te plaatsen en knijp je om te zoomen, ook in een hartkader met kanten rand
 - Uitgeknipte stickers: houd alleen de persoon op je foto over en zet jezelf vóór de tekst
-- Stories die bewegen: Photo reel, Film roll en Trip recap spelen af als korte video
+- Stories die bewegen: Photo reel, Film roll en Trip recap spelen af als korte video. Voeg 4 tot 14 foto's toe en bewaar een vloeiende video
 - Templates met een plaatsnaam vullen jouw plaats in, zelf getypt of via je locatie
 - Filmlooks, korrel, vallende sneeuw, papiertexturen en echt ogende details zoals tickets, badges en patches
 - Bewaar je eigen stories als template en gebruik je opmaak opnieuw (Pro)
@@ -282,23 +286,24 @@ Modèles de story & texte photo
 polices,typographie,montage,saint-valentin,voyage,collage,esthétique,légende,cadre,vintage,titre
 ```
 
-**Promotional text** (148/170)
+**Promotional text** (163/170)
 ```
-De belles stories créatives en quelques gestes. Choisissez un modèle, ajoutez vos photos et faites-en la vôtre. Nouveau : Saint-Valentin et voyages.
+De belles stories créatives en quelques gestes. Choisissez un modèle, ajoutez vos photos et faites-en la vôtre. Nouveau : Saint-Valentin, dont deux modèles animés.
 ```
 
-**What's New** (891/4000)
+**What's New** (1121/4000)
 ```
 Saint-Valentin, conseils de voyage et plus
 
-- Collection Saint-Valentin : six nouveaux modèles de Story, un cadre photo cœur avec un bord en dentelle et un pack de stickers Love (dès le 10 janvier)
+- Collection Saint-Valentin : huit nouveaux modèles de Story, dont deux qui bougent : un cœur qui s'ouvre en éclats et un photomaton derrière un rideau rouge. Avec un cadre photo cœur au bord en dentelle et un pack de stickers Love (dès le 10 janvier)
 - Conseils de voyage : 15 nouveaux modèles avec bulles de lieu, chats, check-ins et cartes postales pour vos voyages
 - Nouvel onglet Stickers : ajoutez des stickers à chaque story, même en partant de zéro, avec des stickers photo et détourés
-- Des stories qui bougent : Photo reel, Film roll et Trip recap se jouent comme une courte vidéo
+- Des stories qui bougent : Photo reel, Film roll et Trip recap se jouent comme une courte vidéo. Ajoutez 4 à 14 photos et enregistrez une vidéo fluide
 - Studio Typo parle désormais néerlandais, selon la langue de votre iPhone
 - Une nouvelle barre d'outils en Liquid Glass sur iPhone et sur l'iPhone Duo fermé
 - Les nouveaux designs et modèles arrivent désormais sans mise à jour de l'app
 - Studio Typo Pro est désormais aussi disponible au mois
+- Plus d'espace sur iPhone : une barre du haut et des panneaux plus compacts
 - Corrigé : sur iPad, un double tap ne zoome plus dans l'app
 ```
 
@@ -368,23 +373,24 @@ Story-Vorlagen & Text auf Foto
 schriftarten,typografie,bearbeiten,valentinstag,reise,collage,ästhetik,rahmen,vintage,titel,layout
 ```
 
-**Promotional text** (146/170)
+**Promotional text** (163/170)
 ```
-Schöne, kreative Stories mit wenigen Fingertipps. Wähle eine Vorlage, füge deine Fotos hinzu und mach sie zu deiner. Neu: Valentinstag und Reisen.
+Schöne, kreative Stories mit wenigen Fingertipps. Wähle eine Vorlage, füge deine Fotos hinzu und mach sie zu deiner. Neu: Valentinstag, zwei Vorlagen bewegen sich.
 ```
 
-**What's New** (806/4000)
+**What's New** (1041/4000)
 ```
 Valentinstag, Reisetipps und mehr
 
-- Valentinstag-Kollektion: sechs neue Story-Vorlagen, ein Herz-Fotorahmen mit Spitzenrand und ein Love-Stickerpaket (ab 10. Januar)
+- Valentinstag-Kollektion: acht neue Story-Vorlagen, zwei davon bewegen sich: ein Herz, das aufspringt, und ein Fotoautomat hinter einem roten Vorhang. Dazu ein Herz-Fotorahmen mit Spitzenrand und ein Love-Stickerpaket (ab 10. Januar)
 - Reisetipps: 15 neue Vorlagen mit Ortsblasen, Chats, Check-ins und Postkarten für deine Reisen
 - Neuer Sticker-Tab: Sticker für jede Story, auch wenn du selbst gestaltest, mit Foto- und freigestellten Stickern
-- Stories, die sich bewegen: Photo reel, Film roll und Trip recap laufen als kurzes Video
+- Stories, die sich bewegen: Photo reel, Film roll und Trip recap laufen als kurzes Video. Füge 4 bis 14 Fotos hinzu und speichere ein flüssiges Video
 - Studio Typo spricht jetzt Niederländisch und folgt der Sprache deines iPhone
 - Eine neue Werkzeugleiste in Liquid Glass auf dem iPhone und dem zugeklappten iPhone Duo
 - Neue Designs und Vorlagen kommen jetzt ohne App-Update
 - Studio Typo Pro gibt es jetzt auch monatlich
+- Mehr Platz auf dem iPhone: eine kompaktere obere Leiste und Bereiche
 - Behoben: Auf dem iPad zoomt ein Doppeltippen die App nicht mehr
 ```
 

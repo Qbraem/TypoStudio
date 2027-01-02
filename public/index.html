@@ -2928,7 +2928,13 @@ if(GLASS_H){new MutationObserver(syncGlass).observe(document.body,{subtree:true,
   [300,1000,2500,5000].forEach(t=>setTimeout(syncGlass,t))}
 $("bgToggle").addEventListener("click",e=>{e.stopPropagation();hapt();setBgOpen(!$("stage").classList.contains("bgOpen"))});
 /* 2.0: the app always opens in Story Builder (?typo opens Typo Templates, for tests). The first time, Story Builder shows its own guide. */
-function storyFirst(){if(!window.STORY)return;if(/[?&]tplnews/.test(location.search))return tplNewsMaybe();if(/[?&](typo|statsthumbs)\b/.test(location.search))return;STORY.open();if(!whatsNewMaybe())nyeNewsMaybe()}
+/* Deep links (2.1): studiotypo://templates/valentine opens Templates on that group (used by the App Store in-app event). Swift hands the URL to window.__deepLink. */
+const DL_GRP={valentine:"val",valentines:"val",val:"val",newyear:"ny",ny:"ny",christmas:"xmas",xmas:"xmas",travel:"trip",trip:"trip",wintersport:"ski",ski:"ski",workout:"fit",fit:"fit"};
+function deepLink(u){if(!u||!window.STORY)return false;let parts=[];try{const x=new URL(u);parts=(x.host+"/"+x.pathname).toLowerCase().split("/")}catch(e){parts=String(u).toLowerCase().replace(/^[a-z]+:\/*/,"").split(/[/?#]/)}
+  const k=parts.map(p=>DL_GRP[p.replace(/[^a-z]/g,"")]).find(Boolean);storySeen();if(k&&STORY.showGrp)STORY.showGrp(k);else STORY.open();return true}
+{const m=location.search.match(/[?&]dl=([^&]+)/);if(m)window.__pendingDeepLink=decodeURIComponent(m[1])} // test: ?dl=studiotypo://templates/valentine
+window.__deepLink=u=>{if(window.STORY&&window.__storyBooted)deepLink(u);else window.__pendingDeepLink=u};
+function storyFirst(){if(!window.STORY)return;window.__storyBooted=true;if(window.__pendingDeepLink){const u=window.__pendingDeepLink;window.__pendingDeepLink=null;deepLink(u);return}if(/[?&]tplnews/.test(location.search))return tplNewsMaybe();if(/[?&](typo|statsthumbs)\b/.test(location.search))return;STORY.open();if(!whatsNewMaybe())nyeNewsMaybe()}
 /* 2.0.1: once after Christmas (25-31 Dec), a New Year's Eve splash that opens the New Year templates */
 function nyePromoOn(){const n=new Date();return /[?&]nyepromo/.test(location.search)||(n.getMonth()===11&&n.getDate()>=25)}
 function nyeNewsMaybe(){if(!nyePromoOn()||!STORY.showNY)return;const key="nye"+(new Date().getFullYear()+1);let seen="";try{seen=localStorage.getItem("typoStudio.nyeNews")||""}catch(e){}
@@ -3018,7 +3024,7 @@ document.fonts.ready.then(()=>{schedulePreview();renderLibrary()});
 
 <script>
 /* Story Builder ships in a later update: hidden in 1.1 (preview with ?builder) */
-if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=22").then(()=>add("/story.js?v=89")).then(storyFirst)}
+if(FEAT_BUILDER){const add=src=>new Promise(r=>{const e=document.createElement("script");e.src=src;e.onload=e.onerror=r;document.body.appendChild(e)});add("/stickers.js?v=22").then(()=>add("/story.js?v=90")).then(storyFirst)}
 </script>
 </body>
 </html>

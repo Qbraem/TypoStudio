@@ -13,6 +13,17 @@
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Studio Typo</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>be.qbraem.studiotypo.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>studiotypo</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
